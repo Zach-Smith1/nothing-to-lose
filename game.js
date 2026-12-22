@@ -90,9 +90,17 @@ self.G={
  names,sfx:n=>sfx(n),hud,save:()=>save(),restart,markDone,shown(){shown.army=st.army}};
 
 // ---------- saving ----------
-const snap=()=>({...st,art:{...st.art}});
+// A save carries a version (v). Saves from before versions existed have none and are upgraded when read:
+// anything missing is filled in, anything already there is left alone. The key stays the same for old saves.
+const SAVE_VERSION=2;
+const FILL_C=()=>({t:0,own:{},px:{},weak:{},sworn:{},grown:{},levied:{},tried:{},levy:0,heart:0,quiet:0,seen:[],law:[],lawn:0,fl:{},wars:0,war:0,marched:0,homed:0,report:[],pend:null});
+const FILL_D=()=>({t:0,acts:2,lords:3,people:3,courage:1,fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,report:[],pend:null});
+function fillIn(o,def,where){if(!o||typeof o!=='object'||Array.isArray(o))throw Error(where+' is not an object');
+ for(const k in def){const d=def[k];if(o[k]===undefined)o[k]=d;else if(d!==null&&(Array.isArray(d)!==Array.isArray(o[k])||typeof d!==typeof o[k]||(typeof d==='object'&&o[k]===null)))throw Error(where+'.'+k+' has the wrong shape')}return o}
+function upgrade(s){fillIn(s,{...fresh(),v:0},'save');if(s.c!==null)fillIn(s.c,FILL_C(),'save.c');if(s.d!==null)fillIn(s.d,FILL_D(),'save.d');if(!(s.v>=SAVE_VERSION))s.v=SAVE_VERSION;return s}
+const snap=()=>({...st,art:{...st.art},v:SAVE_VERSION});
 function save(){if(st.node==='dyn')return;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch{}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&(STORY[s.node]||s.c)?s:null}catch{return null}}
+function load(){try{const s=upgrade(JSON.parse(localStorage.getItem(KEY)));return s&&(STORY[s.node]||s.c)?s:null}catch{return null}}
 function resume(s){st={...fresh(),...s};shown.army=st.army;play();if(st.d&&(st.node==='court'||st.node==='dend')){hud();force=true;COURT.resume();return}if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]){restart();return}lines=listFor(st.node);st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
  force=true;go2(st.scene,()=>{amb(st.scene);show(false)})}
 function play(){phase='play';$('title').hidden=true;$('panel').hidden=$('top').hidden=false;size()}
