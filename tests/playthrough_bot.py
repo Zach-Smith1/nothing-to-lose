@@ -6,12 +6,18 @@ N=int(sys.argv[1]) if len(sys.argv)>1 else 6
 JS="""async([path,style,seed])=>{
  let r=seed;Math.random=()=>{r=(r*16807)%2147483647;return r/2147483647};
  const $=i=>document.getElementById(i),sl=m=>new Promise(f=>setTimeout(f,m));$('name').value='Tam';$('begin').click();
- const pi={necromancer:0,dragon:1,sorcerer:2}[path];let w=0,steps=0,last='',ch=0,bad=[],picks=0,w1=0;
- while(steps++<2500){await sl(0);if($('panel').style.visibility==='hidden')continue;
+ const pi={necromancer:0,dragon:1,sorcerer:2}[path];let w=0,steps=0,last='',c2=null,w2=0,ch=0,bad=[],picks=0,w1=0;
+ while(steps++<6000){await sl(0);if($('panel').style.visibility==='hidden')continue;
   const txt=$('text').textContent;if(txt!==last){w+=txt.split(/\\s+/).length;last=txt;if(/undefined|\\[object|NaN|\\{\\w+\\}|VO:|function|=>/.test(txt+$('sum').textContent+$('acts').textContent))bad.push(txt.slice(0,90)+' | '+$('acts').textContent.slice(0,90))}
   if(!$('acts').children.length)continue;
   const B=[...$('acts').querySelectorAll('button:not(:disabled)')];if(!B.length){if(st.node==='dyn'||st.node==='cmap')bad.push('STUCK '+txt);await sl(5);continue}
-  if(st.node==='cend')break;
+  if(st.node==='cend'){c2={...st.c};w2=w;const t3=B.find(b=>/^Begin chapter three/.test(b.textContent));if(!t3){bad.push('NO CHAPTER THREE');break}t3.click();continue}
+  if(st.node==='dend')break;
+  if(st.node==='court'){ // chapter three's menus: fill the council, then spend each turn, courting first for most rulers
+   const T=B.map(b=>b.textContent),f=p=>B.find(b=>b.textContent.startsWith(p)),d=st.d,pick=L=>L[Math.floor(Math.random()*L.length)];let q;
+   if(f('Let time pass')){const empty=Object.keys(SEATS).some(k=>!d.seats[k]);q=!d.acts?f('Let time pass'):empty?f('Call your council'):style!=='cruel'&&d.wives.length<(style==='war'?3:1)?f('Go courting'):pick(['Hold court','See your family','Call your council','Walk in','Talk to','Go courting'].map(f).filter(Boolean))}
+   else q=f('Ask her to marry')||B.find(b=>/^(Steward|Marshal|Spymaster|Voice of the people)Empty/.test(b.textContent))||B.find(b=>/could ask/.test(b.textContent))||pick(B.filter(b=>!/^(Back$|Meet |Choose someone)/.test(b.textContent)))||B[0];
+   q.click();continue}
   if(st.node==='map'){w1=w;B[0].click();continue}
   if(st.node==='want'&&B.length===3){B[pi].click();picks++;continue}
   if(st.node==='cmap'){const c=st.c,T=B.map(b=>b.textContent);
@@ -27,16 +33,16 @@ JS="""async([path,style,seed])=>{
   let i=Math.floor(Math.random()*B.length);if(B.length>1&&style==='kind')i=0;if(B.length>1&&style==='cruel')i=B.length-1;
   if(B[0].className.includes('hold')){for(let q=0;q<14;q++){B[0].click();await sl(0)}await sl(1000);continue}
   B[i].click();if(B.length===1&&!/Continue/.test(B[0].textContent))await sl(B[0].disabled?1150:0)}
- const c=st.c;return{path,style,w,w1,steps,picks,t:c?.t,title:c?.title,res:c?.res,army:st.army,levy:c?.levy,gold:st.gold,ren:st.renown,dread:st.dread,heart:c?.heart,quiet:c?.quiet,ev:c?.seen,own:c&&Object.values(c.own).map(o=>o.how).join(' '),fl:c&&Object.keys(c.fl).join(' '),bad,node:st.node}}"""
+ const c=c2||st.c,d=st.d;return{w3:w-w2,t3:d&&d.title,r3:d&&d.res,wives:d&&d.wives.join('+'),kids:d&&d.kids.length,path,style,w,w1,steps,picks,t:c?.t,title:c?.title,res:c?.res,army:st.army,levy:c?.levy,gold:st.gold,ren:st.renown,dread:st.dread,heart:c?.heart,quiet:c?.quiet,ev:c?.seen,own:c&&Object.values(c.own).map(o=>o.how).join(' '),fl:c&&Object.keys(c.fl).join(' '),bad,node:st.node}}"""
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox']); seen=collections.defaultdict(collections.Counter)
+    b=p.chromium.launch(args=['--no-sandbox'],executable_path=os.environ.get('CHROME') or None); seen=collections.defaultdict(collections.Counter)
     for path in ['necromancer','dragon','sorcerer']:
         for i in range(N):
             cx=b.new_context(reduced_motion='reduce',viewport={'width':390,'height':700}); pg=cx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
             pg.goto(URL,wait_until='domcontentloaded'); pg.wait_for_timeout(150)
             o=pg.evaluate(JS,[path,['kind','war','mix','cruel'][i%4],1234+i*7919])
             for e in o['ev'] or []: seen[path][e]+=1
-            print(path[:4],o['style'],'node',o['node'],'w1',o['w1'],'w2',o['w']-o['w1'],'picks',o['picks'],'t',o['t'],o['res'],'| P',o['army'],'L',o['levy'],'g',o['gold'],'r',o['ren'],'d',o['dread'],'h',o['heart'],'q',o['quiet'],'|',o['own'],'|',o['title'],'| ev',len(o['ev'] or []))
+            print(path[:4],o['style'],'node',o['node'],'w1',o['w1'],'w2',o['w']-o['w1']-o['w3'],'w3',o['w3'],'picks',o['picks'],'t',o['t'],o['res'],'| P',o['army'],'L',o['levy'],'g',o['gold'],'r',o['ren'],'d',o['dread'],'h',o['heart'],'q',o['quiet'],'|',o['own'],'|',o['title'],'| ev',len(o['ev'] or []),'| CH3',o['r3'],o['wives'],o['kids'],o['t3'])
             for x in set(o['bad']): print('   BAD',x)
             for x in errs[:2]: print('   ERR',x)
             cx.close()

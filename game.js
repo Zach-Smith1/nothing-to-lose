@@ -3,20 +3,23 @@
 const $=i=>document.getElementById(i), cv=$('cv'), still=matchMedia('(prefers-reduced-motion:reduce)');
 g=cv.getContext('2d');
 const KEY='nothing-to-lose-ch1';
-const fresh=()=>({node:'supper',i:0,name:'Corin',f:{},army:0,renown:0,dread:0,gold:0,c:null,art:{},scene:'home',started:0});
+const fresh=()=>({node:'supper',i:0,name:'Corin',f:{},army:0,renown:0,dread:0,gold:0,c:null,d:null,art:{},scene:'home',started:0});
 st=fresh();
 let A={}, scene='hill', lines=[], log=[], phase='title', swap=null, holding=false, titleArt={open:.35};
-let oy=0,clock=3,last=0,shown={army:0};
+let lift=0,oy=0,clock=3,last=0,shown={army:0};
 // how fast each part of a picture moves; anything not listed uses 1.3
-const SPEED={gate:.55,curtain:1.6,down:.5,dead:.9,flee:.6,bram:1.1,sun:.5,enter:.9,up:.5,rear:.9,close:1.1,learn:.6,land:.6,battle:.9,burn:1.2,legend:1.6,sit:1.4,dark:2.4,lordrun:.35,crown:1.5,smoke:.6,cold:.7,lean:.8};
-const SNAP=new Set(['kind','crowned','k','v','v2','guest','bare','fox','ghost','crowd','nohost','lights','day']);
+const SPEED={gate:.55,curtain:1.6,down:.5,dead:.9,flee:.6,bram:1.1,sun:.5,enter:.9,up:.5,rear:.9,close:1.1,learn:.6,land:.6,battle:.9,burn:1.2,turned:1.2,roof:.9,wiz:.8,fire:1.5,ember:.8,legend:1.6,sit:1.4,dark:2.4,lordrun:.35,crown:1.5,smoke:.6,cold:.7,lean:.8};
+const SNAP=new Set(['kind','crowned','k','v','v2','guest','bare','fox','ghost','crowd','lights','day','who','bg','smile','wed','big','hatch','young','sit','stand']);
 const LINEAR=new Set(['bram','enter','down','lordrun','flee','gate','dead','sit']);
 
 // ---------- picture ----------
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75),room=r.width<=560?318:phase==='title'?300:216;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));
  S=Math.max(.2,Math.min((r.height-room)/684,r.width/440))*d;oy=(r.height-room)*d-684*S;hw=cv.width/S/2}
 const PK={necromancer:'n',dragon:'d',sorcerer:'s'};
-function draw(){PATH=PK[st.f.path]||'n';g.setTransform(S,0,0,S,cv.width/2,oy);g.globalAlpha=1;SCENES[scene](clock,phase==='title'?titleArt:A)}
+function draw(){PATH=PK[st.f.path]||'n';ADULT=st.d&&scene!=='home'?1:0;
+ // in chapter three, slide the picture up when a tall panel would cover the people in it
+ const d=cv.width/(cv.clientWidth||1),pn=$('panel'),want=st.d&&['palace','feast','nursery','market','tower'].includes(scene)&&!A.roof&&pn.offsetTop&&pn.style.visibility!=='hidden'?Math.max(0,Math.min(235*S,oy+684*S-(pn.offsetTop+16)*d)):0;lift=still.matches?want:lift+(want-lift)*.14;
+ g.setTransform(S,0,0,S,cv.width/2,oy);g.fillStyle='#120f17';if(lift>1)g.fillRect(-hw-5,-oy/S-5,hw*2+10,cv.height/S+10);g.setTransform(S,0,0,S,cv.width/2,oy-lift);g.globalAlpha=1;SCENES[scene](clock,phase==='title'?titleArt:A)}
 function ease(dt){const goal=st.art;for(const k in goal){if(k[0]==='_')continue;const v=A[k]??0,to=goal[k];if(still.matches||SNAP.has(k)){A[k]=to;continue}
   const sp=SPEED[k]||1.3;if(LINEAR.has(k)){const m=dt*sp*.55;A[k]=Math.abs(to-v)<=m?to:v+Math.sign(to-v)*m}else{A[k]=v+(to-v)*(1-Math.exp(-dt*sp*1.8));if(Math.abs(to-A[k])<.002)A[k]=to}}}
 function tick(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(!still.matches)clock+=dt;walk(dt);ease(dt);
@@ -30,7 +33,7 @@ function go2(name,done){ // fade between places
  if(still.matches){cut();return}f.style.transition='opacity .5s';f.style.opacity=1;$('panel').style.visibility='hidden';swap=setTimeout(()=>{cut();$('panel').style.visibility=''},560)}
 
 // ---------- story ----------
-const fillName=s=>s.replaceAll('{name}',st.name).replaceAll('{army}',Math.round(st.army).toLocaleString('en-US'));
+const fillName=s=>(st.d?COURT.fill(s):s).replaceAll('{name}',st.name).replaceAll('{army}',Math.round(st.army).toLocaleString('en-US'));
 const listFor=n=>(typeof STORY[n].lines==='function'?STORY[n].lines():STORY[n].lines||[]).map(l=>typeof l==='function'?l(st):l).filter(Boolean);
 const to=x=>typeof x==='function'?x():x; // a next step is a scene's name, or a function that gives one or does something
 const go=x=>{const n=to(x);if(typeof n==='string')enter(n)};
@@ -46,7 +49,7 @@ function show(isNew){const N=STORY[st.node],l=lines[st.i],w=WHO[l[0]];say(l[0],l
  if(N.end)return finish();
  acts([{t:'Continue',next:1}],'one')}
 function say(who,text){const w=WHO[who];$('who').textContent=w?(who==='H'?st.name:w[0]):'';$('who').style.color=w?w[1]:'';const p=$('text');p.textContent=fillName(text);$('chips').textContent='';p.classList.remove('in');void p.offsetWidth;p.className=who==='H'?'h in':'in';$('sum').hidden=true}
-function advance(){if(st.node==='cmap'||st.node==='cend')return;if(phase!=='play'||$('panel').style.visibility==='hidden')return;const N=STORY[st.node];if(st.i<lines.length-1){st.i++;const l=lines[st.i];if(l[2])Object.assign(st.art,l[2]);show(true)}else if(N.next&&!N.act&&!N.choices)go(N.next)}
+function advance(){if(['cmap','cend','court','dend'].includes(st.node))return;if(phase!=='play'||$('panel').style.visibility==='hidden')return;const N=STORY[st.node];if(st.i<lines.length-1){st.i++;const l=lines[st.i];if(l[2])Object.assign(st.art,l[2]);show(true)}else if(N.next&&!N.act&&!N.choices)go(N.next)}
 let locked=0;
 function acts(list,cls){const box=$('acts');box.className=cls||(list.length===4?'pair':list.length===3?'one three':'');if(list.length===3&&innerWidth>560){box.className='';box.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'}else box.style.gridTemplateColumns='';
  locked=performance.now()+(list[0].next||still.matches?0:450);
@@ -69,7 +72,7 @@ function walk(dt){const m=job&&job.type==='hold'&&holding?1:0;A._mv=(A._mv||0)+(
  if(m&&(stepT-=dt)<0){stepT=job.sfx==='step'?.62:job.sfx==='wing'?1.15:1.4;sfx(job.sfx)}
  for(const q in job.say)if(job.k>=+q&&job.said<+q){job.said=+q;say('',job.say[q]);log.push(['',job.say[q]]);if(+q>.55&&job.key==='walk')sfx('armor')}
  if(job.k>=1){holding=false;if(job.army)st.army=job.army;job.done()}}
-function hud(){const p=PATHS[st.f.path],on=st.army>0||st.renown>0||st.dread>0;$('hud').replaceChildren(...(on?[[p?p.power:'Army',Math.round(shown.army)],...(st.c?[['Gold',st.gold]]:[]),['Renown',st.renown],['Dread',st.dread]]:[]).map(([k,v])=>{const s=document.createElement('span'),b=document.createElement('b');b.textContent=v;s.append(b,k);return s}))}
+function hud(){const p=PATHS[st.f.path],on=st.army>0||st.renown>0||st.dread>0;$('hud').replaceChildren(...(on?[...(st.d?[['Gold',st.gold],['Lords',st.d.lords],['People',st.d.people],['Fear',COURT.fear()]]:[[p?p.power:'Army',Math.round(shown.army)],...(st.c?[['Gold',st.gold]]:[]),['Renown',st.renown],['Dread',st.dread]])]:[]).map(([k,v])=>{const s=document.createElement('span'),b=document.createElement('b');b.textContent=v;s.append(b,k);return s}))}
 function sumList(L){$('sum').replaceChildren(...L.filter(Boolean).map(x=>{const li=document.createElement('li');li.textContent=x;return li}));$('sum').hidden=!L.filter(Boolean).length}
 function finish(){MAPV={own:{valley:{how:'home',mood:2}},sel:null,near:[],foe:0,ppl:{valley:8}};sumList([OUTCOME.camp[st.f.camp]?.(),OUTCOME.perrin[st.f.perrin]?.(),OUTCOME.bram[st.f.bram]?.()]);markDone();
  acts([{t:'Begin chapter two',sub:'Take the rest of the island',go:()=>CAMP.start(),main:1},{t:'Change what happened in the keep',go:()=>{const c=st.f.camp,base=by(300,400,350);st.army=base+(c==='raise'?by(40,60,60):0);st.dread=c==='none'?1:2;st.renown=c==='none'?1:0;delete st.f.perrin;delete st.f.bram;hud();enter('gate2')}},{t:'Start again',sub:'Try another path',go:restart}])}
@@ -80,7 +83,7 @@ function markDone(){try{localStorage.setItem(KEY+'-done','1')}catch{}}
 const names=a=>{const o={...a};for(const k of['v','v2'])if(typeof o[k]==='string')o[k]=Math.max(0,VIS.indexOf(o[k]));if(typeof o.k==='string')o.k=LANDS.indexOf(o.k);return o};
 self.G={
  play(node,same){node.art=names(node.art||{});if(same)node.fresh=1;STORY.dyn=node;enter('dyn')},
- map(done){st.scene='map2';st.art={};st.started=1;job=null;go2('map2',()=>{amb('map');done();hud()})},
+ map(done,where='map2',art={}){st.scene=where;st.art=art;st.started=1;job=null;for(const k in art)if(SNAP.has(k))A[k]=art[k];go2(where,()=>{amb(where==='map2'?'map':where);done();hud()})},
  panelOnly(f){f()},
  panel(title,text,facts,list,extra,cls){st.i=0;say('',text);$('who').textContent=title;$('who').style.color='#ffd9a0';$('text').className='sm in';sumList([...(facts||[]),extra]);acts(list,cls||(list.length>3?'pair':''))},
  sheet(title,groups){$('logh').textContent=title;$('logt').replaceChildren(...groups.flatMap(([h,rows])=>{const t=document.createElement('h3');t.textContent=h;return[t,...rows.map(([a,b])=>{const p=document.createElement('p');if(a){const s=document.createElement('b');s.textContent=a+'. ';p.append(s)}p.append(b);return p})]}));$('log').hidden=false;$('log').scrollTop=0;$('logx').focus({preventScroll:true})},
@@ -90,7 +93,7 @@ self.G={
 const snap=()=>({...st,art:{...st.art}});
 function save(){if(st.node==='dyn')return;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch{}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&(STORY[s.node]||s.c)?s:null}catch{return null}}
-function resume(s){st={...fresh(),...s};shown.army=st.army;play();if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]){restart();return}lines=listFor(st.node);st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
+function resume(s){st={...fresh(),...s};shown.army=st.army;play();if(st.d&&(st.node==='court'||st.node==='dend')){hud();force=true;COURT.resume();return}if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]){restart();return}lines=listFor(st.node);st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
  force=true;go2(st.scene,()=>{amb(st.scene);show(false)})}
 function play(){phase='play';$('title').hidden=true;$('panel').hidden=$('top').hidden=false;size()}
 
@@ -103,7 +106,7 @@ const tone=(f,v,a,d,type='sine',to)=>{const o=ac.createOscillator();o.type=type;
 function sfx(n){if(!ac||!soundOn)return;({bell(){for(const i of[0,1,2,3])setTimeout(()=>{[1,2.01,2.76,5.4].forEach((m,j)=>tone(392*m,.16/(j+1),.005,1.8/(j*.6+1)))},i*620)},boom(){tone(92,.8,.01,1.5,'sine',34);hiss(130,.6,.7,.01,1)},chain(){for(let i=0;i<13;i++)setTimeout(()=>hiss(1700+Math.random()*900,5,.22,.002,.07),i*120);setTimeout(()=>sfx('boom'),1750)},stone(){hiss(420,1.2,.5,.004,.2);tone(120,.25,.004,.13)},step(){hiss(210,1,.34,.004,.13)},armor(){for(let i=0;i<7;i++)setTimeout(()=>hiss(2300+Math.random()*1900,8,.13,.003,.13),i*75+Math.random()*50)},march(){for(let i=0;i<6;i++)setTimeout(()=>{hiss(170,1,.7,.004,.18);tone(64,.4,.004,.16)},i*430)},growl(){tone(48,.7,.15,1.3,'sawtooth',36);hiss(120,1,.6,.2,1.2)},roar(){hiss(500,.5,.8,.12,1.3);hiss(150,.6,.9,.1,1.4);tone(60,.5,.05,1.2,'sawtooth',40)},wing(){hiss(180,.7,.8,.12,.5)},keys(){for(let i=0;i<5;i++)setTimeout(()=>tone(2100+Math.random()*1700,.05,.002,.18,'triangle'),i*55)}})[n]?.()}
 const tick1=()=>{if(ac&&soundOn)hiss(900,3,.12,.002,.05)};
 // background: [wind, fire, drone notes]
-const BED={home:[.03,.5,[]],gate:[.05,0,[]],field:[.16,.12,[73.4,110]],hill:[.2,0,[65.4,98]],stairs:[.1,0,[61.7,92.5]],lich:[.05,.12,[55,82.4,116.5]],hall:[.06,0,[49,73.4,103.8]],camp:[.07,.45,[55,82.4]],throne:[.05,0,[73.4,110,146.8]],map:[.09,0,[73.4,110,146.8,220]],peak:[.28,0,[61.7,92.5]],cave:[.05,.35,[49,73.4]],fly:[.3,0,[110,146.8,220]],sea:[.2,0,[73.4,110,164.8]],isle:[.08,0,[146.8,220,293.7]],trial:[.06,0,[82.4,123.5,164.8]],study:[.03,.1,[110,164.8,220]],land:[.12,0,[73.4,110]],court:[.04,.12,[73.4,110]],tower:[.2,0,[65.4,98,146.8]],bed:[.05,.2,[82.4,123.5]]};
+const BED={home:[.03,.5,[]],gate:[.05,0,[]],field:[.16,.12,[73.4,110]],hill:[.2,0,[65.4,98]],stairs:[.1,0,[61.7,92.5]],lich:[.05,.12,[55,82.4,116.5]],hall:[.06,0,[49,73.4,103.8]],camp:[.07,.45,[55,82.4]],throne:[.05,0,[73.4,110,146.8]],map:[.09,0,[73.4,110,146.8,220]],peak:[.28,0,[61.7,92.5]],cave:[.05,.35,[49,73.4]],fly:[.3,0,[110,146.8,220]],sea:[.2,0,[73.4,110,164.8]],isle:[.08,0,[146.8,220,293.7]],trial:[.06,0,[82.4,123.5,164.8]],study:[.03,.1,[110,164.8,220]],land:[.12,0,[73.4,110]],court:[.04,.12,[73.4,110]],tower:[.2,0,[65.4,98,146.8]],bed:[.05,.2,[82.4,123.5]],palace:[.04,0,[98,146.8,196]],feast:[.03,.3,[110,164.8,220]],nursery:[.03,.25,[146.8,220,293.7]],market:[.1,0,[98,146.8]],close:[.05,.08,[110,146.8,220]],map2:[.09,0,[73.4,110]]};
 let crackle;
 function amb(n){if(!ac)return;const now=ac.currentTime;for(const q of bed){q.gain.gain.cancelScheduledValues(now);q.gain.gain.setTargetAtTime(0,now,.5);q.src.stop(now+3)}bed=[];clearInterval(crackle);const[w,f,ds]=BED[n]||[0,0,[]];
  const add=(src,node,v)=>{const q=ac.createGain();q.gain.value=0;q.gain.setTargetAtTime(v,now,1);node.connect(q).connect(out);src.start();bed.push({gain:q,src})};
