@@ -158,7 +158,7 @@ gate(t,a){const n=a.night||0,G=ez(a.gate||0),B=ez(a.broken||0),E=a.army||0;
   person(X-96-sh*14,674,1.18,{d:sh>.5?-1:1,c:['#7b5a35','#4b3529','#dfa357'],hair:'#3a2320',beard:'#3a2320',pose:p,ph:2,belt:'#2a1a1c',arm:sh>.5?[[20,-78],[36,-74]]:null},t);
   if(!a.nohero)hero(X+16,674,1.02,{d:sh>.5?-1:1,pose:p,walk:.6},t)}
  if(E>.05){const lx=ez(a.lord||0);if(PATH==='d')dragonHead(-290,330,1.3,t,{d:-1,eye:1,jaw:.1});
-  for(let r=0;r<2;r++)for(let i=0;i<Math.ceil(hw/46);i++)host(-176-i*46-r*20,642+r*22,.72+r*.12,1,1,t,R(i+r*30));
+  if(marching())for(let r=0;r<2;r++)for(let i=0;i<Math.ceil(hw/46);i++)host(-176-i*46-r*20,642+r*22,.72+r*.12,1,1,t,R(i+r*30));
   alpha(ez((a.lanterns||0)*1.5),()=>{for(let i=0;i<5;i++){const x=150+i*32;person(x-60,668+R(i)*8,.94,{d:-1,c:[['#54604a','#2b3630','#c98a4a'],['#6b4a3f','#38262a','#e09a5c']][i%2],style:['cap','bun','long','short'][i%4],ph:i,arm:[[18,-80],[24,-98]],held:()=>{box(19,-122,10,14,'#ffdf9a');glow(LAMP,24,-114,44,44,.9)}},t)}});
   if(lx>.02&&!(a.lanterns>.6)){const rr=ez(a.lordrun||0);alpha(lx*(1-rr*.0),()=>person(66-lx*46+rr*(hw+60),672,1.02,{d:rr>.05?1:-1,c:['#d8d0c4','#8f8a92','#f3ead2'],hair:'#c9b79c',robe:rr<.05,fat:7,legs:'#d9a58c',pose:rr>.05?'run':(a.kneel||0)>.5?'kneel':undefined,bow:(a.kneel||0)*.35,style:'cap',hat:'#d8d0c4',arm:[[16,-72],[26,-76]]},t))}
   hero(-104,676,1.12,{d:1,cr:1,walk:0},t);drift(look().mist,t,.2,620,5)}
@@ -273,7 +273,6 @@ throne(t,a){const s=ez(a.sit||0),b=ez(a.bram||0),kn=ez(a.bkneel||0),su=ez(a.sun|
  ground(640,mx('#33262e','#5c3a3a',su));poly([[-20,640],[150,640],[60,1000],[-420,1000]],'#6b2a34');
  // light falling from the windows
  for(const x of[-520,-330,-140])alpha(.10+.24*su,()=>poly([[x-30,240],[x+34,240],[x+330,690],[x+190,690]],'#ffe0a0'));
- for(let i=0;i<Math.ceil(hw/60)+1;i++){host(-206-i*62,650,.92,1,1,t,R(i),{c:mx('#10191c','#1d1a20',su)});if(230+i*62<hw+40)host(236+i*62,650,.92,-1,1,t,R(i+20),{c:mx('#10191c','#1d1a20',su)})}
  // dais and chair
  poly([[-14,668],[8,636],[172,636],[194,668]],'#453039');box(8,636,164,5,mx('#8a6a62','#f0b878',su));
  poly([[48,636],[42,400],[62,372],[90,392],[118,372],[138,400],[132,636]],'#3a2228');poly([[48,636],[42,400],[62,372],[64,400],[56,410],[60,636]],mx('#8a5a4a','#e8a060',su));box(58,560,66,20,'#8c2f3f');for(const x of[42,122])box(x,528,18,12,'#5a3634');seal(90,430,1.1,'#5c2430','#d9b27c');
