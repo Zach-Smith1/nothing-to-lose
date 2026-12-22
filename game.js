@@ -100,8 +100,16 @@ function fillIn(o,def,where){if(!o||typeof o!=='object'||Array.isArray(o))throw 
 function upgrade(s){fillIn(s,{...fresh(),v:0},'save');if(s.c!==null)fillIn(s.c,FILL_C(),'save.c');if(s.d!==null)fillIn(s.d,FILL_D(),'save.d');if(!(s.v>=SAVE_VERSION))s.v=SAVE_VERSION;return s}
 const snap=()=>({...st,art:{...st.art},v:SAVE_VERSION});
 function save(){if(st.node==='dyn')return;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch{}}
-function load(){try{const s=upgrade(JSON.parse(localStorage.getItem(KEY)));return s&&(STORY[s.node]||s.c)?s:null}catch{return null}}
-function resume(s){st={...fresh(),...s};shown.army=st.army;play();if(st.d&&(st.node==='court'||st.node==='dend')){hud();force=true;COURT.resume();return}if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]){restart();return}lines=listFor(st.node);st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
+// A save that can't be read is never deleted or replaced: its text is copied under a second key first (and a save that
+// is about to be upgraded is copied too). The copy is only added to, never removed.
+const BACKUP=KEY+'-backup';
+function backup(raw){try{if(raw==null)return;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(BACKUP)&&localStorage.getItem(k)===raw)return}localStorage.setItem(localStorage.getItem(BACKUP)==null?BACKUP:BACKUP+'-'+Date.now(),raw)}catch{}}
+function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch{return null}if(raw==null)return null;
+ try{const o=JSON.parse(raw),old=!(o&&o.v>=SAVE_VERSION),s=upgrade(o);if(old)backup(raw);return s}catch{backup(raw);return null}}
+// a save whose scene is gone: begin that chapter again, keeping what was decided before it
+function lost(){try{backup(localStorage.getItem(KEY))}catch{}hud();force=true;if(st.d)return COURT.start(st.d.from);if(st.c)return CAMP.start(st.c.from);restart()}
+function resume(s){try{resume1(s)}catch{try{lost()}catch{restart()}}}
+function resume1(s){st={...fresh(),...s};shown.army=st.army;play();if(st.d&&(st.node==='court'||st.node==='dend')){hud();force=true;COURT.resume();return}if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]||st.node==='dyn'){lost();return}lines=listFor(st.node);st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
  force=true;go2(st.scene,()=>{amb(st.scene);show(false)})}
 function play(){phase='play';$('title').hidden=true;$('panel').hidden=$('top').hidden=false;size()}
 
