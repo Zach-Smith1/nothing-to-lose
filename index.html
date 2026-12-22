@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nothing to lose</title>
+<meta name="claude:search" content="A playable dark fantasy story and conquest game in an animated storybook silhouette style. The player names a boy who loses everything in a raid, then chooses a path: dead army, dragon or sorcery. Chapter two is a strategy campaign on an island map with seasons, rulers to win over, laws, random events and a final war. Interactive fiction, visual novel, kingdom management.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Almendra:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f7ead6;--soft:#c9b9ab;--ground:#120f17;--jade:#8ff0c4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:500 20px/1.42 Alegreya,Georgia,serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:relative;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas,#grain,#fade{position:absolute;inset:0;width:100%;height:100%;display:block}
+#grain{opacity:.1;pointer-events:none;mix-blend-mode:soft-light}
+#fade{background:var(--ground);pointer-events:none;opacity:0}
+header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 14px;pointer-events:none}
+#hud{display:flex;gap:16px;font-size:16px;padding:9px 2px;text-shadow:0 1px 8px #000,0 0 3px #000}
+#hud b{font:700 21px/1 Almendra,Georgia,serif;margin-right:4px}
+#tools{display:flex;gap:6px;pointer-events:auto}
+button{font:500 19px/1.2 Alegreya,Georgia,serif;color:var(--ink);background:#2a2430;border:1px solid #f7ead640;border-radius:3px 14px 3px 14px;min-height:46px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){background:#3d3444}
+button:disabled{opacity:.5;cursor:default}
+#tools button{white-space:nowrap;font-size:15px;min-height:44px;padding:6px 12px;background:#120f17b0}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+#panel{position:absolute;inset:auto 0 0;padding:26px 18px max(16px,env(safe-area-inset-bottom));display:grid;justify-items:center;background:linear-gradient(#120f1700,#120f17 26px)}
+#panel>div{width:100%;max-width:680px}
+#say{min-height:5.1em;cursor:pointer}
+#who{font:700 20px/1.2 Almendra,Georgia,serif;min-height:1.2em}
+#text{margin:2px 0 12px;font-size:clamp(20px,2.7vh,24px);line-height:1.34;text-wrap:pretty}
+#text.h{font-style:italic}
+#text.sm{font-size:19px;margin-bottom:6px}
+#chips{color:var(--jade);font-weight:700;font-size:17px;min-height:0;margin:-6px 0 10px;white-space:pre-wrap}
+#chips:empty{display:none}
+h3{font:700 20px/1.2 Almendra,Georgia,serif;margin:18px 0 6px;color:#ffd9a0}
+.in{animation:in .5s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+#acts{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#acts.one{grid-template-columns:minmax(0,1fr)}
+#acts button.go small{color:#0d1f19}
+#acts.tri{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#acts button.sm{min-height:40px;padding:4px 12px;font-size:17px;background:transparent}
+#acts button small{display:block;font-size:15.5px;color:var(--soft);margin-top:1px}
+#acts .hold{position:relative;overflow:hidden;min-height:58px;touch-action:none}
+#acts .hold i{position:absolute;inset:0 auto 0 0;width:0;background:#8ff0c455}
+#acts .hold span{position:relative}
+#title,#log{position:absolute;inset:0;display:grid}
+#title{align-content:end;justify-items:center;text-align:center;padding:20px 20px max(26px,env(safe-area-inset-bottom));background:linear-gradient(#120f1700 48%,#120f17 74%)}
+#title>div{width:100%;max-width:440px;display:grid;gap:12px}
+h1{font:700 clamp(44px,9vw,64px)/1 Almendra,Georgia,serif;margin:0}
+#title p{margin:0;color:var(--soft)}
+label{display:grid;gap:4px;text-align:left;font-size:17px}
+input{font:500 20px Alegreya,Georgia,serif;height:48px;padding:0 14px;color:var(--ink);background:#1d1822;border:1px solid #f7ead640;border-radius:3px}
+.go{background:var(--jade);color:#0d1f19;border-color:transparent;font-weight:700}
+.go:hover:not(:disabled){background:#b4f7d8}
+#log{background:#120f17f2;padding:14px 18px;overflow:auto;align-content:start;justify-items:center;user-select:text;-webkit-user-select:text}
+#log>div{width:100%;max-width:640px}
+#log p{margin:0 0 10px;font-size:18px}
+#log b{color:var(--soft)}
+#log header{position:sticky;top:-14px;padding:10px 0;background:#120f17;pointer-events:auto;align-items:center}
+h2{font:700 26px/1.1 Almendra,Georgia,serif;margin:0}
+#sum{margin:0 0 10px;padding:0;list-style:none;font-size:18px;line-height:1.35;color:var(--soft)}
+[hidden]{display:none!important}
+@media(max-width:560px){#acts:not(.pair){grid-template-columns:minmax(0,1fr)}#acts button{padding:6px 12px;min-height:44px;font-size:18px}#acts button small{font-size:15px}#hud{gap:16px;font-size:14px;line-height:1.1;padding:4px 0}#hud b{display:block;margin:0 0 1px}#acts.pair button{font-size:17px;line-height:1.12}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="cv" role="img" aria-label="Animated scene"></canvas><div id="fade"></div><div id="grain"></div>
+<header id="top" hidden><div id="hud" aria-live="off"></div><div id="tools"><button id="logb">Log</button><button id="snd" >Mute</button></div></header>
+<section id="panel" hidden><div>
+<div id="say"><div id="who"></div><p id="text" aria-live="polite"></p><ul id="sum" hidden></ul><div id="chips"></div></div>
+<div id="acts"></div>
+</div></section>
+<section id="title"><div>
+<h1>Nothing to lose</h1>
+<p>Three paths, two chapters. Best with sound on.</p>
+<label for="name">The boy's name<input id="name" maxlength="14" autocomplete="off" spellcheck="false" value="Corin"></label>
+<button class="go" id="begin">Begin</button>
+<button id="resume" hidden>Continue where you left off</button>
+</div></section>
+<section id="log" hidden><div><header><h2 id="logh">So far</h2><button id="logx">Close</button></header><div id="logt"></div></div></section>
+</div>
+<script src="story.js"></script>
+<script src="art.js"></script>
+<script src="art2.js"></script>
+<script src="art3.js"></script>
+<script src="act2.js"></script>
+<script src="paths.js"></script>
+<script src="campaign.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
