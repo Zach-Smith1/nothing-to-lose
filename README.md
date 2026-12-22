@@ -16,19 +16,23 @@ Open `index.html` in a browser. There's no build step and nothing to install. (T
 | `act2.js` | Chapter two: the lands, their rulers, laws, shared events and endings |
 | `paths.js` | What's different about each path: powers, battle plans, special events, the final war |
 | `campaign.js` | Chapter two's rules: seasons, orders, battles, income, the King's moves |
+| `act3.js` | Chapter three: the council, the women he might marry, the prince, events, the feast and the endings |
+| `court.js` | Chapter three's rules: half-year turns, courtship, family, fear and courage, the showdown |
 | `game.js` | The engine: scenes, choices, saving, sound |
-| `art.js`, `art2.js`, `art3.js` | All the pictures, drawn in code on a canvas |
+| `art.js`, `art2.js`, `art3.js`, `art4.js` | All the pictures, drawn in code on a canvas |
 | `tests/playthrough_bot.py` | Plays whole campaigns by itself, looking for errors and dead ends |
 
 ## How to change things
 
-- **Words:** edit `story.js`, `act2.js` or `paths.js`. `by(a, b, c)` picks the necromancer, dragon or sorcerer version of a line. The notes at the top of each file explain the format.
-- **A new event:** add an entry to `EVENTS` in `act2.js`, or to one path's list in `paths.js`. It joins the random pool by itself.
-- **Balance:** the numbers for each land are in `LAND` (`act2.js`). Prices, income and the King's strength are in `campaign.js`.
+- **Words:** edit `story.js`, `act2.js`, `paths.js` or `act3.js`. `by(a, b, c)` picks the necromancer, dragon or sorcerer version of a line. The notes at the top of each file explain the format.
+- **A new event:** add an entry to `EVENTS` in `act2.js`, or to one path's list in `paths.js`. For chapter three, add it to `EV3` in `act3.js`. It joins the random pool by itself.
+- **Balance:** the numbers for each land are in `LAND` (`act2.js`). Prices, income and the King's strength are in `campaign.js`. In chapter three, how the feast goes is worked out in `fight()` in `court.js`.
 
 ## Hidden numbers
 
 Players see army (or fire, or magic), gold, renown and dread. Two more are kept hidden: `heart` goes up when he lets people matter to him, and `quiet` goes up when he removes whatever he's afraid of losing. They decide what happens to Nan, who stands with him in the war, and which ending he gets.
+
+Chapter three shows gold, the lords, the people and fear. Fear grows with everyone he loves. It hides `courage` (goes up when he faces a fear instead of getting rid of it), `know` (what he's learned about his teacher) and `plot` (how far the lords have got). Fear pulls against the other three at the feast.
 
 ## Test it
 
@@ -37,7 +41,7 @@ pip install playwright && playwright install chromium
 python tests/playthrough_bot.py 4
 ```
 
-It plays 4 campaigns on each path and prints how each one went. `BAD` or `ERR` lines mean something broke.
+It plays 4 whole games on each path, chapters one to three, and prints how each one went. `BAD` or `ERR` lines mean something broke.
 
 ## Design rules
 
@@ -49,5 +53,4 @@ It plays 4 campaigns on each path and prints how each one went. `BAD` or `ERR` l
 
 ## Next
 
-- Chapter three: ten years later, with marriage, heirs, court politics and the teacher's betrayal
-- Chapter four: the empire, the return of fear, and the child at the gate
+- Chapter four: fifteen years later, the empire, and the child at the gate who isn't afraid of him

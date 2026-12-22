@@ -88,7 +88,7 @@ SCENES.bed=(t,a)=>{box(-hw-5,-900,hw*2+10,2600,'#241c28');const G=g.createRadial
  box(-60,200,100,140,'#1a141e');box(-52,208,84,124,mx('#1d3345','#ffd9a0',a.dawn||0));box(-13,208,6,124,'#1a141e');box(-52,266,84,6,'#1a141e');
  box(-hw-5,640,hw*2+10,60,'#33252a');box(34,596,184,50,'#4a2c26');box(210,536,12,120,'#5a3630');box(28,570,10,86,'#5a3630');oval(186,588,30,13,'#efe3cc');
  g.beginPath();g.moveTo(40,612);g.lineTo(40,584);g.quadraticCurveTo(80,556+Math.sin(t)*1.5,150,578);g.lineTo(162,612);g.closePath();g.fillStyle='#4e6a70';g.fill();line([[44,590],[92,570],[150,584]],'#8fb0a8',4);
- if((a.gone||0)<.5){at(180,584,1,1,()=>{disc(0,-4,12,'#d9b8a4');poly([[-10,-4],[-17,-1],[-9,3]],'#d9b8a4');g.beginPath();g.arc(3,-6,12,3.6,7.2);g.closePath();g.fillStyle='#e4ddd0';g.fill();line([[-7,-5],[-3,-4]],'#5a4a44',1.6)})}
+ if((a.gone||0)<.5){at(180,584,1,1,()=>{disc(0,-4,12,'#d9b8a4');poly([[-10,-4],[-17,-1],[-9,3]],'#d9b8a4');g.beginPath();g.arc(3,-6,12,3.6,7.2);g.closePath();g.fillStyle=a.young?'#8a4a2c':'#e4ddd0';g.fill();line([[-7,-5],[-3,-4]],'#5a4a44',1.6)})}
  if(a.risen)dead(150,664,.01,1,0,t);box(-10,590,34,5,'#5a3630');line([[-4,594],[-4,648]],'#5a3630',5);line([[18,594],[18,648]],'#5a3630',5);box(3,570,8,20,'#efe3cc');glow(LAMP,7,560,150,150,.6+.05*Math.sin(t*7));poly([[4,568],[7,554+Math.sin(t*9)*2],[10,568]],'#fff0b8');
  hero(-52,668,1.2,{d:1,cr:1,pose:'sit',bow:.35,arm:[[20,-58],[44,-60]]},t);box(-76,628,46,7,'#5a3630');line([[-70,634],[-72,664]],'#5a3630',5);line([[-38,634],[-36,664]],'#5a3630',5);ground(690,'#120f17')};
 // ---- the eight lands. a.k picks one; battle, burn and fled change it

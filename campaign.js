@@ -19,9 +19,9 @@ function income(){const c=C();let g=0;for(const k in c.own){const o=c.own[k];if(
 // ---------- text helpers ----------
 const line=x=>{x=typeof x==='function'?x():x;if(!x)return null;if(Array.isArray(x))return x;const m=/^([A-Z]{1,2}): ([\s\S]*)$/.exec(x);return m?[m[1]==='VO'?P().voice:m[1],m[2]]:['',x]};
 const lines=a=>{a=val(a)||[];return(Array.isArray(a)?a:[a]).map(line).filter(Boolean)};
-const nums=()=>({gold:st.gold,army:st.army,levy:C().levy,renown:st.renown,dread:st.dread});
-const chip=(a,b)=>{const w={gold:'gold',army:P().power.toLowerCase(),levy:'living soldiers',renown:'renown',dread:'dread'};return Object.keys(w).filter(k=>Math.round(b[k]-a[k])).map(k=>{const d=Math.round(b[k]-a[k]);return(d>0?'+':'\u2212')+n0(Math.abs(d))+' '+w[k]}).join('   ')};
-function apply(fx){const c=C();fx=typeof fx==='function'?fx(c):fx;if(!fx)return;for(const k of['gold','army','renown','dread'])if(fx[k])st[k]=Math.max(0,Math.round(st[k]+fx[k]));
+const nums=()=>({gold:st.gold,army:st.army,levy:C().levy,renown:st.renown,dread:st.dread,...(st.d?COURT.nums():{})});
+const chip=(a,b)=>{const w={gold:'gold',army:P().power.toLowerCase(),levy:'living soldiers',renown:'renown',dread:'dread',lords:'with the lords',people:'with the people',fear:'fear'};return Object.keys(w).filter(k=>b[k]!=null&&Math.round(b[k]-a[k])).map(k=>{const d=Math.round(b[k]-a[k]);return(d>0?'+':'\u2212')+n0(Math.abs(d))+' '+w[k]}).join('   ')};
+function apply(fx){const c=C();fx=typeof fx==='function'?fx(c):fx;if(!fx)return;if(st.d)COURT.apply(fx);for(const k of['gold','army','renown','dread'])if(fx[k])st[k]=Math.max(0,Math.round(st[k]+fx[k]));
  for(const k of['levy','heart','quiet'])if(fx[k])c[k]=Math.max(0,c[k]+fx[k]);if(fx.flag)c.fl[fx.flag]=1;if(fx.flag2)c.fl[fx.flag2]=1;
  const mo=(k,d)=>{const o=c.own[k];if(o&&o.how!=='dest')o.mood=cl(o.mood+d,0,3)};if(fx.mood)for(const k in c.own)mo(k,fx.mood);if(fx.m)for(const k in fx.m)mo(k,fx.m[k]);
  if(fx.ppl)for(const k in c.own)if(c.own[k].how!=='dest')c.px[k]=(c.px[k]||0)+fx.ppl}
@@ -34,7 +34,7 @@ function scene(o,next){const ls=lines(o.say),art=val(o.art)||{},hide=o._hide||[]
    const r=x.go?x.go(C()):x,a=nums();apply(r.fx);if(x.set)x.set(C());const out=lines(r.out),note=chip(a,nums());if(out.length)out[out.length-1]=[out[out.length-1][0],out[out.length-1][1],null,null,note];
    if(x.art||r.art)Object.assign(node.art,x.art,r.art);
    const after=()=>x.again?scene({...o,say:["\u200b"+(o.ask||"What do you say?")],_hide:[...hide,x.t]},next):next(x);
-   G.play({scene:node.scene,art:node.art,lines:out.length?out:[['','You move on.']],next:after},true)}}});
+   if(x.raw)return after();G.play({scene:node.scene,art:node.art,lines:out.length?out:[['','You move on.']],next:after},true)}}});
  G.play(node,!!o._same)}
 const chain=(list,done)=>{const f=list.shift();if(!f)return done();f(()=>chain(list,done))};
 
@@ -122,7 +122,7 @@ function kingScene(){const c=C();scene({scene:'land',art:{k:LK('king'),lord:1,ba
 function ending(){const c=C(),e=ENDINGS.find(e=>e[0](c)),name=val(e[1]);st.node='cend';c.done=1;c.title=name;G.markDone();selected=null;view(null);
  const ways=[['sway','joined you by choice'],['bribe','you bought'],['inv','you invaded'],['dest','you destroyed'],['bowed','gave in at the end']].map(([h,w])=>{const n=Object.keys(c.own).filter(k=>c.own[k].how===h&&k!=='king').length;return n?`${n} land${n>1?'s':''} ${w}.`:null}).filter(Boolean);
  const poolN=EVENTS.length+PATH_EVENTS[st.f.path].length,seen=c.seen.length;
- G.map(()=>G.panel(name,e[2](),[ways.join(' '),`You saw ${seen} of this path's ${poolN} events, and ${c.wars} of your battles were won by force.`.replace(/, and 0 of .*$/,'.').replace(/and (\d+) of your battles were won by force/,(m,n)=>`and you fought ${n} battle${n==='1'?'':'s'}`),NEXTUP()],[{t:"Play chapter two again",sub:"Different events, different choices",go:()=>start(c.from)},{t:"Start from the beginning",sub:"Try another path",go:G.restart}]));G.save()}
+ G.map(()=>G.panel(name,e[2](),[ways.join(' '),`You saw ${seen} of this path's ${poolN} events, and ${c.wars} of your battles were won by force.`.replace(/, and 0 of .*$/,'.').replace(/and (\d+) of your battles were won by force/,(m,n)=>`and you fought ${n} battle${n==='1'?'':'s'}`),NEXTUP()],[{t:"Begin chapter three",sub:"Ten years later",main:1,go:()=>COURT.start()},{t:"Play chapter two again",sub:"Different events, different choices",go:()=>start(c.from)},{t:"Start from the beginning",sub:"Try another path",go:G.restart}]));G.save()}
 
 // ---------- beginning ----------
 function start(from){const f=from||{army:st.army,renown:st.renown,dread:st.dread,f:{...st.f}};st.army=f.army;st.renown=f.renown;st.dread=f.dread;st.f={...f.f};st.gold=30;
@@ -133,5 +133,5 @@ function start(from){const f=from||{army:st.army,renown:st.renown,dread:st.dread
   by("VO: You could sit here in your chair, and wait for them to come. That's what your Lord Perrin would have done.","VO: You could stay here, and wait for them to come to us. I wouldn't recommend it. I've tried it.","VO: You could simply stay where you are, and be a nice quiet lord. I'd so much rather that you did."),
   "You think about the gate closing. You think about how many other gates there are on this island, and who's standing outside them.","H: No. I'm going to go and see them. All of them."]},
  ()=>G.panelOnly(()=>goMap([P().rule])))}
-return{start,goMap,card,main,ending,get selected(){return selected},tap(x,y){if(st.node!=='cmap')return;const k=landAt(x,y);if(k)card(k)},resume(){if(st.node==='cend')ending();else goMap()}}
+return{income,u:{scene,lines,line,apply,nums,chip,pick,n0,r10,listOf},start,goMap,card,main,ending,get selected(){return selected},tap(x,y){if(st.node!=='cmap')return;const k=landAt(x,y);if(k)card(k)},resume(){if(st.node==='cend')ending();else goMap()}}
 })();
