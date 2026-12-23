@@ -61,5 +61,71 @@ check('FILL_D has op and echo, FILL_C has firstWon',run(c,'(()=>{const d=SAVE.FI
   const o=st.c.own;for(const k of['west','river','high','fen','abbey','snow'])o[k]={how:'sway',mood:2};o.east={how:'inv',mood:2};
   st.c.from=null;let err=null;try{COURT.start()}catch(e){err=String(e)}return{err,op:st.d&&st.d.op,echo:st.d&&st.d.echo}})()`);
  check('starting chapter three works the opinions out once',r.err===null&&r.op&&r.op.west===7&&r.op.east===4&&Array.isArray(r.echo),J(r))}
+// ================= T2: showing the effects =================
+// a chapter-three state: lands = {land:[how,mood,op]}. ch2 = true builds a chapter-two state (no st.d) instead
+let LAST=null;
+const world=(lands,ch2)=>{LAST=[lands,ch2];c.__w=[lands,!!ch2];run(c,`(()=>{const[l,two]=__w;st.f={path:'necromancer'};st.dread=0;st.gold=100;st.c={own:{},law:[],fl:{},levy:0,heart:0,quiet:0,px:{},weak:{},sworn:{}};
+  for(const k in l)st.c.own[k]={how:l[k][0],mood:l[k][1]};if(two){st.d=null}else{st.d={op:{},lords:5,people:5,wives:[],kids:[],courage:1,fx:0,seen:[],seats:{},stn:{},met:[]};for(const k in l)if(l[k][0]!=='dest')st.d.op[k]=l[k][2]}})()`)};
+// runs fx through the game's own apply and returns the line shown under the choice
+const shown=fx=>{world(...LAST);c.__fx=fx;return run(c,`(()=>{const a=CAMP.u.nums();CAMP.u.apply(__fx);return CAMP.u.chip(a,CAMP.u.nums())})()`)};
+const W5={west:['sway',2,7],river:['sway',2,7],high:['bribe',2,5],fen:['sway',2,7],abbey:['sway',2,7]};
+world(W5);
+check('chapter three: a land change shows the land and the number',shown({land:{west:2}})==='+2 Westfold',shown({land:{west:2}}));
+check('...and a drop shows a minus',shown({land:{west:-1}}).includes('\u22121 Westfold'));
+check('a land change sits after the numbers it already showed',shown({gold:20,lords:-1,land:{river:1}})==='+20 gold   \u22121 with the lords   +1 Rivermouth',shown({gold:20,lords:-1,land:{river:1}}));
+check('3 changes are all listed',shown({land:{west:1,river:1,high:1}}).split('   ').length===3);
+{const r=shown({gold:20,land:{west:1,river:1,high:1,fen:1}});check('gold, then lands; 5 changes fold into 3: gold, one land, "+1 with 3 lands"',r.split('   ').length===3&&r.endsWith('+1 with 3 lands')&&r.startsWith('+20 gold'),r)}
+{const r=shown({land:{west:1,river:-1,high:1,fen:1,abbey:-1}});check('lands that went both ways fold into "N lands changed"',r.split('   ').length===3&&r.endsWith('3 lands changed'),r)}
+{const r=shown({gold:10,renown:1,dread:1,lords:1,people:1,fear:0});check('a plain change with no lands is cut to 3 as well (the rest fold)',r.split('   ').length===3&&r.endsWith('3 more changes'),r)}
+check('a land at the top can\'t go up, so it shows nothing',(()=>{world({west:['sway',3,10]});return shown({land:{west:2}})===''})());
+{let bad=0;const fxs=[{gold:5,army:5,levy:3,renown:1,dread:1,lords:1,people:1,land:{west:1,river:1,high:1}},{land:{west:1,river:-1,high:2}},{lands:1},{lands:-1,gold:-10}];
+ for(const f of fxs){world(W5);const r=shown(f);if(r.split('   ').filter(Boolean).length>3)bad++}
+ check('never more than 3 changes after any choice',bad===0,bad)}
+check('"lands" moves every land in chapter three by that amount',(()=>{world(W5);return JSON.stringify(run(c,"(()=>{CAMP.u.apply({lands:1});return st.d.op})()"))===JSON.stringify({west:8,river:8,high:6,fen:8,abbey:8})})());
+check('a land he invaded can\'t be pushed above 6, but can drop',(()=>{world({west:['inv',2,5],river:['inv',2,6]});run(c,"CAMP.u.apply({land:{west:5,river:2}})");const a=run(c,"JSON.stringify(st.d.op)");run(c,"CAMP.u.apply({land:{west:-9}})");return a==='{"west":6,"river":6}'&&run(c,"st.d.op.west")===0})());
+check('a destroyed land is ignored (no opinion to change)',(()=>{world({west:['dest',0],river:['sway',2,7]});return shown({land:{west:2}})===''&&run(c,"st.d.op.west")===undefined})());
+// chapter two: mood, in words
+const W2={west:['sway',1],river:['bribe',2],high:['sway',2],fen:['sway',0],abbey:['dest',0],king:['sway',2]};
+world(W2,true);
+check('chapter two: a mood change is said in words',shown({m:{west:1}})==='Westfold likes you more',shown({m:{west:1}}));
+check('chapter two: a drop in words',shown({m:{river:-1}})==='Rivermouth likes you less',shown({m:{river:-1}}));
+check('chapter two: no numbers for lands',!/\d/.test(shown({m:{west:1,river:-1}})),shown({m:{west:1,river:-1}}));
+check('chapter two: gold and a land together',shown({gold:20,m:{west:1}})==='+20 gold   Westfold likes you more');
+{world(W2,true);const r=shown({mood:1});check('chapter two: every land going up (4 changes) shows 2 and folds the rest ("2 lands like you more")',r==='Westfold likes you more   Rivermouth likes you more   2 lands like you more',r)}
+check('chapter two: a destroyed land or the King\'s own entry shows nothing',(()=>{world(W2,true);return shown({m:{abbey:1,king:1}})===''})());
+check('chapter two: a land that has just been won is not a "change"',(()=>{world(W2,true);c.__x=1;return run(c,"(()=>{const a=CAMP.u.nums();st.c.own.snow={how:'inv',mood:1};return CAMP.u.chip(a,CAMP.u.nums())})()")===''})());
+check('numbers alone read as they always did',(()=>{world(W2,true);return shown({gold:20,lords:0,renown:2})==='+20 gold   +2 renown'})());
+// ---- the list of lands in Your court, and the half-year line
+const rowsOf=()=>run(c,"(()=>{let out;const g=G.sheet;G.sheet=(t,gr)=>{out=gr};try{COURT.sheet()}catch(e){}G.sheet=g;return out})()");
+{world({valley:['home',2,8],west:['sway',2,7],river:['inv',2,4],high:['dest',0,0],fen:['bribe',1,3],east:['bribe',0,1]});
+ const gr=rowsOf(),L=gr&&gr.find(g=>g[0]==='The lands'),t=L&&L[1].map(r=>r.join(': '));
+ check('Your court has a "The lands" section, one row per land',!!L&&L[1].length===6,J(t));
+ check('a land that loves him: "Loves you. Joined you by choice."',t&&t.includes('Westfold: Loves you. Joined you by choice.'),J(t));
+ check('an invaded land says so',t&&t.includes('Rivermouth: Fears you. You invaded them.'),J(t));
+ check('a bought land says so',t&&t.includes('Sallow Fen: Accepts you. You bought them.'),J(t));
+ check('a land that hates him says so',t&&t.includes('Eastmarch: Hates you. You bought them.'),J(t));
+ check('a destroyed land says nobody lives there',t&&t.includes('Highmark: Nobody lives here now.'),J(t))}
+{world({west:['sway',2,5],river:['sway',2,5],high:['sway',2,5],fen:['sway',2,5]});
+ const go=(op,was)=>{c.__o=[op,was];return run(c,`(()=>{const[op,was]=__o;st.d.op=op;st.d.stn=was;return COURT.stanceLine()})()`)};
+ const acc={west:'accepts',river:'accepts',high:'accepts',fen:'accepts'};
+ check('no stance change, no line',go({west:5,river:5,high:5,fen:5},acc)===null);
+ check('a land that starts to hate him: "Sallow Fen hates you now. Their taxes will come in late."',go({west:5,river:5,high:5,fen:2},acc)==='Sallow Fen hates you now. Their taxes will come in late.',go({west:5,river:5,high:5,fen:2},acc));
+ check('a land that comes to love him gets its own line',/^Westfold loves you now\./.test(go({west:8,river:5,high:5,fen:5},acc)));
+ check('the biggest change wins, and only one line is given',go({west:8,river:5,high:5,fen:1},acc).startsWith('Sallow Fen hates')&&!go({west:8,river:5,high:5,fen:1},acc).includes('Westfold'));
+ check('no earlier stances (an old save) means no line, and they are taken from now on',go({west:8,river:5,high:5,fen:5},{})===null&&run(c,"COURT.stances().west")==='loves');
+ check('a land that stops loving him says so',/doesn't love you the way they did/.test(go({west:5,river:5,high:5,fen:5},{west:'loves',river:'accepts',high:'accepts',fen:'accepts'})))}
+// ---- the existing choices that now change a land's opinion (their text already names or clearly concerns the land)
+{const ids=[],bad=[];const F=run(c,`(()=>{st.f={path:'necromancer',fox:'free',camp:'none',perrin:'serves',bram:'serves'};st.c={own:{},law:[],fl:{},levy:0,heart:0,quiet:0};st.dread=0;
+  const out=[];const walk=(id,ch)=>{for(const x of ch||[]){const f=x.fx;if(f&&f.land)out.push({id,t:x.t,land:f.land})}};
+  for(const e of EV3){let ch;try{ch=typeof e.ch==='function'?e.ch():e.ch}catch(_){continue}walk(e.id,ch)}
+  for(const k in SUITORS)if(SUITORS[k].wed&&SUITORS[k].wed.land)out.push({id:'wed:'+k,t:'marry '+SUITORS[k].name,land:SUITORS[k].wed.land});
+  for(const p of PEOPLE3)if(p.land)out.push({id:'seat:'+p.id,t:'name '+p.name+' to the council',land:{[p.land]:1}});return out})()`);
+ const keys=run(c,"Object.keys(LAND)");
+ for(const f of F)for(const k in f.land)if(!keys.includes(k)||k==='king')bad.push(f.id+':'+k);
+ check('every choice that changes a land names a real land ('+F.length+' choices: '+[...new Set(F.map(f=>f.id))].join(', ')+')',F.length>=15&&bad.length===0,J(bad));
+ // each one shows that land's name in the line under the choice
+ let miss=[];for(const f of F){world({valley:['home',2,5],west:['sway',2,5],river:['sway',2,5],high:['sway',2,5],fen:['sway',2,5],abbey:['sway',2,5],snow:['sway',2,5],east:['sway',2,5]});
+  const r=shown({land:f.land}),names=Object.keys(f.land).map(k=>run(c,`LAND['${k}'].name.replace(/^(The|Your) /,'')`));if(!names.every(n=>r.toLowerCase().includes(n.toLowerCase())||/with \d+ lands/.test(r)))miss.push(f.id+' '+f.t+' -> '+r)}
+ check('each of them shows the land in its result line',miss.length===0,J(miss.slice(0,3)))}
 if(fails){console.log(fails+' lands check(s) FAILED');process.exit(1)}
 if(!quiet)console.log('all lands checks passed');

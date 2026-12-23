@@ -23,9 +23,17 @@ function opInit(){const c=st.c,op={};for(const k in c.own){const o=c.own[k];if(k
   if(o.how==='inv'||o.how==='bowed')v=Math.min(v,6);op[k]=cl(Math.round(v),0,10)}return op}
 function stance(k){const d=st.d,o=d&&d.op&&d.op[k],w=st.c.own[k];if(o==null||!w||w.how==='dest')return null;if(o>=7)return'loves';if(o<=2)return'hates';
   return w.how==='inv'||w.how==='bowed'||nearDest(k)||st.c.law.includes('hush')||st.dread>=18?'fears':'accepts'}
+const stances=()=>{const o={};for(const k in st.d.op){const s=stance(k);if(s)o[k]=s}return o};
+const RANK={hates:0,fears:1,accepts:2,loves:3}, LNAME=k=>k==='valley'?'Your valley':LAND[k].name;
+const STANCELINE={hates:n=>`${n} hates you now. Their taxes will come in late.`,fears:n=>`${n} is afraid of you now. They'll pay, and they'll keep quiet.`,loves:n=>`${n} loves you now. Somebody there has named a baby after you.`,accepts:(n,from)=>from==='loves'?`${n} doesn't love you the way they did. They still pay.`:`${n} has made their peace with you.`};
+// the half-year report gets one line when a land moves into a new stance: the biggest move only
+function stanceLine(){const d=D(),was=d.stn||{},now=stances();let best=null;if(Object.keys(was).length)for(const k in now)if(was[k]&&was[k]!==now[k]){const sc=Math.abs(RANK[now[k]]-RANK[was[k]]);if(!best||sc>best.sc)best={k,sc,to:now[k],from:was[k]}}d.stn=now;return best?STANCELINE[best.to](LNAME(best.k),best.from):null}
 const loves=k=>stance(k)==='loves',accepts=k=>stance(k)==='accepts',fears=k=>stance(k)==='fears',hates=k=>stance(k)==='hates';
 // ---------- how choices change things. campaign.js calls these
-function apply(fx){const d=D();for(const k of['lords','people'])if(fx[k])d[k]=clampT(d[k]+fx[k]);if(fx.courage)d.courage=cl(+(d.courage+(fx.courage>0?fx.courage*.36:fx.courage)).toFixed(2),0,10);if(fx.scare)d.fx=cl(d.fx+fx.scare,-8,6);if(fx.plot)d.plot=cl(d.plot+fx.plot,0,10);if(fx.know)d.know+=fx.know;if(fx.love)for(const k in fx.love)d.love[k]=(d.love[k]||0)+fx.love[k]}
+function apply(fx){const d=D();for(const k of['lords','people'])if(fx[k])d[k]=clampT(d[k]+fx[k]);if(fx.courage)d.courage=cl(+(d.courage+(fx.courage>0?fx.courage*.36:fx.courage)).toFixed(2),0,10);if(fx.scare)d.fx=cl(d.fx+fx.scare,-8,6);if(fx.plot)d.plot=cl(d.plot+fx.plot,0,10);if(fx.know)d.know+=fx.know;if(fx.love)for(const k in fx.love)d.love[k]=(d.love[k]||0)+fx.love[k];
+ if(fx.land)for(const k in fx.land)bump(k,fx.land[k]);if(fx.lands)for(const k in d.op)bump(k,fx.lands)}
+// a land's opinion moves by n. Power can't make a land love him: lands he invaded or that gave in don't climb past 6
+function bump(k,n){const d=D(),o=d.op[k],w=st.c.own[k];if(o==null)return;const cap=w&&(w.how==='inv'||w.how==='bowed')?Math.max(6,o):10;d.op[k]=cl(n>0?Math.min(o+n,cap):o+n,0,10)}
 const nums=()=>({lords:D().lords,people:D().people,fear:fear()});
 const fill=s=>{const d=D();if(!d)return s;const k=d.kids[0],w=d.wives[0]||d.court;const m=k&&k.sex==='boy';return s.replaceAll('{He}',m?'He':'She').replaceAll('{he}',m?'he':'she').replaceAll('{him}',m?'him':'her').replaceAll('{child}',k?k.name:'The baby').replaceAll('{wife}',w?SUITORS[w].name:'she').replaceAll('{teacher}',teacher())};
 const art=a=>{a={...a};if(typeof a.who==='string')a.who=FNAME.indexOf(a.who);if(typeof a.bg==='string')a.bg=BGN.indexOf(a.bg);return G.names(a)};
@@ -49,8 +57,9 @@ function main(){const d=D();st.node='court';d.at='main';const left=d.acts,sum=[.
   {t:"See your family",sub:fam.length?"And your friends":"Nobody yet",off:!fam.length,go:familyMenu},{t:"Call your council",sub:"Give someone a job to do",go:council},
   {t:"Walk in the city",sub:"In a borrowed hat",go:walkCity},{t:`Talk to ${teacher()}`,sub:"Find out what they really want".replace('they',by('he','she','he')).replace('want','wants'),off:d.talk>=TALK3().length,go:talk},info,cur[1]])}
 const spend=()=>{D().acts--;D().report=[]};
+const landRows=()=>Object.keys(st.c.own).filter(k=>k!=='king').map(k=>{const w=st.c.own[k];return[LNAME(k),w.how==='dest'?WONTEXT.dest:`${STANCE[stance(k)]||'Puts up with you'}. ${WONTEXT[w.how]||''}`.trim()]});
 function sheet(){const d=D(),c=st.c,row=[['Gold',U.n0(st.gold)],['The lords',mood(d.lords)],['The people',mood(d.people)],['Your fear',fear()<=2?"Hardly there":fear()<=5?"It's always there now":"It never lets go of you"],['Your courage',d.courage<=2?"You haven't needed much of it lately":d.courage<=5?"You're learning":"You're frightened, and you do it anyway"]];
- G.sheet("Your court",[["How it works",[["","The more you love, the more you're afraid of losing. If your fear gets bigger than your courage, your power starts to slip."],["","You can get rid of fear by getting rid of what you're afraid to lose. Or you can face it, and grow braver. Something's coming, and you'll need to be one or the other."]]],["Where things stand",row],
+ G.sheet("Your court",[["How it works",[["","The more you love, the more you're afraid of losing. If your fear gets bigger than your courage, your power starts to slip."],["","You can get rid of fear by getting rid of what you're afraid to lose. Or you can face it, and grow braver. Something's coming, and you'll need to be one or the other."]]],["Where things stand",row],["The lands",landRows()],
   ["Your council",Object.keys(SEATS).map(k=>[SEATS[k].t,seat3(k)?seat3(k).name:'Nobody'])],["Your family",[...d.wives.map(k=>[SUITORS[k].name,'Your wife']),...d.kids.map(k=>[k.name,k.sex==='girl'?'Your daughter':'Your son']),...(F3('wickHeir')?[['Wick','Your heir']]:[]),...(nanThere()?[['Nan','In the kitchen']]:[])].concat(!d.wives.length&&!d.kids.length&&!nanThere()&&!F3('wickHeir')?[['Nobody yet','']]:[])]])}
 
 // ---------- things to do ----------
@@ -60,7 +69,7 @@ function talk(){const d=D(),t=TALK3()[d.talk++];spend();scene({...t,scene:'tower
 // council
 function council(){const d=D();G.panel("Your council",Object.keys(SEATS).some(k=>!seat3(k))?"There are empty chairs at the table. Choosing someone doesn't take up any of your time.":"They all stand up when you come in. You keep asking them not to.",[],[...Object.keys(SEATS).map(k=>{const p=seat3(k);return{t:SEATS[k].t,sub:p?p.name:`Empty. ${SEATS[k].does}`,go:()=>seat(k)}}),{t:"Back",go:main,small:1}])}
 function seat(k){const d=D(),p=seat3(k),j=JOBS.find(x=>x.seat===k),opts=PEOPLE3.filter(x=>x.seat===k&&(!x.when||x.when())&&(!p||x.id!==p.id));
- const pickOne=()=>G.panel(SEATS[k].t,`${SEATS[k].does}. Who do you want?`,[],[...opts.map(x=>({t:x.name,sub:x.line,go:()=>{const was=p;d.seats[k]=x.id;G.sfx('stone');const h=U.line(x.hi);G.panel(x.name,h[1],[`${['','Fair','Good','Very good'][x.good]} at the job.`+(was?` ${was.name} takes it quite well.`:'')],[{t:"Back to the council",go:council}])}})),{t:"Back",go:p?()=>seat(k):council,small:1}]);
+ const pickOne=()=>G.panel(SEATS[k].t,`${SEATS[k].does}. Who do you want?`,[],[...opts.map(x=>({t:x.name,sub:x.line,go:()=>{const was=p;d.seats[k]=x.id;G.sfx('stone');const h=U.line(x.hi),a=U.nums();if(x.land&&!d.seen.includes('seat_'+x.id)){d.seen.push('seat_'+x.id);U.apply({land:{[x.land]:1}})}const note=U.chip(a,U.nums());G.panel(x.name,h[1],[`${['','Fair','Good','Very good'][x.good]} at the job.`+(was?` ${was.name} takes it quite well.`:''),...(note?[note]:[])],[{t:"Back to the council",go:council}])}})),{t:"Back",go:p?()=>seat(k):council,small:1}]);
  if(!p)return pickOne();
  G.panel(p.name,p.line,[`Your ${SEATS[k].t.toLowerCase()}. ${['','Fair','Good','Very good'][p.good]} at the job.`],[{t:j.t,sub:d.acts<1?"You've run out of time this half year":j.sub(p.good),off:d.acts<1,go:()=>{spend();const a=U.nums();U.apply(j.fx(p.good));if(p.id==='perrin3'){d.plot=cl(d.plot+1,0,10)}story('palace',{sit:1,day:.7,v:'none'},j.out,()=>hub(),U.chip(a,U.nums())||'The prince has fewer friends than he did')}},{t:"Choose someone else",off:!opts.length,go:pickOne},{t:"Back",go:council,small:1}])}
 // courtship
@@ -101,7 +110,7 @@ function familyMenu(){G.panel("Your family","Who would you like to see?",[],[...
 function pass(){const d=D(),c=st.c,rep=[];d.t++;d.acts=ACTS;const g=U.r10(CAMP.income()*.15+15)+(seat3('steward')?seat3('steward').good*6:0)+(has3wife('mirelle')?20:0);st.gold+=g;rep.push(`${g} gold came in.`);
  const m=seat3('marshal'),v=seat3('voice'),e=seat3('eyes');if(d.t%2===0){if(!m||m.good<2){d.lords=clampT(d.lords-1);if(!m)rep.push("The lords are grumbling. Nobody's keeping them in line.")}if(!v||v.good<2){d.people=clampT(d.people-1);if(!v)rep.push("The people feel a long way away. There's nobody to tell you why.")}}
  if(d.people>=8)d.people--;if(d.lords>=8)d.lords--;
- d.plot=cl(d.plot+1+(F3('lucCold')?1:0)-(e?e.good*.6:0),0,10);d.report=rep;
+ d.plot=cl(d.plot+1+(F3('lucCold')?1:0)-(e?e.good*.6:0),0,10);const sl=stanceLine();if(sl)rep.push(sl);d.report=rep;
  const q=[],fx=FIX3.filter(x=>x.id!=='eve'&&x.t<=d.t&&!d.seen.includes(x.id)&&!(x.id==='nochild'&&d.seen.includes('child1'))&&(!x.when||x.when()));
  if(d.t>LAST){d.pend={q:[{k:'fix',id:'eve'},{k:'feast'},{k:'fate'},{k:'after'}],i:0};return runTurn()}
  for(const x of fx.slice(0,d.t===LAST?3:2))q.push({k:'fix',id:x.id});
@@ -142,6 +151,6 @@ function ending(){const d=D(),e=END3.find(x=>x[0]()),name=val(e[1]);d.pend=null;
 function start(from){const f=from||JSON.parse(JSON.stringify({c:{...st.c,from:null},cf:st.c.from,f:st.f,gold:st.gold,army:st.army,renown:st.renown,dread:st.dread}));
  st.c=JSON.parse(JSON.stringify(f.c));st.c.from=f.cf;Object.assign(st,{f:{...f.f},gold:Math.min(f.gold,160),army:f.army,renown:f.renown,dread:f.dread});const c=st.c,o=Object.values(c.own),n=h=>o.filter(x=>x.how===h).length,alive=o.filter(x=>x.how!=='dest');
  st.d={from:f,t:0,acts:ACTS,lords:clampT(3+n('sway')*.6+n('bowed')*.3-n('dest')*.7+(st.renown>=20?1:0)),people:clampT(alive.reduce((s,x)=>s+(x.mood??1),0)/Math.max(1,alive.length)*2+(c.heart>=12?1:0)+1-(st.dread>=20?1:0)),courage:Math.min(4,1+Math.floor(c.heart/8)),fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},echo:[],report:[]};
- st.d.op=opInit();st.d.lords=cl(st.d.lords,2,7);st.d.people=cl(st.d.people,2,7);G.shown();G.hud();scene(OPEN3,()=>ball(()=>hub(["You have four empty chairs on your council. Start there."])))}
-return{start,opInit,stance,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length)D().op=opInit();if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
+ st.d.op=opInit();st.d.stn=stances();st.d.lords=cl(st.d.lords,2,7);st.d.people=cl(st.d.people,2,7);G.shown();G.hud();scene(OPEN3,()=>ball(()=>hub(["You have four empty chairs on your council. Start there."])))}
+return{start,sheet,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
 })();

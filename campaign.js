@@ -19,8 +19,20 @@ function income(){const c=C();let g=0;for(const k in c.own){const o=c.own[k];if(
 // ---------- text helpers ----------
 const line=x=>{x=typeof x==='function'?x():x;if(!x)return null;if(Array.isArray(x))return x;const m=/^([A-Z]{1,2}): ([\s\S]*)$/.exec(x);return m?[m[1]==='VO'?P().voice:m[1],m[2]]:['',x]};
 const lines=a=>{a=val(a)||[];return(Array.isArray(a)?a:[a]).map(line).filter(Boolean)};
-const nums=()=>({gold:st.gold,army:st.army,levy:C().levy,renown:st.renown,dread:st.dread,...(st.d?COURT.nums():{})});
-const chip=(a,b)=>{const w={gold:'gold',army:P().power.toLowerCase(),levy:'living soldiers',renown:'renown',dread:'dread',lords:'with the lords',people:'with the people',fear:'fear'};return Object.keys(w).filter(k=>b[k]!=null&&Math.round(b[k]-a[k])).map(k=>{const d=Math.round(b[k]-a[k]);return(d>0?'+':'\u2212')+n0(Math.abs(d))+' '+w[k]}).join('   ')};
+// what each land thinks: chapter three's opinion (0 to 10), or chapter two's mood (0 to 3)
+const landVals=()=>{const o={};if(st.d&&st.d.op)for(const k in st.d.op)o[k]=st.d.op[k];else if(st.c)for(const k in C().own){const w=C().own[k];if(k!=='king'&&w.how!=='dest')o[k]=w.mood}return o};
+const nums=()=>({gold:st.gold,army:st.army,levy:C().levy,renown:st.renown,dread:st.dread,...(st.d?COURT.nums():{}),lands:landVals()});
+// The line under a choice: at most 3 changes. Gold comes first, then the numbers on the bar, then lands; anything past two folds into one last entry (e.g. +1 with 3 lands).
+// Chapter three shows a land's change as a number (+2 Westfold). Chapter two's mood scale is too small for that, so it says it in words (Westfold likes you more).
+const landName=k=>LAND[k].name.replace(/^(The|Your) /,m=>m.toLowerCase());
+function chip(a,b){const w={gold:'gold',army:P().power.toLowerCase(),levy:'living soldiers',renown:'renown',dread:'dread',lords:'with the lords',people:'with the people',fear:'fear'},num=st.d!=null;
+ const ent=Object.keys(w).filter(k=>b[k]!=null&&Math.round(b[k]-a[k])).map(k=>{const d=Math.round(b[k]-a[k]);return{t:(d>0?'+':'\u2212')+n0(Math.abs(d))+' '+w[k]}});
+ for(const k in b.lands||{}){const d=b.lands[k]-((a.lands||{})[k]??b.lands[k]);if(d&&LAND[k])ent.push({land:1,d,t:num?(d>0?'+':'\u2212')+Math.abs(d)+' '+landName(k):(k==='valley'?'Your valley':LAND[k].name)+(d>0?' likes you more':' likes you less')})}
+ if(ent.length<=3)return ent.map(e=>e.t).join('   ');
+ const keep=ent.slice(0,2),rest=ent.slice(2),ls=rest.filter(e=>e.land),n=rest.length;let fold;
+ if(ls.length===n){const up=ls.every(e=>e.d>0),dn=ls.every(e=>e.d<0);fold=num?(up||dn?(up?'+':'\u2212')+Math.min(...ls.map(e=>Math.abs(e.d)))+' with '+n+' lands':n+' lands changed'):(up?n+' lands like you more':dn?n+' lands like you less':n+' lands changed their minds')}
+ else fold=n+' more changes';
+ return[...keep.map(e=>e.t),fold].join('   ')}
 function apply(fx){const c=C();fx=typeof fx==='function'?fx(c):fx;if(!fx)return;if(st.d)COURT.apply(fx);for(const k of['gold','army','renown','dread'])if(fx[k])st[k]=Math.max(0,Math.round(st[k]+fx[k]));
  for(const k of['levy','heart','quiet'])if(fx[k])c[k]=Math.max(0,c[k]+fx[k]);if(fx.flag)c.fl[fx.flag]=1;if(fx.flag2)c.fl[fx.flag2]=1;
  const mo=(k,d)=>{const o=c.own[k];if(o&&o.how!=='dest')o.mood=cl(o.mood+d,0,3)};if(fx.mood)for(const k in c.own)mo(k,fx.mood);if(fx.m)for(const k in fx.m)mo(k,fx.m[k]);
