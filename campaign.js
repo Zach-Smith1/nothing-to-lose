@@ -32,11 +32,26 @@ function scene(o,next){const ls=lines(o.say),art=val(o.art)||{},hide=o._hide||[]
  const node={scene:o.scene||'court',art,lines:ls};
  if(!ch.length)node.next=next;else node.choices=ch.map(x=>{const ok=!x.need||x.need(C());return{t:x.t,sub:ok?val(x.sub):x.why,off:!ok,go:()=>{
    const r=x.go?x.go(C()):x,a=nums();apply(r.fx);if(x.set)x.set(C());const out=lines(r.out),note=chip(a,nums());if(out.length)out[out.length-1]=[out[out.length-1][0],out[out.length-1][1],null,null,note];
-   if(x.art||r.art)Object.assign(node.art,x.art,r.art);
+   if(o.ck)o.ck();if(x.art||r.art)Object.assign(node.art,x.art,r.art);
    const after=()=>x.again?scene({...o,say:["\u200b"+(o.ask||"What do you say?")],_hide:[...hide,x.t]},next):next(x);
    if(x.raw)return after();G.play({scene:node.scene,art:node.art,lines:out.length?out:[['','You move on.']],next:after},true)}}});
  G.play(node,!!o._same)}
-const chain=(list,done)=>{const f=list.shift();if(!f)return done();f(()=>chain(list,done))};
+// ---------- a season's scenes are kept as a saved queue ----------
+// c.pend = {q:[{k:'ev',id}|{k:'draw'}|{k:'law'}|{k:'war'}|{k:'battle'}|{k:'king'}|{k:'crown'}], i}: i is the first entry not finished.
+// A checkpoint is saved as each entry starts and again as soon as a choice in it is made (i moves on), so a reload carries on from there:
+// choices made stay made, their effects aren't applied twice, and events that were picked stay picked. A scene that was on screen
+// unanswered starts again from its beginning.
+const findEv=id=>EVENTS.find(e=>e.id===id)||Object.values(PATH_EVENTS).flat().find(e=>e.id===id);
+const EXEC={
+ ev(e,ck,nx){const x=findEv(e.id);if(!x)return nx();if(!C().seen.includes(x.id))C().seen.push(x.id);scene({...x,art:G.names(val(x.art)||{}),ck},nx)},
+ draw(e,ck,nx){const x=drawEvent();if(!x)return nx();e.k='ev';e.id=x.id;G.checkpoint();EXEC.ev(e,ck,nx)},
+ law:(e,ck,nx)=>lawScene(nx,ck),
+ war:(e,ck,nx)=>callWar(nx),
+ battle:(e,ck,nx)=>battle(ck,nx),
+ king:(e,ck,nx)=>kingScene(ck,nx),
+ crown:(e,ck,nx)=>crown()};
+function runTurn(){const c=C(),p=c.pend;if(!p||p.i>=p.q.length){c.pend=null;return goMap(c.report)}
+ const i=p.i,e=p.q[i],ck=()=>{if(p.i===i)p.i=i+1;G.checkpoint()};G.checkpoint();(EXEC[e.k]||((a,b,nx)=>nx()))(e,ck,()=>{p.i=Math.max(p.i,i+1);runTurn()})}
 
 // ---------- the map ----------
 function view(sel){const c=C();MAPV={own:c.own,sel,near:c.marched?[]:near(),foe:c.war,sworn:c.sworn,ppl:Object.fromEntries(Object.keys(c.own).map(k=>[k,ppl(k)]))}}
@@ -95,31 +110,31 @@ function destroy(k){const c=C(),L=LAND[k],a=nums(),d=P().destroy;c.marched=1;st.
 function drawEvent(){const c=C(),ok=e=>!e.fixed&&!c.seen.includes(e.id)&&(!e.when||e.when(c)),own=PATH_EVENTS[st.f.path].filter(ok),all=EVENTS.filter(ok);
  // the hero's own past and his path come up more often than general events
  const tied=all.filter(e=>e.when),pool=[...own,...own,...tied,...tied,...all.filter(e=>!e.when)];return pool.length?pick(pool):null}
-const evScene=e=>next=>{C().seen.push(e.id);const a=val(e.art)||{};scene({...e,art:G.names(a)},()=>next())};
-function lawScene(next){const c=C(),i=c.lawn++,pair=LAWS[i];scene({scene:'court',art:G.names({day:.8}),say:LAWSAY[i],ch:[...pair.map(l=>({t:l.t(),sub:l.sub(),fx:l.fx,set:q=>q.law.push(l.id),out:[`It's the law now. ${l.note()}`]})),{t:"Leave things as they are",sub:"No new law",out:["Nobody's completely happy about it. You're told that this is what governing is like."]}]},()=>next())}
+function lawScene(next,ck){const c=C(),i=c.lawn++,pair=LAWS[i];scene({ck,scene:'court',art:G.names({day:.8}),say:LAWSAY[i],ch:[...pair.map(l=>({t:l.t(),sub:l.sub(),fx:l.fx,set:q=>q.law.push(l.id),out:[`It's the law now. ${l.note()}`]})),{t:"Leave things as they are",sub:"No new law",out:["Nobody's completely happy about it. You're told that this is what governing is like."]}]},()=>next())}
 function endSeason(){const c=C();const g=income();st.gold=Math.max(0,st.gold+g);const rep=[g>=0?`Your lands paid you ${g} gold.`:`You spent ${-g} gold more than you made.`];
  if(P().upkeep)rep.push(P().upkeep.note);if(P().study){st.army+=P().study.gain;rep.push(P().study.note)}if(c.law.includes('tax')){st.army+=60;rep.push(LAWS[0][1].note())}if(c.law.includes('open'))for(const k in c.own)if(c.own[k].how!=='dest')c.px[k]=(c.px[k]||0)+.5;
  if(st.gold===0&&P().upkeep&&g<0){for(const k in c.own)if(c.own[k].how!=='dest'&&c.own[k].mood>0){c.own[k].mood--;rep.push(`You couldn't afford to feed Vharis, so she fed herself, in ${LAND[k].name}.`);break}}
  c.t++;c.marched=c.homed=0;c.report=rep;const q=[];
- if(c.war&&c.t>c.war)return battle();
- for(const e of EVENTS)if(e.fixed&&e.fixed<=c.t&&!c.seen.includes(e.id)&&(!e.when||e.when(c))){q.push(evScene(e));break}
- if([2,4,6,8].includes(c.t)&&c.lawn<LAWS.length)q.push(lawScene);
- const draw1=next=>{const e=drawEvent();e?evScene(e)(next):next()};q.push(draw1);if(q.length<3&&c.t>1)q.push(draw1); // about three scenes a season
- if(!c.war&&(ownN(c)>=7||ownN(c)>=5&&c.t>=7||c.t>=8))q.push(callWar);
+ if(c.war&&c.t>c.war){c.pend={q:[{k:'battle'},{k:'king'},{k:'crown'}],i:0};return runTurn()}
+ for(const e of EVENTS)if(e.fixed&&e.fixed<=c.t&&!c.seen.includes(e.id)&&(!e.when||e.when(c))){q.push({k:'ev',id:e.id});break}
+ if([2,4,6,8].includes(c.t)&&c.lawn<LAWS.length)q.push({k:'law'});
+ q.push({k:'draw'});if(q.length<3&&c.t>1)q.push({k:'draw'}); // about three scenes a season
+ if(!c.war&&(ownN(c)>=7||ownN(c)>=5&&c.t>=7||c.t>=8))q.push({k:'war'});
  // from the fourth season, the King wins over one more land every season
  if(c.t>=4&&!c.war){const f=foes().filter(k=>!c.sworn[k]);if(f.length){const nb=near(),far=f.filter(k=>!nb.includes(k)),k=pick(far.length&&Math.random()<.6?far:f);c.sworn[k]=1;rep.push(`${LAND[k].name} has sworn itself to the King.`+(Object.keys(c.sworn).length===1?" He's noticed you. He'll keep going until he's got all of them.":''))}}
- G.hud();chain(q,()=>goMap(c.report))}
+ c.pend={q,i:0};G.hud();runTurn()}
 function callWar(next){const c=C();c.war=c.t;const turned=c.fl.paidup||st.dread>=8?[]:Object.keys(c.own).filter(k=>c.own[k].how==='bribe');for(const k of turned)delete c.own[k];const f=foes(),n=foeArmy();
  scene({scene:'court',art:G.names({v:'envoy',day:.4}),say:["ME: It's the King, my lord. He's marching on us, with everyone who'll follow him. They're all wearing white ribbons. He's calling it a crusade.",f.length?`He has soldiers from ${listOf(f.map(k=>LAND[k].name))}, and all of his own guard. That's ${n0(n)} of them.`:`Nobody else on the island would join him. But he's got all of his own guard, and that's still ${n0(n)} soldiers.`,...(turned.length?[`${listOf(turned.map(k=>LAND[k].name))} ${turned.length>1?'have':'has'} gone over to him. You only ever rented them.`]:[]),`You're worth ${n0(total())}. They'll be here by the end of the season.`,by("VO: Finally. I was starting to get bored.","VO: Good. That saves us the trouble of going to him.","VO: Oh dear. Do be careful. We'd hate for anything to happen to that silver band.")]},()=>next())}
-function battle(){const c=C();
+function battle(ck,nx){const c=C();
  scene({scene:'tower',art:{lights:.8,ghost:st.f.path==='necromancer'?0:0},say:WAR.eve()},()=>{const F=foeArmy();
  G.play({scene:'land',art:{k:LK('king'),lord:0,battle:1},lines:[['',`There are ${n0(F)} of them, and they've got the sun behind them. You're worth ${n0(total())}.`],['',"Everybody's looking at you."]],choices:WAR.ch().map(x=>{const ok=!x.need||x.need(c);return{t:x.t,sub:ok?x.sub:x.why,off:!ok,go:()=>{const a=nums(),r=total()*x.mult/F;apply(x.fx);let ex;
    const lose=f=>{st.army=Math.max(50,Math.round(st.army*(1-f)));c.levy=Math.round(c.levy*(1-f))};
    if(r>=1){lose(x.lose);ex="It's over so quickly that the birds come back.";c.res='easy'}else if(r>=.62){lose(.35);st.renown++;ex="It isn't easy. It takes all day, and there's a moment, around two o'clock, when you think that you're going to lose. Then you remember that you don't know how to quit.";c.res='hard'}else{lose(.65);c.quiet++;ex="It's terrible. It takes three days. You win because, at the end of it, you're the one who's still standing there. You walk back across the field by yourself, and you try to look at every face.";c.res='awful'}
-   G.sfx('boom');G.play({scene:'land',art:{k:LK('king'),lord:0,battle:1},lines:[...lines(x.out),['',ex,null,null,chip(a,nums())],...lines(WAR.won()).map((l,i)=>i?l:[l[0],l[1],{battle:.0},'boom'])],next:kingScene},true)}}})})})}
-function kingScene(){const c=C();scene({scene:'land',art:{k:LK('king'),lord:1,battle:0},say:WAR.king(),ch:WAR.kingch()},()=>{c.own.king={how:'sway',mood:c.heart>=8?2:1};for(const k of foes())c.own[k]={how:'bowed',mood:1};
- scene({scene:'court',art:G.names({day:1,crowd:1}),say:WAR.crown()},ending)})}
-function ending(){const c=C(),e=ENDINGS.find(e=>e[0](c)),name=val(e[1]);st.node='cend';c.done=1;c.title=name;G.markDone();selected=null;view(null);
+   ck();G.sfx('boom');G.play({scene:'land',art:{k:LK('king'),lord:0,battle:1},lines:[...lines(x.out),['',ex,null,null,chip(a,nums())],...lines(WAR.won()).map((l,i)=>i?l:[l[0],l[1],{battle:.0},'boom'])],next:nx},true)}}})})})}
+function kingScene(ck,nx){scene({ck,scene:'land',art:{k:LK('king'),lord:1,battle:0},say:WAR.king(),ch:WAR.kingch()},nx)}
+function crown(){const c=C();c.own.king={how:'sway',mood:c.heart>=8?2:1};for(const k of foes())c.own[k]={how:'bowed',mood:1};
+ scene({scene:'court',art:G.names({day:1,crowd:1}),say:WAR.crown()},ending)}
+function ending(){const c=C(),e=ENDINGS.find(e=>e[0](c)),name=val(e[1]);c.pend=null;st.node='cend';c.done=1;c.title=name;G.markDone();selected=null;view(null);
  const ways=[['sway','joined you by choice'],['bribe','you bought'],['inv','you invaded'],['dest','you destroyed'],['bowed','gave in at the end']].map(([h,w])=>{const n=Object.keys(c.own).filter(k=>c.own[k].how===h&&k!=='king').length;return n?`${n} land${n>1?'s':''} ${w}.`:null}).filter(Boolean);
  const poolN=EVENTS.length+PATH_EVENTS[st.f.path].length,seen=c.seen.length;
  G.map(()=>G.panel(name,e[2](),[ways.join(' '),`You saw ${seen} of this path's ${poolN} events, and ${c.wars} of your battles were won by force.`.replace(/, and 0 of .*$/,'.').replace(/and (\d+) of your battles were won by force/,(m,n)=>`and you fought ${n} battle${n==='1'?'':'s'}`),NEXTUP()],[{t:"Begin chapter three",sub:"Ten years later",main:1,go:()=>COURT.start()},{t:"Play chapter two again",sub:"Different events, different choices",go:()=>start(c.from)},{t:"Start from the beginning",sub:"Try another path",go:G.restart}]));G.save()}
@@ -133,5 +148,5 @@ function start(from){const f=from||{army:st.army,renown:st.renown,dread:st.dread
   by("VO: You could sit here in your chair, and wait for them to come. That's what your Lord Perrin would have done.","VO: You could stay here, and wait for them to come to us. I wouldn't recommend it. I've tried it.","VO: You could simply stay where you are, and be a nice quiet lord. I'd so much rather that you did."),
   "You think about the gate closing. You think about how many other gates there are on this island, and who's standing outside them.","H: No. I'm going to go and see them. All of them."]},
  ()=>G.panelOnly(()=>goMap([P().rule])))}
-return{income,u:{scene,lines,line,apply,nums,chip,pick,n0,r10,listOf},start,goMap,card,main,ending,get selected(){return selected},tap(x,y){if(st.node!=='cmap')return;const k=landAt(x,y);if(k)card(k)},resume(){if(st.node==='cend')ending();else goMap()}}
+return{income,u:{scene,lines,line,apply,nums,chip,pick,n0,r10,listOf},start,goMap,card,main,ending,get selected(){return selected},tap(x,y){if(st.node!=='cmap')return;const k=landAt(x,y);if(k)card(k)},resume(){if(st.node==='cend')ending();else if(C().pend)runTurn();else goMap()}}
 })();

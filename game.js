@@ -87,7 +87,7 @@ self.G={
  panelOnly(f){f()},
  panel(title,text,facts,list,extra,cls){st.i=0;say('',text);$('who').textContent=title;$('who').style.color='#ffd9a0';$('text').className='sm in';sumList([...(facts||[]),extra]);acts(list,cls||(list.length>3?'pair':''))},
  sheet(title,groups){$('logh').textContent=title;$('logt').replaceChildren(...groups.flatMap(([h,rows])=>{const t=document.createElement('h3');t.textContent=h;return[t,...rows.map(([a,b])=>{const p=document.createElement('p');if(a){const s=document.createElement('b');s.textContent=a+'. ';p.append(s)}p.append(b);return p})]}));$('log').hidden=false;$('log').scrollTop=0;$('logx').focus({preventScroll:true})},
- names,sfx:n=>sfx(n),hud,save:()=>save(),restart,markDone,shown(){shown.army=st.army}};
+ names,sfx:n=>sfx(n),hud,save:()=>save(),checkpoint:()=>checkpoint(),restart,markDone,shown(){shown.army=st.army}};
 
 // ---------- saving ----------
 // A save carries a version (v). Saves from before versions existed have none and are upgraded when read:
@@ -99,7 +99,9 @@ function fillIn(o,def,where){if(!o||typeof o!=='object'||Array.isArray(o))throw 
  for(const k in def){const d=def[k];if(o[k]===undefined)o[k]=d;else if(d!==null&&(Array.isArray(d)!==Array.isArray(o[k])||typeof d!==typeof o[k]||(typeof d==='object'&&o[k]===null)))throw Error(where+'.'+k+' has the wrong shape')}return o}
 function upgrade(s){fillIn(s,{...fresh(),v:0},'save');if(s.c!==null)fillIn(s.c,FILL_C(),'save.c');if(s.d!==null)fillIn(s.d,FILL_D(),'save.d');if(!(s.v>=SAVE_VERSION))s.v=SAVE_VERSION;return s}
 const snap=()=>({...st,art:{...st.art},v:SAVE_VERSION});
-function save(){if(st.node==='dyn')return;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch{}}
+function save(as){if(st.node==='dyn'&&!as)return;try{localStorage.setItem(KEY,JSON.stringify({...snap(),node:as||st.node}))}catch{}}
+// a scene (node 'dyn') can't be saved as it is, so a checkpoint is saved as the menu it belongs to; the saved queue (pend) says where to carry on
+const checkpoint=()=>save(st.d?'court':'cmap');
 // A save that can't be read is never deleted or replaced: its text is copied under a second key first (and a save that
 // is about to be upgraded is copied too). The copy is only added to, never removed.
 const BACKUP=KEY+'-backup';
