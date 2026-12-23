@@ -19,6 +19,8 @@ Open `index.html` in a browser. There's no build step and nothing to install. (T
 | `scenes3.js` | Chapter three's extra scenes: ten years, the morning after, old ground, the land asks, the teacher's gift, the equal, who came, and the echoes |
 | `act3.js` | Chapter three: the council, the women he might marry, the prince, events, the feast and the endings |
 | `court.js` | Chapter three's rules: half-year turns, courtship, family, fear and courage, the showdown |
+| `act4.js` | Chapter four's people: the heirs of the lands, the powers that rise, and the three men who can be the second champion |
+| `war.js` | Chapter four's champion picker, `pickChamps(record)`: who rises against him, from the handover record alone and with no dice |
 | `game.js` | The engine: scenes, choices, saving, sound |
 | `art.js`, `art2.js`, `art3.js`, `art4.js` | All the pictures, drawn in code on a canvas |
 | `tests/playthrough_bot.py` | Plays whole campaigns by itself, looking for errors and dead ends |
@@ -27,7 +29,7 @@ Open `index.html` in a browser. There's no build step and nothing to install. (T
 
 - **Words:** edit `story.js`, `act2.js`, `paths.js` or `act3.js`. `by(a, b, c)` picks the necromancer, dragon or sorcerer version of a line. The notes at the top of each file explain the format.
 - **A new event:** add an entry to `EVENTS` in `act2.js`, or to one path's list in `paths.js`. For chapter three, add it to `EV3` in `act3.js`. It joins the random pool by itself.
-- **Balance:** the numbers for each land are in `LAND` (`act2.js`). Prices, income and the King's strength are in `campaign.js`. In chapter three, how the feast goes is worked out in `fight()` in `court.js`. Chapter three's gold: income is `landIncome()`, and lands that don't love him cost guards and tax men every half-year (`GARRISON`, `garrison()`), shown in the half-year report. `node tests/pull_check.js --report` prints how the three play styles end up (gold, public works, plot, the feast); `node tests/chips_check.js` checks that every choice that changes gold, people, lords, fear or a land says so.
+- **Balance:** the numbers for each land are in `LAND` (`act2.js`). Prices, income and the King's strength are in `campaign.js`. In chapter three, how the feast goes is worked out in `fight()` in `court.js`. Chapter three's gold: income is `landIncome()`, and lands that don't love him cost guards and tax men every half-year (`GARRISON`, `garrison()`), shown in the half-year report. `node tests/pull_check.js --report` prints how the three play styles end up (gold, public works, plot, the feast); `node tests/carry_check.js` and `node tests/champ_check.js` check the handover record (`COURT.carry()`) and the champion picker; `node tests/chips_check.js` checks that every choice that changes gold, people, lords, fear or a land says so.
 
 ## Hidden numbers
 
