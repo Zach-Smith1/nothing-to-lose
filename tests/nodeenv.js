@@ -8,7 +8,7 @@ function load(files){
   const ctx={console,performance,Math,JSON,Date,Object,Array,Number,String,Set,Map,Promise,Symbol,RegExp,Error,parseInt,parseFloat,isNaN,
     setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},requestAnimationFrame:()=>0,
     localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}},
-    document:stub(),navigator:stub(),location:{search:'',hash:''},ResizeObserver:function(){return stub()},IntersectionObserver:function(){return stub()},MutationObserver:function(){return stub()},Image:function(){return stub()},AudioContext:function(){return stub()},addEventListener(){},matchMedia:()=>stub(),devicePixelRatio:1,innerWidth:390,innerHeight:780};
+    document:stub(),navigator:stub(),location:{search:'',hash:''},ResizeObserver:function(){return stub()},IntersectionObserver:function(){return stub()},MutationObserver:function(){return stub()},Image:function(){return stub()},Path2D:function(){return stub()},AudioContext:function(){return stub()},addEventListener(){},matchMedia:()=>stub(),devicePixelRatio:1,innerWidth:390,innerHeight:780};
   ctx.window=ctx;ctx.self=ctx;vm.createContext(ctx);
   for(const f of files||['story.js','art.js','art2.js','art3.js','act2.js','paths.js','campaign.js','art4.js','act3.js','court.js','game.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f});
