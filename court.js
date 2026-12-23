@@ -31,17 +31,21 @@ const STANCELINE={hates:n=>`${n} hates you now. Their taxes will come in late.`,
 function stanceLine(){const d=D(),was=d.stn||{},now=stances();let best=null;if(Object.keys(was).length)for(const k in now)if(was[k]&&was[k]!==now[k]){const sc=Math.abs(RANK[now[k]]-RANK[was[k]]);if(!best||sc>best.sc)best={k,sc,to:now[k],from:was[k]}}d.stn=now;return best?STANCELINE[best.to](LNAME(best.k),best.from):null}
 const loves=k=>stance(k)==='loves',accepts=k=>stance(k)==='accepts',fears=k=>stance(k)==='fears',hates=k=>stance(k)==='hates';
 // ---------- what each stance does (gold, gifts, the plot, the council) ----------
-// A land pays by how it feels: fear pays better than love, on purpose. Chapter three's income is GBASE + GMUL x the sum of each land's gold x its rate, laws included.
-const RATE3={hates:.3,accepts:.8,fears:1,loves:.9}, GBASE=3, GMUL=.45;
+// A land pays by how it feels: before the guards, fear pays best. Frightened and hating lands then cost the most to watch (GARRISON), so a land that loves him ends up paying best. Chapter three's income is GBASE + GMUL x the sum of each land's gold x its rate, laws included.
+const RATE3={hates:.3,accepts:.8,fears:1,loves:.9}, GBASE=3, GMUL=.8;
+// a land that fears or hates him has to be watched: guards and tax men, paid every half-year, and said so in the report. Lands that accept or love him cost nothing
+const GARRISON={accepts:.1,fears:.3,hates:.6,base:2};
 const GIFT_GOLD=15, MAX_GIFTS=2, FEAST_COST=60, BOUGHT_PAY=60, BOUGHT_EVERY=4;
 // the plot creeps up a little each half-year. Frightened lands hide things, hating lands hide more, loving lands (three or more) help. Lords at 2 or less add a whole point
-const PLOT_BASE=.28, PLOT_FEAR=.1, PLOT_HATE=.25, PLOT_CAP=1, PLOT_HELP=.05, PLOT_SPY=.08, PLOT_LORDS=1;
+const PLOT_BASE=.2, PLOT_FEAR=.1, PLOT_HATE=.25, PLOT_CAP=1, PLOT_HELP=.02, PLOT_SPY=.035, PLOT_LORDS=1;
 // lords and people each have a bottom band (0 to 2) and a top band (8 to 10)
-const LO=2, HI=8, RIOT_LOSS=20, PEOPLE_GIFT=10, SCENE_GAP=2;
+const LO=2, HI=8, RIOT_LOSS=30, PEOPLE_GIFT=10, SCENE_GAP=2;
 // council jobs cost something: gold, or goodwill with the other side
 const JOBCOST={lords:30,folk:35,plots:25}, SCENECOST={guard:60,grain:90,silk:70};
 const lc=k=>LNAME(k).replace(/^The /,'the ').replace(/^Your /,'your '), short=p=>p.name.split(' ').pop();
 function landIncome(){const lm=CAMP.lawMul();let s=0;for(const k in D().op){const t=stance(k);if(t)s+=LAND[k].gold*RATE3[t]*lm}return Math.round(GBASE+GMUL*s+CAMP.flat()*.15)}
+// what the guards in frightened and hating lands cost this half-year
+function garrison(){const lm=CAMP.lawMul();let n=0,c=0;for(const k in D().op){const t=stance(k);if(GARRISON[t]&&t!=='base'){n++;c+=GARRISON.base+LAND[k].gold*GMUL*lm*GARRISON[t]}}return{n,cost:Math.round(c)}}
 // lands that hate him pay less than a half of what they owe: the biggest of them are named in the report, once the shortfall adds up to something
 function payLine(skip){const lm=CAMP.lawMul(),L=[];let lost=0;for(const k in D().op)if(hates(k)){const x=LAND[k].gold*(RATE3.accepts-RATE3.hates)*GMUL*lm;lost+=x;L.push([k,LAND[k].gold])}
   if(lost<3||!L.length)return null;L.sort((a,b)=>b[1]-a[1]);const ns=(L.length>3?L.slice(0,2):L).map((x,i)=>i?lc(x[0]):LNAME(x[0])),all=L.length>3?[...ns,`${L.length-2} more`]:ns;
@@ -159,7 +163,7 @@ function feastScore(x){const d=D(),c=st.c,F=fear(),st4=fearState();
  const base={courage:d.courage*.95,know:Math.min(8,d.know)*.85,power:Math.min(5,(st.army+c.levy)/500)+.5,heart:Math.min(30,c.heart)*.2}[x.use];
  let help=(d.courage+Math.min(8,d.know))*.14+(d.wives.length||d.kids.length||nanThere()?.8:0)+(d.people>=7?.7:0)-(d.people<=LO?.7:0)-(F3('famAway')?1:0)+(x.use==='know'&&has3wife('linnea')?1:0)+(x.use==='know'&&has3wife('sorrel')?1:0)+(x.use==='courage'&&has3wife('runa')?1:0);
  const prop=st4==='steady'&&(x.use==='courage'||x.use==='heart')?.4*(F-4):0, lands=cl(.3*(nStance(loves)-nStance(hates)),-1.2,1.2);
- const s=base+help+prop+lands-F*.68;return{s,prop,lands,res:s>=6.8&&x.use!=='power'?'great':s>=3.4?'hard':'awful'}}
+ const s=base+help+prop+lands-F*.68;return{s,prop,lands,res:s>=7.2&&x.use!=='power'?'great':s>=3.4?'hard':'awful'}}
 // ---------- how choices change things. campaign.js calls these
 function apply(fx){const d=D(),shaky=fx.quiet>0&&fearState()==='shaky';for(const k of['lords','people'])if(fx[k])d[k]=clampT(d[k]+fx[k]);if(fx.courage)d.courage=cl(+(d.courage+(fx.courage>0?fx.courage*.36:fx.courage)).toFixed(2),0,10);if(fx.scare)d.fx=cl(d.fx+fx.scare,-8,6);if(fx.plot)d.plot=cl(d.plot+fx.plot,0,10);if(fx.know)d.know+=fx.know;if(fx.love)for(const k in fx.love)d.love[k]=(d.love[k]||0)+fx.love[k];
  if(fx.land)for(const k in fx.land)bump(k,fx.land[k]);if(fx.lands)for(const k in d.op)bump(k,fx.lands);
@@ -277,7 +281,7 @@ function bands(){const d=D(),rep=[],lo=d.lords>=HI,po=d.people>=HI,fs=fearState(
  return rep}
 // the report shows at most 4 lines (5 with the mood line), most important first: gold, a land changing, riots and plots. The rest goes in Your court
 const REPORT_MAX=4;
-function tick(){const d=D(),L=[],add=(p,...t)=>t.forEach(x=>L.push([p,x])),rep={push:(...t)=>add(5,...t)};d.t++;d.acts=ACTS;d.did={};const g=landIncome()+(seat3('steward')?seat3('steward').good*6:0)+(has3wife('mirelle')?20:0);st.gold+=g;add(0,`${g} gold came in.`);
+function tick(){const d=D(),L=[],add=(p,...t)=>t.forEach(x=>L.push([p,x])),rep={push:(...t)=>add(5,...t)};d.t++;d.acts=ACTS;d.did={};const g=landIncome()+(seat3('steward')?seat3('steward').good*6:0)+(has3wife('mirelle')?20:0);st.gold+=g;{const gr=garrison(),pay=Math.min(st.gold,gr.cost);st.gold-=pay;add(0,pay?`${g} gold came in, and ${pay} went on guards and tax men in the lands that don't love you.`:`${g} gold came in.`)}
  if(d.people<=LO){const lost=Math.min(st.gold,RIOT_LOSS);st.gold-=lost;add(1,`The tax carts keep getting stopped on the road. That's ${lost} gold gone.`)}
  const gone=leavers();add(3,...gone);
  const m=seat3('marshal'),v=seat3('voice'),e=seat3('eyes');if(d.t%2===0){if(!m||m.good<2){d.lords=clampT(d.lords-1);if(!m&&!gone.length)rep.push("The lords are grumbling. Nobody's keeping them in line.")}if(!v||v.good<2){d.people=clampT(d.people-1);if(!v&&!gone.length)rep.push("The people feel a long way away. There's nobody to tell you why.")}}
@@ -342,5 +346,5 @@ function start(from){const f=from||JSON.parse(JSON.stringify({c:{...st.c,from:nu
  st.c=JSON.parse(JSON.stringify(f.c));st.c.from=f.cf;Object.assign(st,{f:{...f.f},gold:Math.min(f.gold,160),army:f.army,renown:f.renown,dread:f.dread});const c=st.c,o=Object.values(c.own),n=h=>o.filter(x=>x.how===h).length,alive=o.filter(x=>x.how!=='dest');
  st.d={from:f,t:0,acts:ACTS,lords:clampT(3+n('sway')*.6+n('bowed')*.3-n('dest')*.7+(st.renown>=20?1:0)),people:clampT(alive.reduce((s,x)=>s+(x.mood??1),0)/Math.max(1,alive.length)*2+(c.heart>=12?1:0)+1-(st.dread>=20?1:0)),courage:Math.min(4,1+Math.floor(c.heart/8)),fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},echo:[],asked:{},thaw:{},cap:{},more:[],works:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:'',did:{},jl:{},sc:{},pfx:0,lb:0,fs:''};
  st.d.op=opInit();st.d.stn=stances();st.d.know=(c.fl.lore2?1:0)+(c.fl.lore3?1:0);if(c.fl.coin)st.d.plot=0;if(c.fl.bare&&c.own.high&&c.own.high.how!=='dest')st.d.skill.crane3=1;st.d.lords=cl(st.d.lords,2,7);st.d.people=cl(st.d.people,2,7);G.shown();G.hud();scene(SC5.ten(),()=>scene(OPEN3,()=>ball(()=>scene(SC5.morning(),()=>hub(["You have four empty chairs on your council. Start there."])))))}
-return{K:{RATE3,GBASE,GMUL,PLOT_CAP,PLOT_BASE,PLOT_FEAR,PLOT_HATE,PLOT_HELP,PLOT_SPY,PLOT_LORDS,MAX_GIFTS,GIFT_GOLD,FEAST_COST,BOUGHT_PAY,BOUGHT_EVERY,LO,HI,RIOT_LOSS,PEOPLE_GIFT,JOBCOST,SCENECOST,SCENE_GAP},wedGap,canAsk,afternoons,fearState,fearTag,bandText,bands,jobFx,jobInfo,useJob,walkHelps,rumor,SC4,SC5,echo,askDue,works,WORKS,buildWork,dueScene,feastScore,lowLand,setRnd:f=>{RND=f},awayText,pass,start,sheet,tick,landIncome,plotMove,plotText,candidates,feastInfo,feastLand,boughtDue,BOUGHT,springGifts,leavers,payLine,lands,land,council,seat,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
+return{K:{GARRISON,RATE3,GBASE,GMUL,PLOT_CAP,PLOT_BASE,PLOT_FEAR,PLOT_HATE,PLOT_HELP,PLOT_SPY,PLOT_LORDS,MAX_GIFTS,GIFT_GOLD,FEAST_COST,BOUGHT_PAY,BOUGHT_EVERY,LO,HI,RIOT_LOSS,PEOPLE_GIFT,JOBCOST,SCENECOST,SCENE_GAP},wedGap,canAsk,afternoons,fearState,fearTag,bandText,bands,jobFx,jobInfo,useJob,walkHelps,rumor,SC4,SC5,echo,askDue,works,WORKS,buildWork,garrison,dueScene,feastScore,lowLand,setRnd:f=>{RND=f},awayText,pass,start,sheet,tick,landIncome,plotMove,plotText,candidates,feastInfo,feastLand,boughtDue,BOUGHT,springGifts,leavers,payLine,lands,land,council,seat,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
 })();

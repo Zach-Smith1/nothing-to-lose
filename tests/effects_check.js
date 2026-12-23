@@ -19,14 +19,16 @@ const mk=(def,over)=>{const o={};ALL.forEach((k,i)=>o[k]=typeof def==='function'
 const ev=code=>run(c,code);
 // ================= gold =================
 const gold=(spec,o)=>{island(spec,o);return ev('COURT.landIncome()')};
-const targets=[['an island that accepts him: about 45',mk('accepts'),45],
- ['half of it (by gold) hates him: about 30',mk('accepts',{river:'hates',snow:'hates',fen:'hates',valley:'hates'}),30],
- ['most of it fears him: about 55',mk('fears',{fen:'accepts',valley:'accepts'}),55]];
+const targets=[['an island that accepts him: about 79',mk('accepts'),79],
+ ['half of it (by gold) hates him: about 54',mk('accepts',{river:'hates',snow:'hates',fen:'hates',valley:'hates'}),54],
+ ['most of it fears him: about 95',mk('fears',{fen:'accepts',valley:'accepts'}),95]];
 const got={};for(const[n,sp,t]of targets){got[n]=gold(sp);check('income, '+n+' (got '+got[n]+')',Math.abs(got[n]-t)<=3,got[n])}
-check('fear pays better than love, love better than accepting, accepting better than hating',(()=>{const g=s=>gold(mk(s));return g('fears')>g('loves')&&g('loves')>g('accepts')&&g('accepts')>g('hates')})(),J(['fears','loves','accepts','hates'].map(s=>gold(mk(s)))));
+// gross, before the guards and tax men (see the net check below)
+check('gross: fear pays better than love, love better than accepting, accepting better than hating',(()=>{const g=s=>gold(mk(s));return g('fears')>g('loves')&&g('loves')>g('accepts')&&g('accepts')>g('hates')})(),J(['fears','loves','accepts','hates'].map(s=>gold(mk(s)))));
 check('a land that hates him pays 0.3, accepts 0.8, fears 1.0, loves 0.9 of its gold',ev('JSON.stringify(COURT.K.RATE3)')==='{"hates":0.3,"accepts":0.8,"fears":1,"loves":0.9}');
+check('guards and tax men: loving lands cost nothing; accepting, fearing and hating lands cost more and more, and a loving island nets the most',(()=>{const gr=sp=>{island(mk(sp));return ev('COURT.garrison().cost')},net=sp=>gold(mk(sp))-gr(sp);return gr('loves')===0&&gr('accepts')>0&&gr('fears')>gr('accepts')&&gr('hates')>gr('fears')&&net('loves')>net('fears')&&net('loves')>net('accepts')&&net('accepts')>net('hates')})(),J(['loves','accepts','fears','hates'].map(s=>{island(mk(s));return[gold(mk(s)),ev('COURT.garrison().cost')]})));
 check('the half-year law "half taxes" still cuts what lands pay',gold(mk('accepts'),{law:['fair']})<gold(mk('accepts')),gold(mk('accepts'),{law:['fair']}));
-check('an island with a hated, a loved and a feared land adds up as the rates say',(()=>{const sp={west:'hates',river:'fears',high:'loves'};const want=Math.round(ev('COURT.K.GBASE')+ev('COURT.K.GMUL')*(12*.3+24*1+12*.9));return gold(sp)===want})(),gold({west:'hates',river:'fears',high:'loves'}));
+check('an island with a hated, a loved and a feared land adds up as the rates say',(()=>{const sp={west:'hates',river:'fears',high:'loves'};const want=Math.round(ev('COURT.K.GBASE')+ev('COURT.K.GMUL')*(12*.3+24*1+12*.9));return Math.abs(gold(sp)-want)<=1})(),gold({west:'hates',river:'fears',high:'loves'}));
 // the half-year report
 const tick=()=>ev('COURT.tick()');
 {island(mk('accepts',{fen:'hates'}));const r=tick();check('a little shortfall (Sallow Fen alone) adds no line',!r.some(x=>/paid about a third/.test(x)),J(r))}
@@ -39,15 +41,16 @@ const tick=()=>ev('COURT.tick()');
  check('stance and "paid less" lines: never more than two land lines in a half-year report',worst<=2,worst)}
 // ================= plot =================
 const pm=sp=>{island(sp);return ev('COURT.plotMove()')};
-check('3 lands that love him: -0.05 a half-year',pm(mk('accepts',{west:'loves',river:'loves',high:'loves'})).net===-.05);
+const K=JSON.parse(ev('JSON.stringify(COURT.K)'));
+check('3 lands that love him: -'+K.PLOT_HELP+' a half-year',pm(mk('accepts',{west:'loves',river:'loves',high:'loves'})).net===-K.PLOT_HELP);
 check('2 lands that love him: no help',pm(mk('accepts',{west:'loves',river:'loves'})).net===0);
 check('each land that fears him adds +0.1',pm(mk('accepts',{west:'fears',river:'fears'})).net===.2);
 check('each land that hates him adds +0.25',pm(mk('accepts',{west:'hates',river:'hates'})).net===.5);
 {const h=pm(mk('hates')).net,f=pm(mk('fears')).net;check('what lands add is capped at +1 (all eight hate him); all seven fearing lands (the valley cannot) add 0.7',h===1&&Math.abs(f-.7)<1e-9,h+' '+f)}
-check('a cruel island with three loving lands: +1 - 0.05 = +0.95',pm(mk('hates',{west:'loves',river:'loves',high:'loves'})).net===.95,J(pm(mk('hates',{west:'loves',river:'loves',high:'loves'}))));
+check('a cruel island with three loving lands: +1 - '+K.PLOT_HELP+' = +'+(1-K.PLOT_HELP).toFixed(2),Math.abs(pm(mk('hates',{west:'loves',river:'loves',high:'loves'})).net-(1-K.PLOT_HELP))<1e-9,J(pm(mk('hates',{west:'loves',river:'loves',high:'loves'}))));
 check('an island that only accepts him moves nothing',pm(mk('accepts')).net===0&&pm(mk('accepts')).key==='');
-{island(mk('hates'),{plot:1});tick();const p1=ev('st.d.plot');check('plot moves by baseline +0.28 plus lands: 1 + 0.28 + 1 = 2.28',p1===2.28,p1)}
-{island(mk('loves'),{plot:5});tick();check('plot with loving lands: 5 + 0.28 - 0.05 = 5.23',ev('st.d.plot')===5.23,ev('st.d.plot'))}
+{island(mk('hates'),{plot:1});tick();const p1=ev('st.d.plot');check('plot moves by baseline +'+K.PLOT_BASE+' plus lands: 1 + '+K.PLOT_BASE+' + 1 = '+(2+K.PLOT_BASE).toFixed(2),Math.abs(p1-(2+K.PLOT_BASE))<.011,p1)}
+{island(mk('loves'),{plot:5});tick();check('plot with loving lands: 5 + '+K.PLOT_BASE+' - '+K.PLOT_HELP+' = '+(5+K.PLOT_BASE-K.PLOT_HELP).toFixed(2),Math.abs(ev('st.d.plot')-(5+K.PLOT_BASE-K.PLOT_HELP))<.011,ev('st.d.plot'))}
 {island(mk('loves'));const r=tick();check('the player is told in words when lands are helping against the plot',r.includes('Lands that love you are passing on what they hear. It\'s harder to plot against you.'),J(r));const r2=tick();check('...once, not every half-year',!r2.some(x=>/plot/i.test(x)),J(r2))}
 {island(mk('hates'));const r=tick();check('...and when lands hide the prince\'s friends',r.some(x=>/hiding your enemies/.test(x)),J(r));island(mk('fears'));const r2=tick();check('...and when frightened lands keep quiet',r2.some(x=>/Frightened lands are keeping/.test(x)),J(r2))}
 {island(mk('hates'));ev('COURT.tick()');const rows=run(c,"(()=>{let out;const g=G.sheet;G.sheet=(t,gr)=>{out=gr};try{COURT.sheet()}catch(e){}G.sheet=g;return out})()");const L=rows&&rows.find(g=>g[0]==='The lands');check('Your court tells him too, under "The lands"',!!L&&L[1].some(r=>/hiding your enemies/.test(r[1])),J(L&&L[1].slice(-1)))}

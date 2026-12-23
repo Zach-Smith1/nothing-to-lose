@@ -27,7 +27,7 @@ Open `index.html` in a browser. There's no build step and nothing to install. (T
 
 - **Words:** edit `story.js`, `act2.js`, `paths.js` or `act3.js`. `by(a, b, c)` picks the necromancer, dragon or sorcerer version of a line. The notes at the top of each file explain the format.
 - **A new event:** add an entry to `EVENTS` in `act2.js`, or to one path's list in `paths.js`. For chapter three, add it to `EV3` in `act3.js`. It joins the random pool by itself.
-- **Balance:** the numbers for each land are in `LAND` (`act2.js`). Prices, income and the King's strength are in `campaign.js`. In chapter three, how the feast goes is worked out in `fight()` in `court.js`.
+- **Balance:** the numbers for each land are in `LAND` (`act2.js`). Prices, income and the King's strength are in `campaign.js`. In chapter three, how the feast goes is worked out in `fight()` in `court.js`. Chapter three's gold: income is `landIncome()`, and lands that don't love him cost guards and tax men every half-year (`GARRISON`, `garrison()`), shown in the half-year report. `node tests/pull_check.js --report` prints how the three play styles end up (gold, public works, plot, the feast); `node tests/chips_check.js` checks that every choice that changes gold, people, lords, fear or a land says so.
 
 ## Hidden numbers
 

@@ -24,12 +24,14 @@ const line=x=>{x=typeof x==='function'?x():x;if(!x)return null;if(Array.isArray(
 const lines=a=>{a=val(a)||[];return(Array.isArray(a)?a:[a]).map(line).filter(Boolean)};
 // what each land thinks: chapter three's opinion (0 to 10), or chapter two's mood (0 to 3)
 const landVals=()=>{const o={};if(st.d&&st.d.op)for(const k in st.d.op)o[k]=st.d.op[k];else if(st.c)for(const k in C().own){const w=C().own[k];if(k!=='king'&&w.how!=='dest')o[k]=w.mood}return o};
-const nums=()=>({gold:st.gold,army:st.army,levy:C().levy,renown:st.renown,dread:st.dread,...(st.d?COURT.nums():{}),lands:landVals()});
+const heads=()=>{if(st.d)return 0;let n=0;for(const k in C().own)if(C().own[k].how!=='dest')n+=C().px[k]||0;return n};
+const nums=()=>({gold:st.gold,army:st.army,levy:C().levy,renown:st.renown,dread:st.dread,heads:heads(),...(st.d?COURT.nums():{}),lands:landVals()});
 // The line under a choice: at most 3 changes. Gold comes first, then the numbers on the bar, then lands; anything past two folds into one last entry (e.g. +1 with 3 lands).
 // Chapter three shows a land's change as a number (+2 Westfold). Chapter two's mood scale is too small for that, so it says it in words (Westfold likes you more).
 const landName=k=>LAND[k].name.replace(/^(The|Your) /,m=>m.toLowerCase());
 function chip(a,b){const w={gold:'gold',army:P().power.toLowerCase(),levy:'living soldiers',renown:'renown',dread:'dread',lords:'with the lords',people:'with the people',fear:'fear'},num=st.d!=null;
  const ent=Object.keys(w).filter(k=>b[k]!=null&&Math.round(b[k]-a[k])).map(k=>{const d=Math.round(b[k]-a[k]);return{t:(d>0?'+':'\u2212')+n0(Math.abs(d))+' '+w[k]}});
+ if(!num&&a.heads!=null&&b.heads!=null&&Math.round(b.heads-a.heads))ent.push({t:b.heads>a.heads?'more people in your lands':'fewer people in your lands'});
  for(const k in b.lands||{}){const d=b.lands[k]-((a.lands||{})[k]??b.lands[k]);if(d&&LAND[k])ent.push({land:1,d,t:num?(d>0?'+':'\u2212')+Math.abs(d)+' '+landName(k):(k==='valley'?'Your valley':LAND[k].name)+(d>0?' likes you more':' likes you less')})}
  if(ent.length<=3)return ent.map(e=>e.t).join('   ');
  const nl=ent.filter(e=>!e.land),ls=ent.filter(e=>e.land);

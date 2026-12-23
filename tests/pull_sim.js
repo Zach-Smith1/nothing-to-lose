@@ -17,7 +17,7 @@ function sim(style,seed,kind,o){
  const fill=ks=>{for(const k of ks){if(d.seats[k]||rnd()>(o.seatP??.8))continue;let L=PEOPLE3.filter(p=>p.seat===k);try{L=L.filter(p=>!p.when||p.when())}catch(e){}
    if(o.noSpy&&k==='eyes')continue;if(o.spy&&k==='eyes'){const s=L.filter(p=>p.good>=2);if(s.length)L=s}if(L.length)d.seats[k]=pickR(L).id}};
  const seatList=style==='nobody'?['steward','eyes']:SEATS_;
- const out={met:{},streak:0,worst:0,jobs:0,scenes:[],choice:{}};
+ const out={works:0,met:{},streak:0,worst:0,jobs:0,scenes:[],choice:{}};
  const U=CAMP.u,take=fx=>{U.apply(fx)};
  const family=()=>{ // people and lords first marry at 2, a child at 4. Love nobody has no one
   if(style==='nobody')return;
@@ -29,10 +29,14 @@ function sim(style,seed,kind,o){
  const seatOf=k=>{const id=d.seats[k];const p=id?PEOPLE3.find(p=>p.id===id):null;if(!p)return null;const n=d.skill&&d.skill[p.id];return n?{...p,good:Math.min(3,p.good+n)}:p};
  const feastOne=()=>{const ks=Object.keys(d.op).filter(k=>COURT.feastInfo(k).ok).sort((x,y)=>d.op[x]-d.op[y]);if(!ks.length)return false;const k=ks[0];d.acts--;d.ft[k]=d.t;take({gold:-COURT.K.FEAST_COST,land:{[k]:2}});return true};
  const walk=()=>{const h=COURT.walkHelps();d.acts--;d.did.walk=(d.did.walk||0)+1;d.jl.walk=d.t;if(h)take({people:1});return true};
+ const ORDER={lords:['hall','hospital','road'],people:['hospital','road','hall'],nobody:['hall','road','hospital']}[style];
+ const work=()=>{ // public works: one when he can pay for it and still keep a little (the style's own order), one of his two acts
+  if(o.noWorks||d.t<2||(style==='nobody'&&d.t<4))return false;const done=d.works||(d.works=[]);for(const id of ORDER){const w=COURT.WORKS.find(x=>x.id===id);if(done.includes(id))continue;if(st.gold>=w.cost+(o.reserve??(style==='nobody'?150:45))){d.acts--;done.push(id);take({gold:-w.cost,...w.fx});out.works=done.length;return true}break}return false};
  const acts=()=>{
   if(rnd()<(o.waste??.35))d.acts--; // an act goes on courting, a visit at home, the teacher or a petition
   for(let guard=0;d.acts>0&&guard<6;guard++){let done=false;const L=d.lords,P=d.people;
-   if(style==='lords'){
+   if(work())done=true;
+   else if(style==='lords'){
      if(!o.noPlotJob&&d.plot>=6&&doJob('plots'))done=true;
      else if(P<=3&&doJob('folk'))done=true;
      else if(L<9&&doJob('lords'))done=true;
@@ -47,6 +51,7 @@ function sim(style,seed,kind,o){
      else if(doJob('gold'))done=true}
    else{
      if(!o.noPlotJob&&d.plot>=5&&doJob('plots'))done=true;
+     else if(st.gold>=(o.feastAt??180)&&feastOne())done=true; // rich enough to bother with a feast
      else if(doJob('gold'))done=true}
    if(!done)break}
   d.acts=0};
