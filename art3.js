@@ -1,5 +1,7 @@
 // The dragon, the isles, and who stands with him on each path.
 // whoever marches with him: the dead, living soldiers in red, or empty suits of armor
+// on the dragon path, nobody marches with him until he's recruited living soldiers
+const marching=()=>PATH!=='d'||!!(st.c&&st.c.levy>0);
 function host(x,y,s,d,e,t,ph=0,o={}){
  if(PATH==='n')return dead(x,y,s,d,e,t,ph,o);
  if(PATH==='s')return dead(x,y,s,d,e,t,ph,{...o,c:'#4a586c',b:'#6b7f98',l:'#b9d2e8',crest:'#7fa8cc',eye:'#d8f0ff'});
