@@ -147,7 +147,7 @@ SCENES.tower=(t,a)=>{
    poly([[x+46,569],[x+51,569],[x+51,609],[x+42,609]],shadow);
    line([[x+1,587],[x+28,587],[x+46,586]],shadow,1.1);
  }
-  hero(-50,676,1.24,{d:1,cr:1},t);const n=VIS[Math.round(a.v||0)];if(n==='dead1')host(60,674,1.1,-1,1,t,.4);else who2(n,64,676,1.16,-1,t);
+  hero(a.ghost&&PATH==='d'?-128:-50,676,1.24,{d:1,cr:1},t);const n=VIS[Math.round(a.v||0)];if(n==='dead1')host(60,674,1.1,-1,1,t,.4);else who2(n,64,676,1.16,-1,t);
  if(a.ghost){if(PATH==='n')alpha(.75,()=>{glow(JADE,120,470,170,200,.5);malkethGhost(96,430)});else if(PATH==='d')dragonHead(150,470,1.15,t,{d:1,eye:1,jaw:.06+.05*Math.sin(t)});else alpha(.8,()=>{glow(AZURE,90,580,130,170,.7);who2('vell',84,676,1.24,-1,t)})}
  if(a.fox){at(70,676,1.2,1.2,()=>{oval(0,-14,20,9,'#d9703a');poly([[14,-18],[34,-24],[24,-10]],'#d9703a');poly([[16,-24],[19,-34],[23,-23]],'#d9703a');poly([[28,-20],[38,-18],[27,-13]],'#fff0dc');line([[-10,-8],[-12,0]],'#5c2d1f',4);line([[10,-8],[11,0]],'#5c2d1f',4);const w=Math.sin(t*2)*6;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-34,-16,-44,-34+w);g.quadraticCurveTo(-20,-34,-14,-16);g.fillStyle='#e8864a';g.fill();disc(-42,-33+w,4,'#fff0dc');disc(25,-20,1.5,'#1d1218')})}
  ground(690,'#120f17')};

@@ -174,7 +174,7 @@ const EVENTS=[
 {id:'guest',fixed:2,when:c=>!!c.firstWon&&c.firstHow!=='home'&&c.own[c.firstWon]&&c.t>c.firstT,scene:'land',art:()=>({k:st.c.firstWon,nohost:1}),
  say:()=>{const c=st.c,k=c.firstWon,n=LAND[k].name.replace(/^The /,'the '),lord=LAND[k].lord.replace(/^The /,'the '),w=c.firstHow;
   return w==='inv'||w==='dest'?[
-   `A boy comes up the valley road with a message, three weeks after ${n}. He's been walking since before it was light. He doesn't look at the soldiers' faces, only at their boots.`,
+   `A boy comes up the valley road with a message, three weeks after ${n}. He's been walking since before it was light. He doesn't look at your face, only at your boots.`,
    w==='dest'?"There's going to be a funeral. It's for the people who lived there, and it's being held in the valley, because there isn't anywhere else. Nobody's left to hold it where they lived.":`There's going to be a funeral. It's for the people who died when you took ${n}. There's a list, and it's two pages long.`,
    "He doesn't say that you should come, or that you shouldn't. He says that the priest asked whether the lord of the valley would like to be told, and nobody else was brave enough to ask.",
    "You read the names. You don't know any of them. That's the thing that you notice."]:[
@@ -187,7 +187,7 @@ const EVENTS=[
    {t:"Stay where you are",sub:"It isn't your funeral",fx:{quiet:1,dread:1,m:{[hit]:-1}},out:["That's true, in a way. Nobody's surprised.","On the day, you can hear the bell from the top of the tower. It goes on for a very long time."]}]:[
    {t:"Give him the good bed, and a proper supper",sub:"30 gold",need:()=>st.gold>=30,why:"You haven't got 30 gold",fx:{gold:-30,renown:1,m:{[hit]:1}},out:["You put him in the room with the roof. The cook finds out how to roast a ham without a spit, and it's a long evening.","In the morning, he goes home. He tells everybody that the valley's a good deal smaller than he'd heard, and a good deal nicer."]},
    {t:"Walk him round the valley yourself",sub:"It takes the afternoon",fx:{heart:1,m:{[hit]:1}},out:["You show him the river road, and the fields, and the place where the old gate used to be. He asks sensible questions. He's seen a great many lords' gardens, he says, and never one that was so much like a farm.","He stays to supper. Somebody's put a chicken on his bed, as a joke. He takes it very well."]},
-   {t:"Let him find his own way round",sub:"You're busy",fx:{m:{[hit]:-1}},out:["He finds the muddy bit, and the broken gate, and the field that nobody's planted. He's polite about all of it, in a way that tells you he'll be much less polite about it later.","His lord isn't, when she hears."]}]}},
+   {t:"Let him find his own way round",sub:"You're busy",fx:{m:{[hit]:-1}},out:["He finds the muddy bit, and the broken gate, and the field that nobody's planted. He's polite about all of it, in a way that tells you he'll be much less polite about it later.","He is, too."]}]}},
 {id:'verses',fixed:7,when:c=>ownN(c)>=2,scene:'market',art:{v:'child',day:.7},
  say:()=>{const c=st.c,talked=hows(c,'sway')+hows(c,'bribe'),force=hows(c,'inv')+hows(c,'dest');return[
   "There's a boy with a bucket outside the gate, and he's singing. It's a song about a boy, and it's quite a good one. You can't hear the words at first. Then the wind turns.",
