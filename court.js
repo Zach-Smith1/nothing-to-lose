@@ -33,7 +33,7 @@ const loves=k=>stance(k)==='loves',accepts=k=>stance(k)==='accepts',fears=k=>sta
 // ---------- what each stance does (gold, gifts, the plot, the council) ----------
 // A land pays by how it feels: before the guards, fear pays best. Frightened and hating lands then cost the most to watch (GARRISON), so a land that loves him ends up paying best. Chapter three's income is GBASE + GMUL x the sum of each land's gold x its rate, laws included.
 const RATE3={hates:.3,accepts:.8,fears:1,loves:.9}, GBASE=3, GMUL=.8;
-// a land that fears or hates him has to be watched: guards and tax men, paid every half-year, and said so in the report. Lands that accept or love him cost nothing
+// a land that fears or hates him has to be watched: guards and tax men, paid every half-year, and said so in the report. Lands that accept him cost a little, and lands that love him cost nothing
 const GARRISON={accepts:.1,fears:.3,hates:.6,base:2};
 const GIFT_GOLD=15, MAX_GIFTS=2, FEAST_COST=60, BOUGHT_PAY=60, BOUGHT_EVERY=4;
 // the plot creeps up a little each half-year. Frightened lands hide things, hating lands hide more, loving lands (three or more) help. Lords at 2 or less add a whole point
