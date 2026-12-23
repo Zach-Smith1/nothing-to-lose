@@ -59,12 +59,13 @@ function actScene(e){const f=WAR4.places(e).find(p=>p.kind==='front'),fr=f&&f.id
 
 // ---------- the war table ----------
 const needGold=(e,pl)=>WAR4.cost(e,pl).gold;
+const hit=(e,id)=>/ and /.test(whoAt(e,id))?'hit':'hits';
 const whoAt=(e,id)=>{const p=WAR4.places(e).find(x=>x.id===id);return p?U.listOf(p.champs.map(c=>c.name)):'He'};
 const outcome=r=>r.result==='stood'?'You will be there':r.result==='held'?(r.margin<0?'It holds, because it loves you':'It holds'):r.result==='price'?'It holds, at a price':'It will fall';
 function table(){const e=E();st.node='war';G.map(()=>hub(),'palace',G.names({sit:1,day:.9,v:'none'}));G.save()}
 function hub(msg){const e=E(),pl=P(),res=WAR4.resolve(e,pl),taken=e.taken.filter(k=>!res.some(r=>r.id===k)),cost=needGold(e,pl),L=[];
  for(const r of res){if(r.result==='stood'&&r.need===0&&!WAR4.places(e).some(p=>p.id===r.id))continue;
-  L.push(r.result==='stood'?`${nm(r.id)}: you'll be there yourself. ${whoAt(e,r.id)} will go somewhere else.`:`${nm(r.id)}: ${whoAt(e,r.id)} hits at ${r.need}, and you hold ${r.hold}. ${outcome(r)}.`)}
+  L.push(r.result==='stood'?`${nm(r.id)}: you'll be there yourself. ${whoAt(e,r.id)} will go somewhere else.`:`${nm(r.id)}: ${whoAt(e,r.id)} ${hit(e,r.id)} at ${r.need}, and you hold ${r.hold}. ${outcome(r)}.`)}
  for(const k of taken)L.push(`${nm(k)}: taken. ${pl.stand.includes(k)?"You'll go there yourself, and take it back.":'Go there yourself to take it back.'}`);
  L.push(`Gold: ${U.n0(st.gold)}.${cost?` This plan costs ${cost}.`:''} The lords are ${mood(e.lords)}, and the people are ${mood(e.people)}.`);
  const btn=[];for(const r of res)if(!(r.result==='stood'&&!WAR4.places(e).some(p=>p.id===r.id)))btn.push({t:nm(r.id),sub:r.result==='stood'?'You will be there':`${r.hold} against ${r.need}`,go:()=>place(r.id)});
@@ -102,7 +103,7 @@ function placeScreen(id){const e=E(),pl=P(),res=WAR4.resolve(e,pl),r=res.find(x=
  if(!r||r.result==='stood'&&!r.need&&!WAR4.places(e).some(p=>p.id===id)){const t=e.taken.includes(id);G.panel(nm(id),t?`${nm(id)} has been taken. If you go there yourself, it's yours again, and it likes you a little better for the trouble.`:`${nm(id)} isn't in danger.`,[],[...tokens(id),{t:'Back to the table',go:()=>hub(),main:1}]);return}
  const pc=WAR4.places(e).find(p=>p.id===id);
  if(r.result==='stood')L.push(`You'll be here yourself. ${whoAt(e,id)} won't stay to meet you, and the place is held.`);
- else{L.push(`${whoAt(e,id)} hits at ${r.need}: ${parts(r.needParts)}.`);L.push(`You hold ${r.hold}: ${parts(r.holdParts)||'nothing yet'}.`);L.push(`${outcome(r)}${r.margin<0?`, short by ${-r.margin}`:r.margin>0?`, with ${r.margin} to spare`:''}.`)}
+ else{L.push(`${whoAt(e,id)} ${hit(e,id)} at ${r.need}: ${parts(r.needParts)}.`);L.push(`You hold ${r.hold}: ${parts(r.holdParts)||'nothing yet'}.`);L.push(`${outcome(r)}${r.margin<0?`, short by ${-r.margin}`:r.margin>0?`, with ${r.margin} to spare`:''}.`)}
  G.panel(nm(id),id==='home'?'Home is the palace, and everyone you love who is in it.':`${whoAt(e,id)} ${/ and /.test(whoAt(e,id))?'are':'is'} coming for ${lc(id)}.`,L,[{t:'Back to the table',sub:'See every place',go:()=>hub(),main:1},...tokens(id)])}
 const place=id=>placeScreen(id);
 
