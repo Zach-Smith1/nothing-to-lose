@@ -17,7 +17,7 @@ let cw=1,ch=1,dpr=1,cam={sc:1,tx:0,ty:0},goal={sc:1,tx:0,ty:0};
 function size(){const r=cv.getBoundingClientRect();cw=r.width;ch=r.height;dpr=Math.min(devicePixelRatio||1,1.75);cv.width=Math.max(1,Math.round(cw*dpr));cv.height=Math.max(1,Math.round(ch*dpr));aim();Object.assign(cam,goal)}
 // Where the picture goes. The art ends where the text panel begins, so the panel's real height decides the room. On a phone the map
 // fits between the stats and the panel; with a land picked it zooms in on that land so its name stays readable above the panel.
-function aim(){const pn=$('panel'),show=phase!=='title'&&!pn.hidden,room=show?(cw<=560?Math.max(150,Math.min(ch*.62,pn.offsetHeight-8)):216):300;
+function aim(){const pn=$('panel'),show=phase!=='title'&&!pn.hidden,room=show?(cw<=560?Math.max(120,Math.min(ch*.8,pn.offsetHeight-26)):216):300;$('skip').style.bottom=show?pn.offsetHeight+6+'px':'';
  if(show&&scene==='map2'&&cw<=560){const top=Math.max(48,$('tools').getBoundingClientRect().bottom),bot=ch-room+6,sel=typeof MAPV==='object'&&MAPV&&SEEDS[MAPV.sel]?SEEDS[MAPV.sel]:null;
   const fit=Math.max(.2,Math.min((bot-top)/655,cw/490)),z=sel?Math.min(2,Math.max(fit*1.25,cw/470)):fit,x0=sel?sel[0]:0,y0=sel?sel[1]+22:352;
   let ty=(top+bot)/2-y0*z;if(sel)ty=Math.min(top-20*z,Math.max(bot-685*z,ty));goal.sc=z*dpr;goal.tx=(cw/2-x0*z)*dpr;goal.ty=ty*dpr;return}
@@ -60,13 +60,13 @@ function paginate(){pg=[];let c=null;lines.forEach((l,i)=>{const t=fillName(l[1]
 const pageAt=i=>Math.max(0,pg.findIndex(p=>i>=p.a&&i<=p.b));
 function setPage(P){const L=lines.slice(P.a,P.b+1),w0=L[0][0];
  if(L.every(l=>l[0]===w0))say(w0,L.map(l=>l[1]).join('\n'));
- else{say('','');$('text').replaceChildren(...L.map(l=>{const d=document.createElement('span'),w=WHO[l[0]];d.className='l';if(w){const b=document.createElement('b');b.textContent=(l[0]==='H'?st.name:w[0])+': ';b.style.color=w[1];d.append(b)}d.append(fillName(l[1]));return d}))}
+ else{say('','');$('text').replaceChildren(...L.map(l=>{const d=document.createElement('span'),w=WHO[l[0]];d.className=l[0]==='H'?'l h':'l';if(w){const b=document.createElement('b');b.textContent=(l[0]==='H'?st.name:w[0])+': ';b.style.color=w[1];d.append(b)}d.append(fillName(l[1]));return d}))}
  $('chips').textContent=lines[P.b][4]||''}
 // keep the text and the buttons where they are from one screen of a scene to the next: the panel is as tall as the tallest one
 function reserve(){const say=$('say'),box=$('acts'),N=STORY[st.node];say.style.minHeight=box.style.minHeight='';if(pg.length<2)return;let h=0;
- for(const P of pg){setPage(P);h=Math.max(h,say.offsetHeight)}say.style.minHeight=h+'px';
- if(N.choices)try{const l=to(N.choices);box.className=l.length===4?'pair':l.length===3?'one three':'';box.replaceChildren(...btns(l));box.style.minHeight=box.offsetHeight+'px'}catch{}}
-function show(isNew){const N=STORY[st.node],pi=pageAt(st.i),P=pg[pi],l=lines[P.a];st.i=P.a;setPage(P);if(isNew){if(l[3])sfx(l[3]);for(let i=P.a;i<=P.b;i++){const m=lines[i],w=WHO[m[0]];log.push([w?(m[0]==='H'?st.name:w[0]):'',fillName(m[1])])}if(log.length>300)log.shift()}
+ for(const P of pg){setPage(P);h=Math.max(h,say.offsetHeight)}say.style.minHeight=Math.min(h,ch*.3)+'px';
+ if(N.choices)try{const l=to(N.choices);boxFor(l);box.replaceChildren(...btns(l));box.style.minHeight=Math.min(box.offsetHeight,ch*.45)+'px'}catch{}}
+function show(isNew){const N=STORY[st.node],pi=pageAt(st.i),P=pg[pi],l=lines[P.a];st.i=P.a;setPage(P);if(isNew){if(l[3])sfx(l[3]);for(let i=P.a;i<=P.b;i++){const m=lines[i],w=WHO[m[0]];log.push([w?(m[0]==='H'?st.name:w[0]):'',fillName(m[1])])}while(log.length>300)log.shift()}
  save();nextOk=performance.now()+350;const lastPage=pi===pg.length-1;
  if(!lastPage)return acts([{t:'Continue',next:1}],'one');
  if(N.choices)return acts(to(N.choices));
@@ -80,7 +80,7 @@ function advance(e){if(['cmap','cend','court','dend'].includes(st.node))return;i
 let skipping=0;const contOnly=()=>{const k=$('acts').children;return k.length===1&&k[0].dataset.cont==='1'};
 async function skip(){if(skipping||job||!contOnly())return;skipping=1;$('skip').disabled=true;try{for(let n=0;n<120&&contOnly();n++){advance();for(let w=0;w<60&&$('panel').style.visibility==='hidden';w++)await new Promise(r=>setTimeout(r,30));await new Promise(r=>setTimeout(r,0))}}finally{skipping=0;$('skip').disabled=false}}
 let locked=0;
-function boxFor(list,cls){const box=$('acts');box.className=cls||(list.length===4?'pair':list.length===3?'one three':'');if(list.length===3&&innerWidth>560){box.className='';box.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'}else box.style.gridTemplateColumns='';return box}
+function boxFor(list,cls){const box=$('acts');box.className=cls||(list.length===4||list.length>=5&&innerWidth<=560?'pair':list.length===3?'one three':'');if(list.length===3&&innerWidth>560){box.className='';box.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'}else box.style.gridTemplateColumns='';return box}
 function btns(list){return list.filter(Boolean).map(c=>{const b=document.createElement('button');if(c.small)b.className='sm';if(c.main)b.className='go';b.textContent=fillName(c.t);const sub=to(c.sub);if(sub){const s=document.createElement('small');s.textContent=fillName(sub);b.append(s)}b.disabled=!!c.off;if(c.next)b.dataset.cont='1';
   b.onclick=e=>{if(c.next)return advance(e);if(performance.now()<locked)return;tick1();Object.assign(st.f,c.set);for(const k in c.add||{})st[k]+=c.add[k];hud();log.push([st.name,fillName(c.t)]);const art=c.art;if(art)Object.assign(st.art,art);
    if(st.f.bram==='dungeon'&&art?.bram===0||st.f.bram==='home')st.art._bout=A._bout=1;go(c.go)};return b})}
@@ -89,7 +89,12 @@ function acts(list,cls){const box=boxFor(list,cls),cont=list.length===1&&list[0]
  if(cont&&contOnly()&&box.firstChild.textContent===fillName(list[0].t)){box.firstChild.disabled=false;return}
  box.replaceChildren(...btns(list));settle()}
 // after the content changes, put focus on the text (it is read out), so the next Tab lands on its first button
-const settle=()=>{if(document.activeElement===$('name')||!$('log').hidden)return;$('say').focus({preventScroll:true})};
+// the text may shrink a little (never under 17px) before the panel has to scroll; if it still scrolls, a cue says so
+function fit(){const t=$('text'),pn=$('panel');if(pn.hidden)return;t.style.fontSize='';let f=parseFloat(getComputedStyle(t).fontSize);const sm=t.classList.contains('sm');
+ for(let i=0;i<8&&f>17&&pn.scrollHeight>Math.min(pn.clientHeight,cw<=560?ch*.56:1e9)+1;i++){f-=1;t.style.fontSize=f+'px'}cue()}
+function cue(){const pn=$('panel');$('more').hidden=!(pn.scrollHeight>pn.clientHeight+2&&pn.scrollTop+pn.clientHeight<pn.scrollHeight-4)}
+$('panel').addEventListener('scroll',cue);
+const settle=()=>{fit();if(document.activeElement===$('name')||!$('log').hidden)return;$('say').focus({preventScroll:true})};
 const focusFirst=()=>{const b=$('acts').querySelector('button:not(:disabled)');if(b&&document.activeElement!==$('name'))b.focus({preventScroll:true})};
 // things you do with your hands: tap several times, or hold
 let job=null;
@@ -170,7 +175,7 @@ $('snd').onclick=()=>{soundOn=!soundOn;wake();if(out)out.gain.value=soundOn?.8:0
 // ---------- controls ----------
 $('begin').onclick=()=>{wake();st=fresh();const n=$('name').value.trim()||'Corin';st=fresh();st.name=n;shown.army=0;log=[];hud();A={...titleArt};play();force=true;enter('supper')};
 $('name').onkeydown=e=>{if(e.key==='Enter')$('begin').click()};
-$('say').onclick=e=>{if(!job)advance(e)};$('skip').onclick=skip;cv.onclick=e=>{if(st.node==='cmap'&&phase==='play'){const r=cv.getBoundingClientRect(),d=cv.width/r.width;CAMP.tap(((e.clientX-r.left)*d-cam.tx)/cam.sc,((e.clientY-r.top)*d-cam.ty)/cam.sc);return}if(!job)advance(e)};
+$('say').onclick=e=>{if(!job)advance(e)};$('skip').onclick=skip;$('say').onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const b=$('acts').querySelector('button:not(:disabled)');if(contOnly())advance();else if(b)b.focus({preventScroll:true})};cv.onclick=e=>{if(st.node==='cmap'&&phase==='play'){const r=cv.getBoundingClientRect(),d=cv.width/r.width;CAMP.tap(((e.clientX-r.left)*d-cam.tx)/cam.sc,((e.clientY-r.top)*d-cam.ty)/cam.sc);return}if(!job)advance(e)};
 $('logb').onclick=()=>{$('logh').textContent='So far';$('logt').replaceChildren(...log.map(([w,x])=>{const p=document.createElement('p');if(w){const b=document.createElement('b');b.textContent=w+': ';p.append(b)}p.append(x);return p}));$('log').hidden=false;$('log').scrollTop=1e6;$('logx').focus({preventScroll:true})};
 $('logx').onclick=()=>{$('log').hidden=true;focusFirst()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('log').hidden)$('logx').click()});
@@ -182,7 +187,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>phase==='play'?{play:st.node===
 const start=d=>{if(d?.play&&(STORY[d.play.node]||d.play.c))resume(d.play);else if(d?.name)$('name').value=d.name;requestAnimationFrame(tick)};
 hot?.ready?hot.ready(start):start(hot?.data);
 // for the tests
-self.ntl={pg:()=>pg,lines:()=>lines,pageAt,fillName,unlock:()=>{nextOk=0},locked:()=>locked-performance.now()};
+self.ntl={cam:()=>cam,pg:()=>pg,lines:()=>lines,pageAt,fillName,unlock:()=>{nextOk=0},locked:()=>locked-performance.now()};
 // for checking pictures while building
 self.peek=(name,art,s=30)=>{phase='play';$('title').hidden=true;$('top').hidden=$('panel').hidden=false;scene=name;st.scene=name;st.art={...art};A={...art};clock=s};
 }
