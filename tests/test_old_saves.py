@@ -37,7 +37,7 @@ with Browser() as B:
     check('upgrade leaves existing values alone', s['lords'] == 5 and s['gold'] == keep['gold'], s)
     check('old save copied to backup key before upgrade', any(k.startswith(K + '-backup') for k in keys(g)))
     # a newer game's save loads and is not downgraded
-    o = json.loads(ch2); o['v'] = 7; o['newField'] = 1
+    o = json.loads(ch2); o['v'] = 8; o['newField'] = 1
     g, i = go('save from a newer version', json.dumps(o), node='cmap')
     # missing scene, on each chapter
     o = json.loads(ch1); o['node'] = 'gone_scene'

@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i), cv=$('cv'), still=matchMedia('(prefers-reduced-motion:reduce)');
 g=cv.getContext('2d');
 const KEY='nothing-to-lose-ch1';
-const fresh=()=>({node:'supper',i:0,name:'Corin',f:{},army:0,renown:0,dread:0,gold:0,c:null,d:null,art:{},scene:'home',started:0});
+const fresh=()=>({node:'supper',i:0,name:'Corin',f:{},army:0,renown:0,dread:0,gold:0,c:null,d:null,e:null,art:{},scene:'home',started:0});
 st=fresh();
 let A={}, scene='hill', lines=[], log=[], phase='title', swap=null, holding=false, titleArt={open:.35};
 let lift=0,oy=0,clock=3,last=0,shown={army:0};
@@ -130,12 +130,14 @@ self.G={
 // ---------- saving ----------
 // A save carries a version (v). Saves from before versions existed have none and are upgraded when read:
 // anything missing is filled in, anything already there is left alone. The key stays the same for old saves.
-const SAVE_VERSION=6;
+const SAVE_VERSION=7;
 const FILL_C=()=>({t:0,own:{},px:{},weak:{},sworn:{},grown:{},levied:{},tried:{},levy:0,heart:0,quiet:0,seen:[],law:[],lawn:0,fl:{},wars:0,war:0,marched:0,homed:0,firstWon:'',firstHow:'',firstT:0,firstInv:'',report:[],pend:null});
-const FILL_D=()=>({t:0,acts:2,lords:3,people:3,courage:1,fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},stn:{},echo:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:'',did:{},jl:{},sc:{},pfx:0,lb:0,fs:'',aft:{},more:[],works:[],asked:{},thaw:{},cap:{},pend:null});
+const FILL_D=()=>({t:0,acts:2,lords:3,people:3,courage:1,fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},stn:{},echo:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:'',did:{},jl:{},sc:{},pfx:0,lb:0,fs:'',aft:{},more:[],works:[],asked:{},thaw:{},cap:{},pend:null,rumors:[],gb:null,gk:null,carry:null,late:0});
+// chapter four's state (st.e): the two champions and the war. Chapter four's later parts will add fields here
+const FILL_E=()=>({t:0,pend:null});
 function fillIn(o,def,where){if(!o||typeof o!=='object'||Array.isArray(o))throw Error(where+' is not an object');
  for(const k in def){const d=def[k];if(o[k]===undefined)o[k]=d;else if(d!==null&&(Array.isArray(d)!==Array.isArray(o[k])||typeof d!==typeof o[k]||(typeof d==='object'&&o[k]===null)))throw Error(where+'.'+k+' has the wrong shape')}return o}
-function upgrade(s){fillIn(s,{...fresh(),v:0},'save');if(s.c!==null)fillIn(s.c,FILL_C(),'save.c');if(s.d!==null)fillIn(s.d,FILL_D(),'save.d');if(!(s.v>=SAVE_VERSION))s.v=SAVE_VERSION;return s}
+function upgrade(s){fillIn(s,{...fresh(),v:0},'save');if(s.c!==null)fillIn(s.c,FILL_C(),'save.c');if(s.d!==null)fillIn(s.d,FILL_D(),'save.d');if(s.e!==null)fillIn(s.e,FILL_E(),'save.e');if(!(s.v>=SAVE_VERSION))s.v=SAVE_VERSION;return s}
 const snap=()=>({...st,art:{...st.art},v:SAVE_VERSION});
 function save(as){if(st.node==='dyn'&&!as)return;try{localStorage.setItem(KEY,JSON.stringify({...snap(),node:as||st.node}))}catch{}}
 // a scene (node 'dyn') can't be saved as it is, so a checkpoint is saved as the menu it belongs to; the saved queue (pend) says where to carry on

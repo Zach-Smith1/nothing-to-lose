@@ -126,8 +126,8 @@ check('the lands screen offers a land only if it still exists (no destroyed land
 const old=v=>`{node:'court',started:1,v:${v},f:{path:'dragon'},c:{t:12,own:{valley:{how:'home',mood:2},west:{how:'sway',mood:3},river:{how:'bribe',mood:2},high:{how:'inv',mood:1}},law:['fair'],fl:{}},d:{t:3,lords:4,people:4,seats:{marshal:'dace'},wives:[],kids:[],met:[],seen:[],walks:[]${v>=3?",op:{valley:8,west:10,river:5,high:3},stn:{},echo:[]":''}},art:{}}`;
 for(const v of[2,3]){c.__o=old(v);const r=run(c,`(()=>{st=Object.assign(SAVE.fresh(),SAVE.upgrade(eval('('+__o+')')));st.dread=0;let err=null,rep=null;try{COURT.resume();rep=COURT.tick()}catch(e){err=String(e)}
   return{err,v:st.v,gold:st.gold,rep,fill:['skill','gt','gn','ft','bq'].every(k=>st.d[k]&&typeof st.d[k]==='object'&&!Array.isArray(st.d[k])),pn:st.d.pn,op:Object.keys(st.d.op).length,due:COURT.boughtDue()}})()`);
- check('an old version '+v+' save loads, moves to version 5, and a half-year can pass ('+(r.rep||[]).length+' lines)',r.err===null&&r.v===6&&r.fill&&r.op===4&&r.rep&&/gold came in/.test(r.rep[0]),J(r));
+ check('an old version '+v+' save loads, moves to version 5, and a half-year can pass ('+(r.rep||[]).length+' lines)',r.err===null&&r.v===7&&r.fill&&r.op===4&&r.rep&&/gold came in/.test(r.rep[0]),J(r));
  check('...and its gold, stance lines and plot use the new rules (no op yet in version 2: worked out on resume)',r.err===null&&r.op===4,J(r))}
-{run(c,"var SAVE2=SAVE");check('SAVE_VERSION is 6 and FILL_D has the new fields',run(c,'SAVE.SAVE_VERSION')===6&&run(c,"(()=>{const d=SAVE.FILL_D();return['skill','gt','gn','ft','bq'].every(k=>JSON.stringify(d[k])==='{}')&&d.pn===''})()"))}
+{run(c,"var SAVE2=SAVE");check('SAVE_VERSION is 7 and FILL_D has the new fields',run(c,'SAVE.SAVE_VERSION')===7&&run(c,"(()=>{const d=SAVE.FILL_D();return['skill','gt','gn','ft','bq'].every(k=>JSON.stringify(d[k])==='{}')&&d.pn===''})()"))}
 if(fails){console.log(fails+' effects check(s) FAILED');process.exit(1)}
 if(!quiet)console.log('all effects checks passed');

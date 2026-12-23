@@ -48,12 +48,12 @@ check('the four helpers agree with stance()',run(c,`(()=>{st.c={own:{west:{how:'
 // ---- saving: version, defaults, old saves (the save code is inside game.js's block, so its few lines are run here on their own)
 const src=require('fs').readFileSync(require('path').join(process.env.NTL_ROOT||require('path').join(__dirname,'..'),'game.js'),'utf8').split('\n');
 const a=src.findIndex(l=>l.startsWith('const SAVE_VERSION')),b=src.findIndex(l=>l.startsWith('function upgrade'));
-const fr=src.find(l=>l.startsWith('const fresh='));c.__save=fr+'\n'+src.slice(a,b+1).join('\n');run(c,'var SAVE=(()=>{'+c.__save+';return{SAVE_VERSION,FILL_C,FILL_D,upgrade,fresh}})()');
-check('SAVE_VERSION is 6',run(c,'SAVE.SAVE_VERSION')===6);
+const fr=src.find(l=>l.startsWith('const fresh='));c.__save=fr+'\n'+src.slice(a,b+1).join('\n');run(c,'var SAVE=(()=>{'+c.__save+';return{SAVE_VERSION,FILL_C,FILL_D,FILL_E,upgrade,fresh}})()');
+check('SAVE_VERSION is 7',run(c,'SAVE.SAVE_VERSION')===7);
 check('FILL_D has op and echo, FILL_C has firstWon',run(c,'(()=>{const d=SAVE.FILL_D(),k=SAVE.FILL_C();return JSON.stringify(d.op)==="{}"&&Array.isArray(d.echo)&&k.firstWon===""})()'));
 {c.__g=null;const r=run(c,`(()=>{const old={node:'court',started:1,v:2,f:{path:'dragon'},c:{t:12,own:{valley:{how:'home',mood:2},west:{how:'sway',mood:3},river:{how:'inv',mood:1}},law:['fair'],fl:{}},d:{t:3,lords:4,people:4,seats:{}},art:{}};
   const s=SAVE.upgrade(JSON.parse(JSON.stringify(old)));return{v:s.v,op:s.d.op,echo:s.d.echo,fw:s.c.firstWon,lords:s.d.lords}})()`);
- check('an old chapter-three save (no op) loads with empty op, echo and firstWon filled in and the version raised',r.v===6&&JSON.stringify(r.op)==='{}'&&Array.isArray(r.echo)&&r.fw===''&&r.lords===4,J(r))}
+ check('an old chapter-three save (no op) loads with empty op, echo and firstWon filled in and the version raised',r.v===7&&JSON.stringify(r.op)==='{}'&&Array.isArray(r.echo)&&r.fw===''&&r.lords===4,J(r))}
 {const r=run(c,`(()=>{st=Object.assign(SAVE.fresh(),SAVE.upgrade({node:'court',started:1,v:2,f:{path:'dragon'},c:{t:12,own:{valley:{how:'home',mood:2},west:{how:'sway',mood:3},river:{how:'inv',mood:1}},law:['fair'],fl:{}},d:{t:3,lords:4,people:4,seats:{},wives:[],kids:[],met:[],seen:[],walks:[]},art:{}}));
   st.dread=0;const want=JSON.stringify(COURT.opInit());let err=null;try{COURT.resume()}catch(e){err=String(e)}return{want,got:JSON.stringify(st.d.op),err}})()`);
  check('resuming an old chapter-three save works the opinions out from how each land was won',r.got===r.want&&r.got!=='{}',J(r));
