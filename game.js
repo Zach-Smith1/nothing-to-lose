@@ -13,23 +13,34 @@ const SNAP=new Set(['kind','crowned','k','v','v2','guest','bare','fox','ghost','
 const LINEAR=new Set(['bram','enter','down','lordrun','flee','gate','dead','sit']);
 
 // ---------- picture ----------
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75),room=r.width<=560?318:phase==='title'?300:216;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));
- S=Math.max(.2,Math.min((r.height-room)/684,r.width/440))*d;oy=(r.height-room)*d-684*S;hw=cv.width/S/2}
+let cw=1,ch=1,dpr=1,cam={sc:1,tx:0,ty:0},goal={sc:1,tx:0,ty:0};
+function size(){const r=cv.getBoundingClientRect();cw=r.width;ch=r.height;dpr=Math.min(devicePixelRatio||1,1.75);cv.width=Math.max(1,Math.round(cw*dpr));cv.height=Math.max(1,Math.round(ch*dpr));aim();Object.assign(cam,goal)}
+// Where the picture goes. The art ends where the text panel begins, so the panel's real height decides the room. On a phone the map
+// fits between the stats and the panel; with a land picked it zooms in on that land so its name stays readable above the panel.
+function aim(){const pn=$('panel'),show=phase!=='title'&&!pn.hidden,room=show?(cw<=560?Math.max(150,Math.min(ch*.62,pn.offsetHeight-8)):216):300;
+ if(show&&scene==='map2'&&cw<=560){const top=Math.max(48,$('tools').getBoundingClientRect().bottom),bot=ch-room+6,sel=typeof MAPV==='object'&&MAPV&&SEEDS[MAPV.sel]?SEEDS[MAPV.sel]:null;
+  const fit=Math.max(.2,Math.min((bot-top)/655,cw/490)),z=sel?Math.min(2,Math.max(fit*1.25,cw/470)):fit,x0=sel?sel[0]:0,y0=sel?sel[1]+22:352;
+  let ty=(top+bot)/2-y0*z;if(sel)ty=Math.min(top-20*z,Math.max(bot-685*z,ty));goal.sc=z*dpr;goal.tx=(cw/2-x0*z)*dpr;goal.ty=ty*dpr;return}
+ const s=Math.max(.2,Math.min((ch-room)/684,cw/440));goal.sc=s*dpr;goal.tx=cv.width/2;goal.ty=(ch-room)*dpr-684*s*dpr}
+function steer(dt){const k=still.matches?1:1-Math.exp(-dt*7);for(const p in goal)cam[p]+=(goal[p]-cam[p])*(Math.abs(goal[p]-cam[p])<.5?1:k)}
 const PK={necromancer:'n',dragon:'d',sorcerer:'s'};
-function draw(){PATH=PK[st.f.path]||'n';ADULT=st.d&&scene!=='home'?1:0;
+function draw(){S=cam.sc;oy=cam.ty;hw=Math.max(Math.abs(cam.tx),Math.abs(cv.width-cam.tx))/S;PATH=PK[st.f.path]||'n';ADULT=st.d&&scene!=='home'?1:0;
  // in chapter three, slide the picture up when a tall panel would cover the people in it
  const d=cv.width/(cv.clientWidth||1),pn=$('panel'),want=st.d&&['palace','feast','nursery','market','tower'].includes(scene)&&!A.roof&&pn.offsetTop&&pn.style.visibility!=='hidden'?Math.max(0,Math.min(235*S,oy+684*S-(pn.offsetTop+16)*d)):0;lift=still.matches?want:lift+(want-lift)*.14;
- g.setTransform(S,0,0,S,cv.width/2,oy);g.fillStyle='#120f17';if(lift>1)g.fillRect(-hw-5,-oy/S-5,hw*2+10,cv.height/S+10);g.setTransform(S,0,0,S,cv.width/2,oy-lift);g.globalAlpha=1;SCENES[scene](clock,phase==='title'?titleArt:A)}
+ g.setTransform(S,0,0,S,cam.tx,oy);g.fillStyle='#120f17';if(lift>1)g.fillRect(-hw-5,-oy/S-5,hw*2+10,cv.height/S+10);g.setTransform(S,0,0,S,cam.tx,oy-lift);g.globalAlpha=1;SCENES[scene](clock,phase==='title'?titleArt:A)}
 function ease(dt){const goal=st.art;for(const k in goal){if(k[0]==='_')continue;const v=A[k]??0,to=goal[k];if(still.matches||SNAP.has(k)){A[k]=to;continue}
   const sp=SPEED[k]||1.3;if(LINEAR.has(k)){const m=dt*sp*.55;A[k]=Math.abs(to-v)<=m?to:v+Math.sign(to-v)*m}else{A[k]=v+(to-v)*(1-Math.exp(-dt*sp*1.8));if(Math.abs(to-A[k])<.002)A[k]=to}}}
-function tick(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(!still.matches)clock+=dt;walk(dt);ease(dt);
+function tick(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(!still.matches)clock+=dt;walk(dt);ease(dt);aim();steer(dt);
  if(shown.army!==st.army){const d=st.army-shown.army;shown.army+=Math.sign(d)*Math.max(1,Math.min(Math.abs(d),Math.ceil(Math.abs(d)*dt*2.5)));if(Math.abs(st.army-shown.army)<1)shown.army=st.army;hud()}
  draw();requestAnimationFrame(tick)}
-new ResizeObserver(()=>{size();draw()}).observe(cv);
+new ResizeObserver(()=>{size();draw()}).observe(cv);new ResizeObserver(()=>aim()).observe($('panel'));
 let force=false;
+// what a screen reader says about the picture
+const ALT={home:"A cramped stone farmhouse on a rainy night: a mother, a boy and his father at supper by the fire.",gate:"The gate of the keep at night.",hill:"A dark hillside under the moon.",field:"An open field at dusk.",stairs:"A stairway down into the dark.",lich:"A cold crypt of the old dead king.",hall:"A great stone hall.",camp:"A camp at night with fires.",throne:"A throne room, the throne at its centre.",peak:"A bare mountain peak high above the clouds.",cave:"A dragon's cave.",fly:"The boy flying on a dragon's back across the sky.",sea:"Open sea under a darkening sky.",isle:"A pale island and a door of light.",trial:"A burning gate, with a crowd running through the smoke.",study:"A wizard's tower study, lit by candles and books.",land:"One of the island's lands, with its ruler and people.",map2:"A map of the island, divided into eight lands.",court:"The throne room, with a visitor in front of the throne.",tower:"A tower window at night, looking out over the lands.",bed:"A sickroom, dim, by a bed.",palace:"The white palace with its blue roofs.",feast:"The feast hall, long tables and a crowd.",nursery:"A nursery with a cradle.",market:"The city market, crowded with stalls.",close:"A close-up of a face in conversation."};
+const alt=()=>{const k=typeof LANDS==='object'&&scene==='land'?LNAME[LANDS[Math.round(A.k||0)]]:'';let t=(phase==='title'?"A moonlit hill with an old temple and a small figure in a red coat holding a lantern.":ALT[scene]||'An illustration.');if(k)t='The land of '+k+'. '+t;if(scene==='map2'&&typeof MAPV==='object'&&MAPV&&LNAME[MAPV.sel])t+=' '+LNAME[MAPV.sel]+' is picked.';cv.setAttribute('aria-label',t)};
 function go2(name,done){ // fade between places
- if(name===scene&&!force){done();return}force=false;
- const f=$('fade');clearTimeout(swap);const cut=()=>{scene=name;A={...st.art};done();f.style.transition=still.matches?'none':'opacity .8s';f.style.opacity=0};
+ if(name===scene&&!force){alt();done();return}force=false;
+ const f=$('fade');clearTimeout(swap);const cut=()=>{scene=name;A={...st.art};alt();done();f.style.transition=still.matches?'none':'opacity .8s';f.style.opacity=0};
  if(still.matches){cut();return}f.style.transition='opacity .5s';f.style.opacity=1;$('panel').style.visibility='hidden';swap=setTimeout(()=>{cut();$('panel').style.visibility=''},560)}
 
 // ---------- story ----------
@@ -37,30 +48,52 @@ const fillName=s=>(st.d?COURT.fill(s):s).replaceAll('{name}',st.name).replaceAll
 const listFor=n=>(typeof STORY[n].lines==='function'?STORY[n].lines():STORY[n].lines||[]).map(l=>typeof l==='function'?l(st):l).filter(Boolean);
 const to=x=>typeof x==='function'?x():x; // a next step is a scene's name, or a function that gives one or does something
 const go=x=>{const n=to(x);if(typeof n==='string')enter(n)};
-function enter(n){const N=STORY[n],same=N.scene===st.scene&&st.started;st.node=n;st.i=0;st.started=1;lines=listFor(n);
+function enter(n){const N=STORY[n],same=N.scene===st.scene&&st.started;st.node=n;st.i=0;st.started=1;lines=listFor(n);paginate();
  st.art=same?{...st.art,...N.art}:{...N.art};if(!same||N.fresh)for(const k in N.art||{})if(SNAP.has(k))A[k]=N.art[k];if(N.scene==='hall'&&n==='hall2')st.art.back=1;
  if(!same)st.prev={};st.scene=N.scene;const first=lines[0];
- go2(N.scene,()=>{amb(N.scene);if(first?.[2])Object.assign(st.art,first[2]);show(true)})}
-function show(isNew){const N=STORY[st.node],l=lines[st.i],w=WHO[l[0]];say(l[0],l[1]);$('chips').textContent=l[4]||'';if(isNew){if(l[3])sfx(l[3]);log.push([w?(l[0]==='H'?st.name:w[0]):'',fillName(l[1])]);if(log.length>300)log.shift()}
- save();const lastLine=st.i===lines.length-1;
- if(!lastLine)return acts([{t:'Continue',next:1}],'one');
+ go2(N.scene,()=>{amb(N.scene);if(first?.[2])Object.assign(st.art,first[2]);reserve();show(true)})}
+// Lines that belong together are shown together: no picture change or sound in between, at most three lines and about 250
+// characters (210 when speakers take turns, which are then named line by line). A line with a picture change or a sound starts its own screen, and a big moment stands alone.
+let pg=[],nextOk=0;
+function paginate(){pg=[];let c=null;lines.forEach((l,i)=>{const t=fillName(l[1]).length;
+ if(c&&!lines[c.b][4]&&!l[2]&&!l[3]&&!lines[c.a][3]&&c.n<3&&c.len+t<=(l[0]===lines[c.a][0]?250:210)){c.b=i;c.n++;c.len+=t}else pg.push(c={a:i,b:i,n:1,len:t})})}
+const pageAt=i=>Math.max(0,pg.findIndex(p=>i>=p.a&&i<=p.b));
+function setPage(P){const L=lines.slice(P.a,P.b+1),w0=L[0][0];
+ if(L.every(l=>l[0]===w0))say(w0,L.map(l=>l[1]).join('\n'));
+ else{say('','');$('text').replaceChildren(...L.map(l=>{const d=document.createElement('span'),w=WHO[l[0]];d.className='l';if(w){const b=document.createElement('b');b.textContent=(l[0]==='H'?st.name:w[0])+': ';b.style.color=w[1];d.append(b)}d.append(fillName(l[1]));return d}))}
+ $('chips').textContent=lines[P.b][4]||''}
+// keep the text and the buttons where they are from one screen of a scene to the next: the panel is as tall as the tallest one
+function reserve(){const say=$('say'),box=$('acts'),N=STORY[st.node];say.style.minHeight=box.style.minHeight='';if(pg.length<2)return;let h=0;
+ for(const P of pg){setPage(P);h=Math.max(h,say.offsetHeight)}say.style.minHeight=h+'px';
+ if(N.choices)try{const l=to(N.choices);box.className=l.length===4?'pair':l.length===3?'one three':'';box.replaceChildren(...btns(l));box.style.minHeight=box.offsetHeight+'px'}catch{}}
+function show(isNew){const N=STORY[st.node],pi=pageAt(st.i),P=pg[pi],l=lines[P.a];st.i=P.a;setPage(P);if(isNew){if(l[3])sfx(l[3]);for(let i=P.a;i<=P.b;i++){const m=lines[i],w=WHO[m[0]];log.push([w?(m[0]==='H'?st.name:w[0]):'',fillName(m[1])])}if(log.length>300)log.shift()}
+ save();nextOk=performance.now()+350;const lastPage=pi===pg.length-1;
+ if(!lastPage)return acts([{t:'Continue',next:1}],'one');
  if(N.choices)return acts(to(N.choices));
  if(N.act)return act(N.act);
  if(N.end)return finish();
  acts([{t:'Continue',next:1}],'one')}
 function say(who,text){const w=WHO[who];$('who').textContent=w?(who==='H'?st.name:w[0]):'';$('who').style.color=w?w[1]:'';const p=$('text');p.textContent=fillName(text);$('chips').textContent='';p.classList.remove('in');void p.offsetWidth;p.className=who==='H'?'h in':'in';$('sum').hidden=true}
-function advance(){if(['cmap','cend','court','dend'].includes(st.node))return;if(phase!=='play'||$('panel').style.visibility==='hidden')return;const N=STORY[st.node];if(st.i<lines.length-1){st.i++;const l=lines[st.i];if(l[2])Object.assign(st.art,l[2]);show(true)}else if(N.next&&!N.act&&!N.choices)go(N.next)}
+// a quick second tap must not skip text that hasn't been read: real taps are ignored for a moment after a new screen appears
+function advance(e){if(['cmap','cend','court','dend'].includes(st.node))return;if(phase!=='play'||$('panel').style.visibility==='hidden')return;if(e&&e.isTrusted&&performance.now()<nextOk)return;const N=STORY[st.node],pi=pageAt(st.i);if(pi<pg.length-1){st.i=pg[pi+1].a;const l=lines[st.i];if(l[2])Object.assign(st.art,l[2]);show(true)}else if(N.next&&!N.act&&!N.choices)go(N.next)}
+// skip: keep pressing Continue until the next choice, or something to do with your hands
+let skipping=0;const contOnly=()=>{const k=$('acts').children;return k.length===1&&k[0].dataset.cont==='1'};
+async function skip(){if(skipping||job||!contOnly())return;skipping=1;$('skip').disabled=true;try{for(let n=0;n<120&&contOnly();n++){advance();for(let w=0;w<60&&$('panel').style.visibility==='hidden';w++)await new Promise(r=>setTimeout(r,30));await new Promise(r=>setTimeout(r,0))}}finally{skipping=0;$('skip').disabled=false}}
 let locked=0;
-function acts(list,cls){const box=$('acts');box.className=cls||(list.length===4?'pair':list.length===3?'one three':'');if(list.length===3&&innerWidth>560){box.className='';box.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'}else box.style.gridTemplateColumns='';
- locked=performance.now()+(list[0].next||still.matches?0:450);
- box.replaceChildren(...list.filter(Boolean).map(c=>{const b=document.createElement('button');if(c.small)b.className='sm';if(c.main)b.className='go';b.textContent=fillName(c.t);const sub=to(c.sub);if(sub){const s=document.createElement('small');s.textContent=fillName(sub);b.append(s)}b.disabled=!!c.off;
-  b.onclick=()=>{if(c.next)return advance();if(performance.now()<locked)return;tick1();Object.assign(st.f,c.set);for(const k in c.add||{})st[k]+=c.add[k];hud();log.push([st.name,fillName(c.t)]);const art=c.art;if(art)Object.assign(st.art,art);
-   if(st.f.bram==='dungeon'&&art?.bram===0||st.f.bram==='home')st.art._bout=A._bout=1;go(c.go)};return b}));
- focusFirst()}
+function boxFor(list,cls){const box=$('acts');box.className=cls||(list.length===4?'pair':list.length===3?'one three':'');if(list.length===3&&innerWidth>560){box.className='';box.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'}else box.style.gridTemplateColumns='';return box}
+function btns(list){return list.filter(Boolean).map(c=>{const b=document.createElement('button');if(c.small)b.className='sm';if(c.main)b.className='go';b.textContent=fillName(c.t);const sub=to(c.sub);if(sub){const s=document.createElement('small');s.textContent=fillName(sub);b.append(s)}b.disabled=!!c.off;if(c.next)b.dataset.cont='1';
+  b.onclick=e=>{if(c.next)return advance(e);if(performance.now()<locked)return;tick1();Object.assign(st.f,c.set);for(const k in c.add||{})st[k]+=c.add[k];hud();log.push([st.name,fillName(c.t)]);const art=c.art;if(art)Object.assign(st.art,art);
+   if(st.f.bram==='dungeon'&&art?.bram===0||st.f.bram==='home')st.art._bout=A._bout=1;go(c.go)};return b})}
+function acts(list,cls){const box=boxFor(list,cls),cont=list.length===1&&list[0].next;$('skip').hidden=!cont;locked=performance.now()+(list[0].next||still.matches?0:450);
+ // a lone Continue stays the same button from screen to screen, so focus and a screen reader's place don't move
+ if(cont&&contOnly()&&box.firstChild.textContent===fillName(list[0].t)){box.firstChild.disabled=false;return}
+ box.replaceChildren(...btns(list));settle()}
+// after the content changes, put focus on the text (it is read out), so the next Tab lands on its first button
+const settle=()=>{if(document.activeElement===$('name')||!$('log').hidden)return;$('say').focus({preventScroll:true})};
 const focusFirst=()=>{const b=$('acts').querySelector('button:not(:disabled)');if(b&&document.activeElement!==$('name'))b.focus({preventScroll:true})};
 // things you do with your hands: tap several times, or hold
 let job=null;
-function act(a){const box=$('acts');box.className='one';box.style.gridTemplateColumns='';const b=document.createElement('button');box.replaceChildren(b);job={...a,k:0,said:0};
+function act(a){const box=$('acts');$('skip').hidden=true;box.className='one';box.style.gridTemplateColumns='';const b=document.createElement('button');box.replaceChildren(b);job={...a,k:0,said:0};
  const done=()=>{const n=STORY[st.node].next;job=null;if(st.node==='circlet')st.army=350;setTimeout(()=>go(n),a.type==='hold'?900:a.n>1?1100:500);b.disabled=true};
  if(a.type==='tap'){b.textContent=a.label;b.onclick=()=>{if(!job||b.disabled)return;job.k++;st.art[a.key]=job.k/a.n;if(a.n>1)A[a.key]=st.art[a.key];sfx(a.sfx);const s=a.say?.[job.k];if(s){say('',s);log.push(['',s])}if(job.k>=a.n)done()}}
  else{b.className='hold';const bar=document.createElement('i'),sp=document.createElement('span');sp.textContent=a.label;b.append(bar,sp);job.bar=bar;job.done=done;const on=e=>{if(e.type==='keydown'&&e.key!==' '&&e.key!=='Enter')return;if(e.type==='keydown')e.preventDefault();else try{b.setPointerCapture(e.pointerId)}catch{}holding=true},off=()=>holding=false;
@@ -85,7 +118,7 @@ self.G={
  play(node,same){node.art=names(node.art||{});if(same)node.fresh=1;STORY.dyn=node;enter('dyn')},
  map(done,where='map2',art={}){st.scene=where;st.art=art;st.started=1;job=null;for(const k in art)if(SNAP.has(k))A[k]=art[k];go2(where,()=>{amb(where==='map2'?'map':where);done();hud()})},
  panelOnly(f){f()},
- panel(title,text,facts,list,extra,cls){st.i=0;say('',text);$('who').textContent=title;$('who').style.color='#ffd9a0';$('text').className='sm in';sumList([...(facts||[]),extra]);acts(list,cls||(list.length>3?'pair':''))},
+ panel(title,text,facts,list,extra,cls){alt();st.i=0;$('say').style.minHeight=$('acts').style.minHeight='';say('',text);$('who').textContent=title;$('who').style.color='#ffd9a0';$('text').className='sm in';sumList([...(facts||[]),extra]);acts(list,cls||(list.length>3?'pair':''))},
  sheet(title,groups){$('logh').textContent=title;$('logt').replaceChildren(...groups.flatMap(([h,rows])=>{const t=document.createElement('h3');t.textContent=h;return[t,...rows.map(([a,b])=>{const p=document.createElement('p');if(a){const s=document.createElement('b');s.textContent=a+'. ';p.append(s)}p.append(b);return p})]}));$('log').hidden=false;$('log').scrollTop=0;$('logx').focus({preventScroll:true})},
  names,sfx:n=>sfx(n),hud,save:()=>save(),checkpoint:()=>checkpoint(),restart,markDone,shown(){shown.army=st.army}};
 
@@ -111,8 +144,8 @@ function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch{return null
 // a save whose scene is gone: begin that chapter again, keeping what was decided before it
 function lost(){try{backup(localStorage.getItem(KEY))}catch{}hud();force=true;if(st.d)return COURT.start(st.d.from);if(st.c)return CAMP.start(st.c.from);restart()}
 function resume(s){try{resume1(s)}catch{try{lost()}catch{restart()}}}
-function resume1(s){st={...fresh(),...s};shown.army=st.army;play();if(st.d&&(st.node==='court'||st.node==='dend')){hud();force=true;COURT.resume();return}if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]||st.node==='dyn'){lost();return}lines=listFor(st.node);st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
- force=true;go2(st.scene,()=>{amb(st.scene);show(false)})}
+function resume1(s){st={...fresh(),...s};shown.army=st.army;play();if(st.d&&(st.node==='court'||st.node==='dend')){hud();force=true;COURT.resume();return}if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]||st.node==='dyn'){lost();return}lines=listFor(st.node);paginate();st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
+ force=true;go2(st.scene,()=>{amb(st.scene);reserve();show(false)})}
 function play(){phase='play';$('title').hidden=true;$('panel').hidden=$('top').hidden=false;size()}
 
 // ---------- sound, all made here ----------
@@ -137,17 +170,19 @@ $('snd').onclick=()=>{soundOn=!soundOn;wake();if(out)out.gain.value=soundOn?.8:0
 // ---------- controls ----------
 $('begin').onclick=()=>{wake();st=fresh();const n=$('name').value.trim()||'Corin';st=fresh();st.name=n;shown.army=0;log=[];hud();A={...titleArt};play();force=true;enter('supper')};
 $('name').onkeydown=e=>{if(e.key==='Enter')$('begin').click()};
-$('say').onclick=()=>{if(!job)advance()};cv.onclick=e=>{if(st.node==='cmap'&&phase==='play'){const r=cv.getBoundingClientRect(),d=cv.width/r.width;CAMP.tap(((e.clientX-r.left)*d-cv.width/2)/S,((e.clientY-r.top)*d-oy)/S);return}if(!job)advance()};
+$('say').onclick=e=>{if(!job)advance(e)};$('skip').onclick=skip;cv.onclick=e=>{if(st.node==='cmap'&&phase==='play'){const r=cv.getBoundingClientRect(),d=cv.width/r.width;CAMP.tap(((e.clientX-r.left)*d-cam.tx)/cam.sc,((e.clientY-r.top)*d-cam.ty)/cam.sc);return}if(!job)advance(e)};
 $('logb').onclick=()=>{$('logh').textContent='So far';$('logt').replaceChildren(...log.map(([w,x])=>{const p=document.createElement('p');if(w){const b=document.createElement('b');b.textContent=w+': ';p.append(b)}p.append(x);return p}));$('log').hidden=false;$('log').scrollTop=1e6;$('logx').focus({preventScroll:true})};
 $('logx').onclick=()=>{$('log').hidden=true;focusFirst()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('log').hidden)$('logx').click()});
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 {const n=document.createElement('canvas');n.width=n.height=160;const q=n.getContext('2d'),I=q.createImageData(160,160);for(let i=0;i<I.data.length;i+=4){I.data[i]=I.data[i+1]=I.data[i+2]=Math.random()*255;I.data[i+3]=255}q.putImageData(I,0,0);$('grain').style.background=`url(${n.toDataURL()})`}
 const saved=load();if(saved?.started){$('resume').hidden=false;$('resume').onclick=()=>{wake();resume(saved)};if(saved.name)$('name').value=saved.name}
-sndLabel();size();
+sndLabel();size();alt();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>phase==='play'?{play:st.node==='dyn'?load():snap()}:{name:$('name').value});
 const start=d=>{if(d?.play&&(STORY[d.play.node]||d.play.c))resume(d.play);else if(d?.name)$('name').value=d.name;requestAnimationFrame(tick)};
 hot?.ready?hot.ready(start):start(hot?.data);
+// for the tests
+self.ntl={pg:()=>pg,lines:()=>lines,pageAt,fillName,unlock:()=>{nextOk=0},locked:()=>locked-performance.now()};
 // for checking pictures while building
 self.peek=(name,art,s=30)=>{phase='play';$('title').hidden=true;$('top').hidden=$('panel').hidden=false;scene=name;st.scene=name;st.art={...art};A={...art};clock=s};
 }

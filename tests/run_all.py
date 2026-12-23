@@ -1,7 +1,7 @@
 """Runs the checks and prints one line per part.   python tests/run_all.py [--playthrough]
 Run it with the python that has playwright installed (the Node checks need `node`).
  1. Node checks (under a second, no browser): war balance and the endings rules.
- 2. Save tests in the browser: old saves, then reload tests. At most 2 browsers at once (MAX_BROWSERS).
+ 2. Save tests in the browser: old saves, phone layout, then reload tests. At most 2 browsers at once (MAX_BROWSERS).
  --playthrough adds one full game per path (3 games, one browser, about a minute and a half).
 The browser balance bot (balance_bot.py / balance_run.py) is NOT part of this run: it plays hundreds of games."""
 import subprocess, sys, time
@@ -10,7 +10,7 @@ from pathlib import Path
 H = Path(__file__).resolve().parent
 MAX_BROWSERS = 2
 node = [('war balance (node)', ['node', str(H / 'balance_check.js'), '--quiet']), ('endings rules (node)', ['node', str(H / 'rules_check.js'), '--quiet'])]
-jobs = [('old saves', [sys.executable, str(H / 'test_old_saves.py')])]
+jobs = [('old saves', [sys.executable, str(H / 'test_old_saves.py')]), ('phone layout', [sys.executable, str(H / 'test_phone.py')])]
 for p in ('necromancer', 'dragon', 'sorcerer'):
     for part in ('c2season', 'c2war', 'c3half', 'c3court', 'c3feast'): jobs.append((p + ' ' + part, [sys.executable, str(H / 'test_reload.py'), p, part]))
 if '--playthrough' in sys.argv: jobs.append(('playthroughs (1 per path)', [sys.executable, str(H / 'playthrough_bot.py'), '1']))
