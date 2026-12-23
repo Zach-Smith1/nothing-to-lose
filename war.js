@@ -77,8 +77,8 @@ const WAR4={
  skill(e,seat){const c=e.from.council&&e.from.council[seat];return c?c.good:0},
  coast(e){return e.family==='coast'},
  // the people he loves who are at home (wives, heirs who aren't out in the field, Sethra), unless the family went to the coast
- homeLoved(e){const L=[];const cs=WAR4.coast(e);for(const w of cs?[]:e.from.wives)if(!(e.hold.taken||[]).includes('w:'+w))L.push({k:'w:'+w,name:SUITORS[w]?SUITORS[w].name:w});
-  for(const h of cs?[]:e.heirs)if(!h.out&&!(e.hold.taken||[]).includes('h:'+h.id))L.push({k:'h:'+h.id,name:h.name});
+ homeLoved(e,plan){const L=[],away=h=>{const w=plan&&plan.put&&plan.put.heirs&&plan.put.heirs[h.id];return w&&w!=='home'};const cs=WAR4.coast(e);for(const w of cs?[]:e.from.wives)if(!(e.hold.taken||[]).includes('w:'+w))L.push({k:'w:'+w,name:SUITORS[w]?SUITORS[w].name:w});
+  for(const h of cs?[]:e.heirs)if(!h.out&&!away(h)&&!(e.hold.taken||[]).includes('h:'+h.id))L.push({k:'h:'+h.id,name:h.name});
   if(e.from.sethra&&!(e.hold.taken||[]).includes('s'))L.push({k:'s',name:'Sethra'});return L},
  // ----- the places that need him -----
  places(e){const t=e.t,P=[];if(t<2)return P;if(WAR4.joined(e))return[{id:'home',kind:'home',champs:WAR4.fighting(e)}];const fs={};for(const c of WAR4.fighting(e)){if(t===5&&c.power==='dragon')continue;if(c.key==='two'&&t<3)continue;const f=c.front;if(!f)continue;(fs[f]=fs[f]||[]).push(c)}
@@ -90,8 +90,8 @@ const WAR4={
   if(c.power==='crown'){const how=rec.lands[k]&&rec.lands[k].how,nearD=(CAMP.NEAR[k]||[]).some(j=>(rec.dest||[]).includes(j));if(how==='inv'||how==='dest'||nearD)L.push(['The dead are thick here',1]);if((rec.law||[]).includes('rest'))L.push(['Your law against raising the dead',-1])}
   if(c.power==='dragon'){let n=0;if(LAND[k]&&LAND[k].def<K4.STRONG.lowWalls)n++;if(n&&(rec.dest||[]).includes('snow'))n++;if(n)L.push(['Low walls, and she flies',n])}
   return L},
- needHome(e){const t=e.t,rec=e.from,L=[['Home',K4.HOME.base]],tn=K4.HOME.turn[t]||0;if(tn)L.push(['Turn '+t,tn]);
-  const lv=WAR4.homeLoved(e),wives=lv.filter(x=>x.k[0]==='w').length;const nl=lv.filter(x=>x.k!=='s').length;if(nl)L.push(['The people he loves at home',nl]);
+ needHome(e,plan){const t=e.t,rec=e.from,L=[['Home',K4.HOME.base]],tn=K4.HOME.turn[t]||0;if(tn)L.push(['Turn '+t,tn]);
+  const lv=WAR4.homeLoved(e,plan),wives=lv.filter(x=>x.k[0]==='w').length;const nl=lv.filter(x=>x.k!=='s').length;if(nl)L.push(['The people he loves at home',nl]);
   const f=K4.HOME.fear[WAR4.fear(e)];if(f)L.push(['Fear: '+WAR4.fear(e),f]);
   if(WAR4.fighting(e).some(c=>c.power==='wizards')&&nl)L.push(['The wizards show you what you fear',nl]);
   if(rec.sethra&&!(e.hold.taken||[]).includes('s'))L.push(['Sethra',K4.SETHRA.need]);if(WAR4.joined(e))L.push(['They have joined, and come together',K4.JOIN]);return L},
@@ -128,7 +128,7 @@ const WAR4={
  // ----- deciding a turn -----
  canStand2(e,a,b){return e.roadLeft>0&&a!==b&&(a==='home'?(CAMP.NEAR.valley||[]).includes(b):b==='home'?(CAMP.NEAR.valley||[]).includes(a):(CAMP.NEAR[a]||[]).includes(b))},
  resolve(e,plan){const P=WAR4.places(e),stand=plan.stand||[],out=[];
-  for(const p of P){const need=p.kind==='home'?WAR4.needHome(e):null;let nd,parts;
+  for(const p of P){const need=p.kind==='home'?WAR4.needHome(e,plan):null;let nd,parts;
    if(p.kind==='home'){parts=need;nd=WAR4.sum(need)}else{let best=null;for(const c of p.champs){const n=WAR4.needFront(e,c,p.id);if(!best||WAR4.sum(n)>WAR4.sum(best))best=n}parts=best;nd=WAR4.sum(best)+Math.max(0,p.champs.length-1)}
    if(stand.includes(p.id)){out.push({id:p.id,kind:p.kind,need:nd,needParts:parts,hold:null,margin:null,result:'stood',holdParts:[]});continue}
    const hp=WAR4.holdAt(e,p.id,plan).concat(WAR4.everywhere(e,plan));out.push({id:p.id,kind:p.kind,need:nd,needParts:parts,holdParts:hp,hold:WAR4.sum(hp)})}
@@ -142,7 +142,7 @@ const WAR4={
  // what the plan costs in gold: hired men (Mirelle's ships pay for three of them once)
  cost(e,plan){const put=plan.put||{};let n=0;for(const p in put.hired||{})n+=Math.min(K4.HIRED.at,put.hired[p]);const free=(plan.mirelleMen&&e.from.wives.includes('mirelle')&&!e.used.mirelle)?K4.WIFE.mirelleMen:0;return{hired:n,gold:Math.max(0,n-free)*WAR4.hiredCost(e)+Object.keys(plan.feed||{}).length*K4.GOLD.feed}},
  // who is taken when home falls: an heir at home, a wife, Sethra, Bram. With nobody home, 40 gold goes and the people drop 1.
- takeHome(e){const lv=WAR4.homeLoved(e),hp=lv.find(x=>x.k[0]==='h'),wp=lv.find(x=>x.k[0]==='w'),sp=lv.find(x=>x.k==='s');const t=hp||wp||sp;
+ takeHome(e,plan){const lv=WAR4.homeLoved(e,plan),hp=lv.find(x=>x.k[0]==='h'),wp=lv.find(x=>x.k[0]==='w'),sp=lv.find(x=>x.k==='s');const t=hp||wp||sp;
   if(t){e.hold.taken.push(t.k);return{who:t.name,k:t.k}}if(e.from.bram&&!e.hold.taken.includes('b')){e.hold.taken.push('b');return{who:'Bram',k:'b'}}return{who:null,gold:40,people:1}},
  // make the turn happen. Returns the report: one row for each place, plus what it cost. (Gold is the caller's: st.gold)
  apply(e,plan,res){const rep={rows:[],gold:0,people:0,lands:{},taken:[],freed:[],gone:[]},stand=plan.stand||[],hosp=(e.from.works||[]).includes('hospital'),put=plan.put||{};
@@ -152,7 +152,7 @@ const WAR4={
    if(r.result==='stood'){if(r.kind==='front'&&e.taken.includes(r.id)){e.taken=e.taken.filter(k=>k!==r.id);rep.freed.push(r.id);opn(r.id,1)}
     for(const c of WAR4.fighting(e))if(c.front===r.id)WAR4.slip(e,c.key)}
    else if(r.result==='price'){if(!hosp)ppl(-1);if(r.kind==='front'&&!(plan.feed||{})[r.id])opn(r.id,-1)}
-   else if(r.result==='lost'){ppl(hosp?-1:-2);e.lostN++;if(r.kind==='front'){e.taken.push(r.id);opn(r.id,-2);for(const c of WAR4.fighting(e))if(c.front===r.id){e.ch[c.key].nd+=1;e.ch[c.key].took++;rep.taken.push(r.id)}}else row.took=WAR4.takeHome(e)}
+   else if(r.result==='lost'){ppl(hosp?-1:-2);e.lostN++;if(r.kind==='front'){e.taken.push(r.id);opn(r.id,-2);for(const c of WAR4.fighting(e))if(c.front===r.id){e.ch[c.key].nd+=1;e.ch[c.key].took++;rep.taken.push(r.id)}}else row.took=WAR4.takeHome(e,plan)}
    // a reckless heir sent to a place that wasn't fully held is taken
    if(r.result!=='stood')for(const h of e.heirs)if((put.heirs||{})[h.id]===r.id&&h.bond==='reckless'&&r.margin<0&&!e.hold.taken.includes('h:'+h.id)){e.hold.taken.push('h:'+h.id);row.heir=h.name}
    rep.rows.push(row)}
