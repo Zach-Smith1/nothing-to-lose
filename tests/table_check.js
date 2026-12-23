@@ -42,8 +42,8 @@ for(const[nameP,spec,o]of specs){
  check(`${nameP}: turn 1's end page continues into spring and the war table opens`,onTable()&&ev('st.e.t')===2,pan()[0]);
  const P=pan();const places=ev('JSON.stringify(WAR4.places(st.e))');
  const pl=JSON.parse(places);
- check(`${nameP}: the table names every threatened place with how hard it is hit and what holds it`,pl.length>0&&pl.every(p=>P[2].some(l=>l.includes(ev(`WAR4T.placeName?WAR4T.placeName("${p.id}"):""`))||new RegExp('hits at \\d+, and you hold \\d+').test(l))),J(P[2]));
- check(`${nameP}: every line on the table says hits at / holds and ends with how it will go`,P[2].filter(l=>/hits at/.test(l)).every(l=>/(holds|at a price|will fall|stands)/.test(l)||/It /.test(l)),J(P[2]));
+ check(`${nameP}: the table names every threatened place with how hard it is hit and what holds it`,pl.length>0&&pl.every(p=>P[2].some(l=>l.includes(ev(`WAR4T.placeName?WAR4T.placeName("${p.id}"):""`))||new RegExp('comes? with \\d+, and you have \\d+ there').test(l))),J(P[2]));
+ check(`${nameP}: every line on the table says what he comes with / what you have and ends with how it will go`,P[2].filter(l=>/comes? with/.test(l)).every(l=>/(holds|at a price|will fall|stands)/.test(l)||/It /.test(l)),J(P[2]));
  // open each place, press each enabled token, check the preview recomputes and the plan changes
  let tried=0,changed=0,overall=[];
  // use the place buttons: any button whose sub is "N against M"

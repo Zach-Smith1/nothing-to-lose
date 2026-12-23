@@ -6,7 +6,7 @@ const S=WAR4S,U=CAMP.u,E=()=>st.e,cap=s=>s[0].toUpperCase()+s.slice(1);
 const nm=k=>k==='home'?'Home':warName(k),lc=k=>k==='home'?'home':warLc(k);
 const sg=v=>v>=0?'+'+v:'\u2212'+Math.abs(v);
 const mood=n=>n<=2?'furious':n<=4?'unhappy':n<=6?'content':n<=8?'pleased':'devoted';
-const lab=x=>String(x).replace(/^Turn \d+$/,'The season').replace(/^Fear: (.*)$/,'Your fear ($1)').replace(/^Who he is$/,'Who he is, and what he brought').replace(/^Low walls, and she flies$/,'Low walls, and a dragon overhead').replace(/^Home$/,'The palace itself');
+const lab=x=>String(x).replace(/^Turn \d+$/,'His strength this season').replace(/^Fear: (.*)$/,'Your fear ($1)').replace(/^Who he is$/,'Who he is, and what he brought').replace(/^Low walls, and she flies$/,'Low walls, and a dragon overhead').replace(/^Home$/,'The palace itself').replace(/^The people he loves/,'The people you love');
 const parts=L=>L.filter(x=>x[1]).map(x=>`${lab(x[0])} ${sg(x[1])}`).join('; ');
 const SEASON={2:'Spring',3:'Summer'};
 const newPlan=()=>({stand:[],put:{marshal:null,power:null,teacher:null,sethra:0,lords:{},hired:{},heirs:{},wives:{}},feed:{},odile:0});
@@ -25,8 +25,8 @@ const frontOf=(e,c)=>c.front;
 function riseText(e,c){const f=frontOf(e,c),n=nm(f),l=lc(f),L=[];
  if(c.key==='one'){
   L.push(`${SEASON[e.t]} comes, and the first news comes with it.`);
-  L.push(c.power==='wizards'?`ME: Sire. It's started. The gates of ${l} have folded up like paper. The walls are still standing, and there's nothing in them.`:`ME: Sire. It's started. The churchyards of ${l} have stood up. They aren't hurrying. They walk in rows, and there's a man at the head of them.`);
-  L.push(`${c.name} is at the head of it. ${c.who}`,...c.did);
+  L.push(c.power==='wizards'?`ME: Sire. It's started. The gates of ${l} have folded up like paper. The walls are still standing, but anybody who wants to can walk in.`:`ME: Sire. It's started. The churchyards of ${l} have stood up. They aren't hurrying. They walk in rows, and there's a man at the head of them.`);
+  L.push(`${c.name} is at the head of it. ${c.who}`,...(c.name===CH4.SANDER.name?[]:c.did));
  }else{
   L.push(`${SEASON[e.t]}. There's a second piece of news, and it's worse for coming second.`);
   L.push(c.power==='dragon'?`ME: Sire. Vharis has come down over the snow line, and she has a rider on her back. She's heading for ${l}.`:`ME: Sire. A door has opened in a wall in ${l}, where there never was a door, and a man walked out of it. He's alone, and there's pale blue light on his hands.`);
@@ -54,26 +54,26 @@ function actScene(e){const f=WAR4.places(e).find(p=>p.kind==='front'),fr=f&&f.id
  ch.push({t:'Win over the lords',sub:'80 gold. They send more men',need:()=>st.gold>=K4.GOLD.lords&&E().lords<10,why:st.gold<K4.GOLD.lords?'You need 80 gold':'The lords are as pleased as they get',fx:{gold:-K4.GOLD.lords},set:ee=>{WAR4.doAct(ee,'lords')},out:[`You open the vaults, and the wine, and the good chairs, and every lord who can be there comes.`,`They go home with more than they came with. They remember it.`]});
  ch.push({t:'Buy grain for the people',sub:'90 gold. They stand with you',need:()=>st.gold>=K4.GOLD.grain&&E().people<10,why:st.gold<K4.GOLD.grain?'You need 90 gold':'The people have nothing to complain about',fx:{gold:-K4.GOLD.grain},set:ee=>{WAR4.doAct(ee,'grain')},out:[`You have the granaries opened, and the bread given out for nothing in the squares.`,`People who were counting what they had left stop counting.`]});
  if(h){const p=hisher(h);ch.push({t:`Spend the day with ${h.name}`,sub:'The lords will wait',fx:{lords:-1},set:ee=>{WAR4.doAct(ee,'heir',h.id)},out:[`You cancel what you were going to do. The lords hear about it, and they don't love it.`,h.bond==='loyal'?`${h.name} was already yours, and now ${p.he} knows it.`:`By evening, ${h.name} has stopped looking at the door. It isn't much, and it's real.`]})}
- ch.push({t:'Walk in the city',sub:'The people see you',need:()=>E().people<10,why:'The people already have you',fx:{people:1},out:[`You go out through the lower gate, in a borrowed hat. Somebody tells you what the war is costing them. Somebody else shows you a letter.`,`Nobody says that they're afraid, but they all say that they're glad you came.`]});
+ ch.push({t:'Walk in the city',sub:'The people see you',need:()=>E().people<10,why:'The people already have you',fx:{people:1},out:[`You go out through the lower gate, in a borrowed hat. Somebody tells you what the war is costing them. Somebody else shows you a letter from a son who's away at the fighting.`,`Nobody says that they're afraid, but they all say that they're glad you came.`]});
  return{scene:'palace',art:{sit:1,day:.9,v:'none'},say:[`Before the season turns, there's time to do one thing.`,`You've got ${U.n0(st.gold)} gold, and the lords and the people are watching what you do with it.`],ch:()=>ch}}
 
 // ---------- the war table ----------
 const needGold=(e,pl)=>WAR4.cost(e,pl).gold;
-const hit=(e,id)=>/ and /.test(whoAt(e,id))?'hit':'hits';
+const come=(e,id)=>/ and /.test(whoAt(e,id))?'come':'comes';
 const whoAt=(e,id)=>{const p=WAR4.places(e).find(x=>x.id===id);return p?U.listOf(p.champs.map(c=>c.name)):'He'};
 const outcome=r=>r.result==='stood'?'You will be there':r.result==='held'?(r.margin<0?'It holds, because it loves you':'It holds'):r.result==='price'?'It holds, at a price':'It will fall';
 function table(){const e=E();st.node='war';G.map(()=>hub(),'palace',G.names({sit:1,day:.9,v:'none'}));G.save()}
 function hub(msg){const e=E(),pl=P(),res=WAR4.resolve(e,pl),taken=e.taken.filter(k=>!res.some(r=>r.id===k)),cost=needGold(e,pl),L=[];
  for(const r of res){if(r.result==='stood'&&r.need===0&&!WAR4.places(e).some(p=>p.id===r.id))continue;
-  L.push(r.result==='stood'?`${nm(r.id)}: you'll be there yourself. ${whoAt(e,r.id)} will go somewhere else.`:`${nm(r.id)}: ${whoAt(e,r.id)} ${hit(e,r.id)} at ${r.need}, and you hold ${r.hold}. ${outcome(r)}.`)}
+  L.push(r.result==='stood'?`${nm(r.id)}: you'll be there yourself. ${whoAt(e,r.id)} will go somewhere else.`:`${nm(r.id)}: ${whoAt(e,r.id)} ${come(e,r.id)} with ${r.need}, and you have ${r.hold} there. ${outcome(r)}.`)}
  for(const k of taken)L.push(`${nm(k)}: taken. ${pl.stand.includes(k)?"You'll go there yourself, and take it back.":'Go there yourself to take it back.'}`);
  L.push(`Gold: ${U.n0(st.gold)}.${cost?` This plan costs ${cost}.`:''} The lords are ${mood(e.lords)}, and the people are ${mood(e.people)}.`);
  const btn=[];for(const r of res)if(!(r.result==='stood'&&!WAR4.places(e).some(p=>p.id===r.id)))btn.push({t:nm(r.id),sub:r.result==='stood'?'You will be there':`${r.hold} against ${r.need}`,go:()=>place(r.id)});
  for(const k of taken)btn.push({t:nm(k),sub:'Taken',go:()=>place(k)});
+ btn.push({t:'Let it happen',sub:res.some(r=>r.result==='lost')?'Something will fall':'Nothing falls',main:1,go:()=>commit(cost)});
  const help=helpers(e);btn.push({t:'Ask for help',sub:help.length?`${help.length} could help`:'Nobody now',off:!help.length,go:()=>helpPanel()});
  btn.push({t:"What you're bringing",sub:'Everyone, in plain words',go:S.brings,small:1});
- btn.push({t:'Let it happen',sub:res.some(r=>r.result==='lost')?'Something will fall':'Nothing falls',main:1,go:()=>commit(cost)});
- G.panel(`${SEASON[e.t]}: the war table`,msg||`Tap a place to see what holds it, and what you can send. When it looks right, let it happen.`,L,btn)}
+ G.panel(`${SEASON[e.t]}: the war table`,msg||`Tap a place to see what holds it, and what you can send. You can only be in one place yourself.`,L,btn)}
 
 // every thing he can put somewhere, as a button for one place
 function tokens(id){const e=E(),pl=P(),put=pl.put,home=id==='home',front=!home&&!e.taken.includes(id),L=[],here=put2=>put2===id;
@@ -103,7 +103,7 @@ function placeScreen(id){const e=E(),pl=P(),res=WAR4.resolve(e,pl),r=res.find(x=
  if(!r||r.result==='stood'&&!r.need&&!WAR4.places(e).some(p=>p.id===id)){const t=e.taken.includes(id);G.panel(nm(id),t?`${nm(id)} has been taken. If you go there yourself, it's yours again, and it likes you a little better for the trouble.`:`${nm(id)} isn't in danger.`,[],[...tokens(id),{t:'Back to the table',go:()=>hub(),main:1}]);return}
  const pc=WAR4.places(e).find(p=>p.id===id);
  if(r.result==='stood')L.push(`You'll be here yourself. ${whoAt(e,id)} won't stay to meet you, and the place is held.`);
- else{L.push(`${whoAt(e,id)} ${hit(e,id)} at ${r.need}: ${parts(r.needParts)}.`);L.push(`You hold ${r.hold}: ${parts(r.holdParts)||'nothing yet'}.`);L.push(`${outcome(r)}${r.margin<0?`, short by ${-r.margin}`:r.margin>0?`, with ${r.margin} to spare`:''}.`)}
+ else{L.push(`${whoAt(e,id)} ${come(e,id)} with ${r.need}: ${parts(r.needParts)}.`);L.push(`You have ${r.hold} there: ${parts(r.holdParts)||'nothing yet'}.`);L.push(`${outcome(r)}${r.margin<0?`, short by ${-r.margin}`:r.margin>0?`, with ${r.margin} to spare`:''}.`)}
  G.panel(nm(id),id==='home'?'Home is the palace, and everyone you love who is in it.':`${whoAt(e,id)} ${/ and /.test(whoAt(e,id))?'are':'is'} coming for ${lc(id)}.`,L,[{t:'Back to the table',sub:'See every place',go:()=>hub(),main:1},...tokens(id)])}
 const place=id=>placeScreen(id);
 
@@ -135,7 +135,7 @@ function wordsFor(e,r0,row,who,pl,names){const id=r0.id,n=nm(id),l=lc(id),put=pl
  const sent=(Object.values(put.heirs).includes(id))||put.marshal===id||put.power===id||put.teacher===id||(put.lords[id]||0)+(put.hired[id]||0)>0||(id==='home'&&put.sethra)||(put.wives.hanne===id)||(put.wives.sorrel===id);
  if(r0.result==='stood'){C.push(`You went to ${l}. ${who} saw you on the road, and went somewhere else.`);if(r0.freed)C.push(`${n} is yours again.`)}
  else{
-  const top=r0.holdParts.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>`${lab(x[0])} ${sg(x[1])}`);
+  const top=r0.holdParts.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>`${lab(x[0])} ${sg(x[1])}`);
   if(r0.result==='held'){C.push(`${n} held: ${hold} against ${need}. ${r0.byLove?'It loves you, and it held on its own.':'What held it: '+(top.join('; ')||'luck')+'.'}`)}
   else if(r0.result==='price'){C.push(`${n} held, but only just: ${hold} against ${need}. ${(e.from.works||[]).includes('hospital')?"The hospital kept it from being worse.":'People were hurt.'}${id!=='home'?(pl.feed[id]?' The grain you sent kept the land on your side.':` ${n} will remember who let it get so close.`):''}`)}
   else{const s=id==='home'?null:WAR4.stance(e,id);
@@ -153,8 +153,8 @@ function commit(){const e=E(),pl=P(),put=pl.put,cost=needGold(e,pl);if(cost>st.g
  if(pl.stand.length===2)e.roadLeft=Math.max(0,e.roadLeft-1);
  const L=[`${SEASON[e.t]} ends. Here's how it went.`];
  for(const r0 of res){const row=rep.rows.find(x=>x.id===r0.id)||{};const heirSent=Object.entries(put.heirs).find(([k,v])=>v===r0.id);
-  if(fl&&fl.place===r0.id)L.push(`Vharis carried you to ${lc(r0.id)} at the last moment. You stood there for as long as it took.`);
-  L.push(...wordsFor(e,{...r0,freed:rep.freed.includes(r0.id)},{...row,freed:rep.freed.includes(r0.id)},names[r0.id]||'He',pl));
+  if(fl&&fl.place===r0.id){const h=r0.id==='home';L.push(`${nm(r0.id)} would have fallen: ${r0.hold} against ${r0.need}. Vharis carried you ${h?'home':'there'} at the last moment, and ${names[r0.id]||'he'} didn't stay to meet you.`,(e.from.works||[]).includes('hospital')?'The hospital saw to everyone who was hurt before you came.':'It held, but people were hurt before you came.')}
+  else L.push(...wordsFor(e,{...r0,freed:rep.freed.includes(r0.id)},{...row,freed:rep.freed.includes(r0.id)},names[r0.id]||'He',pl));
   if(row.heir){const h=e.heirs.find(x=>x.name===row.heir),p=hisher(h);L.push(`${row.heir} went in too fast, and was taken. ${names[r0.id]||'He'} will want something for ${p.him}.`)}}
  let homeLines=null;const hr=res.find(r=>r.id==='home'),hrow=hr&&rep.rows.find(x=>x.id==='home');
  if(hr&&hr.result!=='stood'){const took=hrow&&hrow.took;
