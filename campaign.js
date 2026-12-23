@@ -11,7 +11,7 @@ const defNow=k=>r10(LAND[k].def*(1+.05*C().t)*(C().weak[k]||1)*(C().sworn[k]?1.2
 const near=()=>{const s=new Set();for(const k in C().own)for(const j of NEAR[k])if(!C().own[j]&&j!=='king')s.add(j);return[...s]};
 const foes=()=>Object.keys(LAND).filter(k=>k!=='king'&&!C().own[k]);
 const listOf=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function foeArmy(){const c=C();let n=900+c.t*110+foes().reduce((s,k)=>s+defNow(k)*.85,0)+st.dread*45;if(c.fl.falseLetter)n*=.78;if(c.fl.spy)n*=.86;if(c.fl.lull)n*=.9;if(c.fl.kingsick)n*=.85;return r10(n)}
+function foeArmy(){const c=C();let n=1400+c.t*130+foes().reduce((s,k)=>s+defNow(k)*.5,0)+st.dread*45;if(c.fl.falseLetter)n*=.78;if(c.fl.spy)n*=.86;if(c.fl.lull)n*=.9;if(c.fl.kingsick)n*=.85;return r10(n)}
 const MOODW=["They hate you","They put up with you","They accept you","They love you"], RATE=[.2,.5,.8,1.1];
 function income(){const c=C();let g=0;for(const k in c.own){const o=c.own[k];if(o.how==='dest')continue;let x=LAND[k].gold*RATE[o.mood];if(c.law.includes('fair'))x*=.75;if(c.law.includes('count'))x*=1.25;g+=x}
  if(c.law.includes('open'))g-=4;if(c.law.includes('hands'))g+=12;if(c.law.includes('widow'))g-=6;if(c.fl.dockdead&&c.own.river&&c.own.river.how!=='dest')g+=10;if(P().upkeep)g-=P().upkeep.gold+(c.law.includes('rest')?5:0);return Math.round(g)}
@@ -129,7 +129,7 @@ function battle(ck,nx){const c=C();
  scene({scene:'tower',art:{lights:.8,ghost:st.f.path==='necromancer'?0:0},say:WAR.eve()},()=>{const F=foeArmy();
  G.play({scene:'land',art:{k:LK('king'),lord:0,battle:1},lines:[['',`There are ${n0(F)} of them, and they've got the sun behind them. You're worth ${n0(total())}.`],['',"Everybody's looking at you."]],choices:WAR.ch().map(x=>{const ok=!x.need||x.need(c);return{t:x.t,sub:ok?x.sub:x.why,off:!ok,go:()=>{const a=nums(),r=total()*x.mult/F;apply(x.fx);let ex;
    const lose=f=>{st.army=Math.max(50,Math.round(st.army*(1-f)));c.levy=Math.round(c.levy*(1-f))};
-   if(r>=1){lose(x.lose);ex="It's over so quickly that the birds come back.";c.res='easy'}else if(r>=.62){lose(.35);st.renown++;ex="It isn't easy. It takes all day, and there's a moment, around two o'clock, when you think that you're going to lose. Then you remember that you don't know how to quit.";c.res='hard'}else{lose(.65);c.quiet++;ex="It's terrible. It takes three days. You win because, at the end of it, you're the one who's still standing there. You walk back across the field by yourself, and you try to look at every face.";c.res='awful'}
+   if(r>=(x.mult>=1.6?.9:1.5)){lose(x.lose);ex="It's over so quickly that the birds come back.";c.res='easy'}else if(r>=.62){lose(.35);st.renown++;ex="It isn't easy. It takes all day, and there's a moment, around two o'clock, when you think that you're going to lose. Then you remember that you don't know how to quit.";c.res='hard'}else{lose(.65);c.quiet++;ex="It's terrible. It takes three days. You win because, at the end of it, you're the one who's still standing there. You walk back across the field by yourself, and you try to look at every face.";c.res='awful'}
    ck();G.sfx('boom');G.play({scene:'land',art:{k:LK('king'),lord:0,battle:1},lines:[...lines(x.out),['',ex,null,null,chip(a,nums())],...lines(WAR.won()).map((l,i)=>i?l:[l[0],l[1],{battle:.0},'boom'])],next:nx},true)}}})})})}
 function kingScene(ck,nx){scene({ck,scene:'land',art:{k:LK('king'),lord:1,battle:0},say:WAR.king(),ch:WAR.kingch()},nx)}
 function crown(){const c=C();c.own.king={how:'sway',mood:c.heart>=8?2:1};for(const k of foes())c.own[k]={how:'bowed',mood:1};
@@ -148,5 +148,5 @@ function start(from){const f=from||{army:st.army,renown:st.renown,dread:st.dread
   by("VO: You could sit here in your chair, and wait for them to come. That's what your Lord Perrin would have done.","VO: You could stay here, and wait for them to come to us. I wouldn't recommend it. I've tried it.","VO: You could simply stay where you are, and be a nice quiet lord. I'd so much rather that you did."),
   "You think about the gate closing. You think about how many other gates there are on this island, and who's standing outside them.","H: No. I'm going to go and see them. All of them."]},
  ()=>G.panelOnly(()=>goMap([P().rule])))}
-return{income,u:{scene,lines,line,apply,nums,chip,pick,n0,r10,listOf},start,goMap,card,main,ending,get selected(){return selected},tap(x,y){if(st.node!=='cmap')return;const k=landAt(x,y);if(k)card(k)},resume(){if(st.node==='cend')ending();else if(C().pend)runTurn();else goMap()}}
+return{income,foeArmy,total,u:{scene,lines,line,apply,nums,chip,pick,n0,r10,listOf},start,goMap,card,main,ending,get selected(){return selected},tap(x,y){if(st.node!=='cmap')return;const k=landAt(x,y);if(k)card(k)},resume(){if(st.node==='cend')ending();else if(C().pend)runTurn();else goMap()}}
 })();
