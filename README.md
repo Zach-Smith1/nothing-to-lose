@@ -20,7 +20,8 @@ Open `index.html` in a browser. There's no build step and nothing to install. (T
 | `act3.js` | Chapter three: the council, the women he might marry, the prince, events, the feast and the endings |
 | `court.js` | Chapter three's rules: half-year turns, courtship, family, fear and courage, the showdown |
 | `act4.js` | Chapter four's people: the heirs of the lands, the powers that rise, and the three men who can be the second champion |
-| `war.js` | Chapter four's champion picker, `pickChamps(record)`: who rises against him, from the handover record alone and with no dice |
+| `war.js` | Chapter four's champion picker, `pickChamps(record)`, and below it the war rules (`K4` numbers, `WAR4` functions): who holds what, what each turn costs, how a turn ends. All pure, no dice |
+| `ch4.js` | Chapter four's screens: turn 1 (fifteen years later, the heirs, the gate, the family) and the saved "more to come" page. Tested by `tests/war_check.js` (the rules) and `tests/chips4_check.js` (every choice shows its chip) |
 | `game.js` | The engine: scenes, choices, saving, sound |
 | `art.js`, `art2.js`, `art3.js`, `art4.js` | All the pictures, drawn in code on a canvas |
 | `tests/playthrough_bot.py` | Plays whole campaigns by itself, looking for errors and dead ends |

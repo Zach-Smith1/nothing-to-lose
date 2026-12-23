@@ -12,7 +12,8 @@ JS="""async([path,style,seed])=>{
   if(!$('acts').children.length)continue;
   const B=[...$('acts').querySelectorAll('button:not(:disabled)')];if(!B.length){if(st.node==='dyn'||st.node==='cmap')bad.push('STUCK '+txt);await sl(5);continue}
   if(st.node==='cend'){c2={...st.c};w2=w;const t3=B.find(b=>/^Begin chapter three/.test(b.textContent));if(!t3){bad.push('NO CHAPTER THREE');break}t3.click();continue}
-  if(st.node==='dend')break;
+  if(st.node==='dend'){const t4=B.find(b=>/^Begin chapter four/.test(b.textContent));if(!t4){bad.push('NO CHAPTER FOUR');break}t4.click();continue}
+  if(st.node==='eend'){if(!st.e||!st.e.on||!/still being written/.test($('panel').textContent))bad.push('BAD CHAPTER FOUR END '+txt.slice(0,80));break}
   if(st.node==='court'){ // chapter three's menus: fill the council, then spend each turn, courting first for most rulers
    const T=B.map(b=>b.textContent),f=p=>B.find(b=>b.textContent.startsWith(p)),d=st.d,pick=L=>L[Math.floor(Math.random()*L.length)];let q;
    if(f('Let time pass')){const empty=Object.keys(SEATS).some(k=>!d.seats[k]);q=!d.acts?f('Let time pass'):empty?f('Call your council'):style!=='cruel'&&d.wives.length<(style==='war'?3:1)?f('Go courting'):pick(['Hold court','See your family','Call your council','Walk in','Talk to','Go courting'].map(f).filter(Boolean))}
