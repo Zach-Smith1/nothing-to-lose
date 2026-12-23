@@ -260,6 +260,9 @@ SCENES.palace=(t,a)=>{const d=a.day??.7;box(-hw-5,-900,hw*2+10,2600,mx('#1a2036'
  if(n==='couple')person(-156,678,1.12,{...LOOKS.farmer,ph:4},t);
  if(a.crowd)for(let i=0;i<Math.ceil(hw/34);i++)who2(['noble','woman','farmer','noble2','couple'][i%5],-140-i*34-R(i)*12,690+R(i+3)*10,1.02,1,t+i,false);
  const V=g.createLinearGradient(0,664,0,694);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,32,V);ground(692,'#120f17')};
+const TOWNSPEOPLE=['town-seller','town-elder','town-basket','town-worker'];
+const FEAST_GUESTS=['feast-host','feast-guest'];
+const townTint=['none','saturate(.78)','sepia(.12)','brightness(.89)'];
 // ---- the feast hall. turned: the army faces him. roof: the dragon. wiz: the wizards. wed: a wedding
 SCENES.feast=(t,a)=>{const T=PATH==='n'?ez(a.turned||0):0,RF=PATH==='d'?ez(a.roof||0):0,Z=PATH==='s'?ez(a.wiz||0):0,bad=Math.max(T,RF,Z),e=a.ember||0;box(-hw-5,-900,hw*2+10,2600,'#2a1a2c');const G=g.createLinearGradient(0,0,0,640);G.addColorStop(0,mx('#3a2438',PATH==='n'?'#0c2a28':PATH==='d'?'#3a1014':'#16284a',bad));G.addColorStop(1,mx('#b8643c',PATH==='n'?'#1f5a4a':PATH==='d'?'#c0482a':'#4a7ab0',bad));box(-hw-5,-300,hw*2+10,960,G);
  const span=Math.max(hw+5,675),painted=backdrop('feast',-span,-54,span*2,824);
@@ -294,10 +297,12 @@ SCENES.feast=(t,a)=>{const T=PATH==='n'?ez(a.turned||0):0,RF=PATH==='d'?ez(a.roo
      const seed=i+row*129,x=i*step+(R(seed)-.5)*9;
      if(row&&Math.abs(x-54)<78)continue;
      const y=617+row*49+(R(seed+9)-.5)*12,bob=bad>.5?Math.abs(Math.sin(t*5+seed))*2.4:0;
-     person(x,y-bob,scale,{d:i%2?1:-1,c:diners[((seed%5)+5)%5],ph:seed,
+     g.save();g.filter=townTint[Math.floor(R(seed+12)*4)];
+     person(x,y-bob,scale,{sprite:FEAST_GUESTS[Math.floor(R(seed+1)*2)],d:i%2?1:-1,c:diners[((seed%5)+5)%5],ph:seed,
        skin:['#e3b394','#c9916e','#9f694a'][Math.floor(R(seed+7)*3)],pose:'sit',
        hair:['#3a2430','#75503a','#c1a276','#322630'][Math.floor(R(seed+17)*4)],
        style:['bun','short','cap','long'][Math.floor(R(seed+37)*4)],belt:'#a44b48'},t);
+     g.restore();
    }
  }
  const damask=g.createLinearGradient(0,644,0,711);
@@ -387,14 +392,28 @@ SCENES.market=(t,a)=>{
  for(let i=0;i<24;i++){const x=-hw+i*hw/11.5,h=110+R(i)*120;box(x,600-h,64,h+60,mx(['#d8b48c','#c69a78','#e4c8a0'][i%3],'#2a2c40',n));poly([[x-6,600-h],[x+32,560-h],[x+70,600-h]],mx('#4a7a9a','#1a2438',n));for(let k=0;k<3;k++){box(x+12,612-h+k*34,11,15,mx('#6b5a60','#ffd98a',n));box(x+38,612-h+k*34,11,15,mx('#6b5a60','#ffd98a',n*(R(i+k)>.4?1:0)))}}
  at(150,600,.7,.7,()=>{box(-24,-360,48,360,mx('#f0dcb8','#3a4060',n));poly([[-34,-360],[0,-440],[34,-360]],mx('#3f6b8c','#1a2a48',n))});ground(630,mx('#c9b08a','#1f2234',n));
  }
- for(let i=0;i<Math.ceil(hw/62);i++){const x=-hw+30+i*126,c=[['#c04440','#fff3e0'],['#3f7f88','#fff3e0'],['#d9a24a','#fff3e0']][i%3];if(Math.abs(x+20)<56)continue;box(x-44,596,88,50,mx('#7a5340','#2c2434',n));line([[x-46,646],[x-46,520]],'#4a332f',5);line([[x+46,646],[x+46,520]],'#4a332f',5);for(let k=0;k<6;k++){
+ for(let i=0;i<Math.ceil(hw/62);i++){const x=-hw+30+i*126,c=[['#c04440','#fff3e0'],['#3f7f88','#fff3e0'],['#d9a24a','#fff3e0']][i%3];if(Math.abs(x+20)<56)continue;
+   glow(DARK,x,646,60,8,.43);
+   g.save();g.filter=`brightness(${1-n*.51})`;
+   const stall=propCutout(i%2?'market-russet':'market-ochre',x-58,526,116,121);
+   g.restore();
+   if(stall)continue;
+   box(x-44,596,88,50,mx('#7a5340','#2c2434',n));line([[x-46,646],[x-46,520]],'#4a332f',5);line([[x+46,646],[x+46,520]],'#4a332f',5);for(let k=0;k<6;k++){
    const a=x-54+k*18,y=520+Math.abs(k-2.5)*1.9;
    g.beginPath();g.moveTo(a,y);g.lineTo(a+18,y);g.lineTo(a+14,548);
    g.quadraticCurveTo(a+7,563,a-4,552);g.closePath();g.fillStyle=mx(c[k%2],'#2a2c40',n*.6);g.fill();
    line([[a+17,y+2],[a+13,549]],'rgba(57,41,50,.24)',1.1);
  }
  oval(x,647,59,9,'rgba(46,30,43,.24)');for(let k=0;k<9;k++)disc(x-36+k*9,592-(k%2)*5,6,mx(['#e8c890','#c9603a','#8fae5a'][i%3],'#3a3448',n*.6))}
- for(let i=0;i<Math.ceil(hw/40);i++){const x=((R(i)*hw*2+t*(i%2?14:-11)*(n?1.6:1))%(hw*2)+hw*2)%(hw*2)-hw,k=['farmer','woman','trader','couple','scholar','pell'][i%6];who2(k,x,664+R(i+3)*12,1,i%2?1:-1,t+i);if(n){box(x+14,560,9,13,'#ffdf9a');glow(LAMP,x+18,566,54,54,.9)}}
+ for(let i=0;i<Math.ceil(hw/40);i++){
+   const stride=t*(i%2?14:-11)*(n?1.6:1),span=hw*2;
+   const x=((R(i)*span+stride)%span+span)%span-hw;
+   const k=['farmer','woman','trader','couple','scholar','pell'][i%6],s=.78+R(i+12)*.29,d=i%2?1:-1;
+   g.save();g.filter=n?'brightness(.62) saturate(.81)':townTint[i%4];
+   if(!paintedPerson(TOWNSPEOPLE[i%4],x,664+R(i+3)*12,s,d,t,i,0,.45))who2(k,x,664+R(i+3)*12,s,d,t+i);
+   g.restore();
+   if(n){box(x+14,560,9,13,'#ffdf9a');glow(LAMP,x+18,566,54,54,.9);}
+ }
  hero(-20,682,1.18,{d:1,cr:0,hood:1,nocoat:n<.25},t);ground(690,'#120f17');const V=g.createLinearGradient(0,664,0,692);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,30,V)};
 {const f=SCENES.cave;SCENES.cave=(t,a)=>{f(t,a);if(a.hatch){dragonHatchling(-10+Math.sin(t*.8)*6,655,.42,t*1.7);for(const[x,y,r]of[[-60,664,.3],[30,668,-.4],[60,660,.9]])oval(x,y,15,8,'#b8b4b0',r)}}}
 for(const[n,m,w]of[['palace',1.18,290],['feast',1.15,290],['nursery',1.35,250],['market',1.15,300]]){const f=SCENES[n];SCENES[n]=(t,a)=>{const z=Math.max(1,Math.min(m,hw/w));g.save();g.translate(0,676*(1-z));g.scale(z,z);f(t,a);g.restore();if(z>1)ground(692,'#120f17')}}

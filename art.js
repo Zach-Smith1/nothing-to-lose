@@ -121,6 +121,9 @@ const PEOPLE_PAINT={
   sparrow:{facing:1,height:129},anders:{facing:1,height:133},pell3:{facing:1,height:133},hessa:{facing:1,height:122},
   nine:{facing:1,height:136},crane:{facing:1,height:142},quill:{facing:1,height:148},lucan:{facing:1,height:127},
   torva:{facing:1,height:133},ysmay:{facing:1,height:136},lucien:{facing:1,height:142},
+  'town-seller':{facing:1,height:129},'town-elder':{facing:1,height:137},
+  'town-basket':{facing:1,height:132},'town-worker':{facing:1,height:141},
+  'feast-host':{facing:1,height:115},'feast-guest':{facing:1,height:113},
   'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
     paintedCrown(-6,-116,1,c);
   }},
