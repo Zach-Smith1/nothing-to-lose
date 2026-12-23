@@ -32,3 +32,9 @@ hoard, sea approach, floating courtyard and wizard study. The moving stairs,
 guard corridor, river camp and modest throne hall use canvas so their depth,
 light and silhouettes can respond to the scene. Keep the door and portcullis
 frames aligned to the live props across the crop.
+
+Chapter two keeps the Atlas labels and hit targets anchored to the original
+region coordinates. Its relief and tide marks are decoration. The tower and
+sickroom paintings leave light, dawn, furniture and visitors live. Land scenes
+use path-aware troops and weather, with architectural and terrain details
+kept in canvas so battles and the terrain's reactions can still change.
