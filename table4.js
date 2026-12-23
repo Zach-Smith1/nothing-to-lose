@@ -6,7 +6,7 @@ const S=WAR4S,U=CAMP.u,E=()=>st.e,cap=s=>s[0].toUpperCase()+s.slice(1);
 const nm=k=>k==='home'?'Home':warName(k),lc=k=>k==='home'?'home':warLc(k);
 const sg=v=>v>=0?'+'+v:'\u2212'+Math.abs(v);
 const mood=n=>n<=2?'furious':n<=4?'unhappy':n<=6?'content':n<=8?'pleased':'devoted';
-const lab=x=>String(x).replace(/^Turn \d+$/,'The season');
+const lab=x=>String(x).replace(/^Turn \d+$/,'The season').replace(/^Fear: (.*)$/,'Your fear ($1)').replace(/^Who he is$/,'Who he is, and what he brought').replace(/^Low walls, and she flies$/,'Low walls, and a dragon overhead').replace(/^Home$/,'The palace itself');
 const parts=L=>L.filter(x=>x[1]).map(x=>`${lab(x[0])} ${sg(x[1])}`).join('; ');
 const SEASON={2:'Spring',3:'Summer'};
 const newPlan=()=>({stand:[],put:{marshal:null,power:null,teacher:null,sethra:0,lords:{},hired:{},heirs:{},wives:{}},feed:{},odile:0});
@@ -103,7 +103,7 @@ function placeScreen(id){const e=E(),pl=P(),res=WAR4.resolve(e,pl),r=res.find(x=
  const pc=WAR4.places(e).find(p=>p.id===id);
  if(r.result==='stood')L.push(`You'll be here yourself. ${whoAt(e,id)} won't stay to meet you, and the place is held.`);
  else{L.push(`${whoAt(e,id)} hits at ${r.need}: ${parts(r.needParts)}.`);L.push(`You hold ${r.hold}: ${parts(r.holdParts)||'nothing yet'}.`);L.push(`${outcome(r)}${r.margin<0?`, short by ${-r.margin}`:r.margin>0?`, with ${r.margin} to spare`:''}.`)}
- G.panel(nm(id),id==='home'?'Home is the palace, and everyone you love who is in it.':`${whoAt(e,id)} is coming for ${lc(id)}.`,L,[...tokens(id),{t:'Back to the table',sub:'See every place',go:()=>hub(),main:1}])}
+ G.panel(nm(id),id==='home'?'Home is the palace, and everyone you love who is in it.':`${whoAt(e,id)} ${/ and /.test(whoAt(e,id))?'are':'is'} coming for ${lc(id)}.`,L,[{t:'Back to the table',sub:'See every place',go:()=>hub(),main:1},...tokens(id)])}
 const place=id=>placeScreen(id);
 
 // help that isn't a place: a wife's one favour

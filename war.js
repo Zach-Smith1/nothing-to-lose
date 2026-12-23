@@ -152,7 +152,7 @@ const WAR4={
    if(r.result==='stood'){if(r.kind==='front'&&e.taken.includes(r.id)){e.taken=e.taken.filter(k=>k!==r.id);rep.freed.push(r.id);opn(r.id,1)}
     for(const c of WAR4.fighting(e))if(c.front===r.id)WAR4.slip(e,c.key)}
    else if(r.result==='price'){if(!hosp)ppl(-1);if(r.kind==='front'&&!(plan.feed||{})[r.id])opn(r.id,-1)}
-   else if(r.result==='lost'){ppl(hosp?-1:-2);e.lostN++;if(r.kind==='front'){e.taken.push(r.id);opn(r.id,-2);for(const c of WAR4.fighting(e))if(c.front===r.id){e.ch[c.key].nd+=1;e.ch[c.key].took++;rep.taken.push(r.id)}}else row.took=WAR4.takeHome(e,plan)}
+   else if(r.result==='lost'){ppl(hosp?-1:-2);e.lostN++;if(r.kind==='front'){if(!e.taken.includes(r.id))e.taken.push(r.id);opn(r.id,-2);for(const c of WAR4.fighting(e))if(c.front===r.id){e.ch[c.key].nd+=1;e.ch[c.key].took++;rep.taken.push(r.id)}}else row.took=WAR4.takeHome(e,plan)}
    // a reckless heir sent to a place that wasn't fully held is taken
    if(r.result!=='stood')for(const h of e.heirs)if((put.heirs||{})[h.id]===r.id&&h.bond==='reckless'&&r.margin<0&&!e.hold.taken.includes('h:'+h.id)){e.hold.taken.push('h:'+h.id);row.heir=h.name}
    rep.rows.push(row)}
