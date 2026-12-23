@@ -38,3 +38,9 @@ region coordinates. Its relief and tide marks are decoration. The tower and
 sickroom paintings leave light, dawn, furniture and visitors live. Land scenes
 use path-aware troops and weather, with architectural and terrain details
 kept in canvas so battles and the terrain's reactions can still change.
+
+Chapter three pairs warm plaster and lamplight with the white palace's pale
+limestone, the feast's amber vaults, and the market's blue-gray roofs. The
+painted windows, open roof, nursery fire and lanterns have separate canvas
+effects. Portraits share the chapter's light and palette while retaining each
+named character's profile, clothes and accessories.

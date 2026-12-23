@@ -216,7 +216,8 @@ function person(x,y,s,o,t=0){
  });
 }
 // the hero, in his red coat
-function hero(x,y,s,o,t){const c=o.cr||0,coat=[mx('#a13338','#4a141c',c*.7),mx('#5c1d2b','#1d0b12',c*.7),mx('#ea7a50',look().lit,c*(PATH==='n'?.8:.55))];
+function hero(x,y,s,o,t){
+ const c=o.cr||0,coat=[mx(ADULT?'#8f3036':'#a13338','#4a141c',c*.7),mx('#5c1d2b','#1d0b12',c*.7),mx('#ea7a50',look().lit,c*(PATH==='n'?.8:.55))];
  if(o.lamp)glow(LAMP,x+44*s*(o.d||1),y-50*s,150*s,120*s,.5);
  const w=Math.sin(t*1.6+1);
  if(!o.nocoat&&!o.pose)at(x,y,s*(o.d||1),s,()=>{
