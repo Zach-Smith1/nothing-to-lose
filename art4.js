@@ -246,6 +246,7 @@ SCENES.palace=(t,a)=>{const d=a.day??.7;box(-hw-5,-900,hw*2+10,2600,mx('#1a2036'
  }else if(a.sit??1)hero(96,640,1.43,{d:-1,cr:1,sprite:ADULT?'king-seated':null,pose:'sit',arm:[[14,-64],[24,-52]]},t);
  else hero(40,676,1.14,{d:-1,cr:1},t);
  let n=VIS[Math.round(a.v||0)];const n2=VIS[Math.round(a.v2||0)];
+ if(a.crowd)courtCrowd(t,['noble','woman','farmer','noble2','trader']);
  if(courtEvent('prince3')&&(st.d.plot<=1||!seat3('eyes')||seat3('eyes').good<2))n='lucien';
  const seats=st.node==='court'?st.d?.seats:null;
  if(seats){
@@ -258,7 +259,6 @@ SCENES.palace=(t,a)=>{const d=a.day??.7;box(-hw-5,-900,hw*2+10,2600,mx('#1a2036'
  if(n==='child')who2('child',-104,676,1.06,1,t);else who2(n,-104,678,1.14,1,t);
  if(n==='farmer')person(-164,674,1.04,{...LOOKS.farmer,sprite:'farmer-companion',c:['#6d7f96','#43506a','#a4b5bd'],beard:null,style:'cap',hat:'#3a3128',ph:4},t);
  if(n==='couple')person(-156,678,1.12,{...LOOKS.farmer,sprite:'couple-partner',ph:4},t);
- if(a.crowd)for(let i=0;i<Math.ceil(hw/34);i++)who2(['noble','woman','farmer','noble2','couple'][i%5],-140-i*34-R(i)*12,690+R(i+3)*10,1.02,1,t+i,false);
  const V=g.createLinearGradient(0,664,0,694);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,32,V);ground(692,'#120f17')};
 const TOWNSPEOPLE=['town-seller','town-elder','town-basket','town-worker'];
 const FEAST_GUESTS=['feast-host','feast-guest'];

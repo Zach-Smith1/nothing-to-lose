@@ -113,14 +113,20 @@ const LOOKS={
  dead1:0,none:0};
 const VIS=['none','nan','pell','woman','knight','scholar','trader','envoy','farmer','perrin','bram','merchant','killer','child','couple','dead1','lucan','hessa','crane','torva','quill','ysmay','king','nine','vell','wiz2','wiz3','girl','shepherd'];
 const who2=(n,x,y,s,d,t,detail=true)=>{const o=LOOKS[n];if(!o)return;person(x,y,s*(o.s||1),{...o,d,sprite:detail?(o.sprite||(PEOPLE_PAINT[n]&&n)):null,figure:detail?o.figure:null},t)};
+function courtCrowd(t,visitors){
+ const count=Math.max(0,Math.ceil((hw-130)/34));
+ for(let i=count-1;i>=0;i--){
+   who2(visitors[i%visitors.length],-166-i*34-R(i)*12,671+R(i+3)*10,.86+R(i+2)*.13,1,t+i);
+ }
+}
 // ---- the court: the throne room by day or night, with a visitor
 SCENES.court=(t,a)=>{SCENES.throne(t,{sit:1,sun:a.day??.6});const z=Math.max(1,Math.min(1.15,hw/300));g.save();g.translate(0,672*(1-z));g.scale(z,z);const n=VIS[Math.round(a.v||0)],n2=VIS[Math.round(a.v2||0)];
+ if(a.crowd)courtCrowd(t,['farmer','woman','trader','pell','scholar']);
  if(n==='dead1')host(-104,676,1.08,1,1,t,.4);else who2(n,-104,676,1.1,1,t);
  if(n==='child'){who2('child',-140,672,.92,1,t+1);who2('child',-74,680,1.06,1,t+2)}
  if(n==='farmer')person(-158,672,1.04,{...LOOKS.farmer,sprite:'farmer-companion',c:['#6d7f96','#43506a','#a4b5bd'],beard:null,style:'cap',hat:'#3a3128',ph:3},t);
  if(n==='couple')person(-150,676,1.12,{...LOOKS.farmer,sprite:'couple-partner',c:['#3b4a6b','#232d47','#8fa3d0'],beard:null,ph:3},t);
  if(n2==='dead1')host(-190,668,1.04,1,1,t,.7);else if(n2!=='none')who2(n2,-176,672,1.08,1,t+2);
- if(a.crowd)for(let i=0;i<Math.ceil(hw/34);i++){const k=['farmer','woman','trader','pell','scholar'][i%5];who2(k,-150-i*34-R(i)*12,690+R(i+3)*10,1.02,1,t+i)}
  g.restore();const V=g.createLinearGradient(0,664,0,694);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,32,V);ground(690,'#120f17')};
 // ---- the tower at night: he looks out at his lands
 SCENES.tower=(t,a)=>{
