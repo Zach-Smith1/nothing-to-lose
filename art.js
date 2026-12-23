@@ -100,6 +100,12 @@ const FIGURE={
  boy:new Path2D('M-9 -116 C-10 -126 1 -132 8 -127 Q13 -129 16 -122 L13 -116 Q10 -121 4 -118 L0 -113 L-2 -117 Q-6 -112 -4 -105 Q-9 -108 -9 -116Z'),
  youth:new Path2D('M-11 -116 C-12 -127 -3 -132 7 -128 Q12 -131 16 -125 Q18 -122 15 -117 Q11 -123 5 -119 Q2 -115 -3 -111 Q-8 -110 -6 -102 Q-12 -107 -11 -116Z'),
  king:new Path2D('M-10 -116 C-10 -127 -1 -131 8 -129 Q17 -128 16 -119 Q11 -122 7 -122 Q2 -121 -2 -113 Q-6 -111 -5 -103 Q-10 -108 -10 -116Z'),
+ perrin:new Path2D('M-11 -116 C-12 -124 -5 -131 4 -130 Q15 -130 16 -122 Q12 -124 7 -122 Q4 -116 0 -117 Q-1 -112 -5 -107 Q-11 -110 -11 -116Z'),
+ edric:new Path2D('M-13 -116 C-15 -125 -4 -133 6 -130 Q14 -130 16 -121 Q10 -124 4 -120 C0 -117 -3 -111 -2 -106 L-1 -97 Q-6 -92 -14 -94 Q-9 -101 -13 -116Z'),
+ edricBeard:new Path2D('M-1 -112 Q2 -106 6 -108 Q10 -110 13 -107 Q17 -103 14 -99 L10 -92 L6 -90 Q7 -94 3 -95 Q-3 -99 -1 -112Z'),
+ edricCrown:new Path2D('M-11 -127 L-15 -138 L-6 -133 L-1 -141 L5 -133 L14 -140 L13 -128 Q0 -130 -11 -127Z'),
+ perrinMantle:new Path2D('M-16 -96 Q-1 -101 11 -95 Q17 -91 18 -86 L5 -77 Q-8 -79 -22 -86Z'),
+ edricMantle:new Path2D('M-16 -96 Q-3 -101 13 -96 L20 -88 Q11 -81 2 -82 L-3 -67 L-9 -83 L-22 -88Z'),
  hairLight:new Path2D('M-7 -121 Q0 -129 9 -126 M-9 -118 Q-6 -126 0 -127'),
  cheek:new Path2D('M-6 -116 Q-2 -119 1 -117 Q1 -110 2 -107 Q7 -101 12 -103 Q9 -97 3 -99 Q-6 -100 -6 -116Z'),
  stubble:new Path2D('M-1 -109 Q2 -104 7 -105 Q11 -107 14 -106 Q14 -100 8 -97 Q3 -98 1 -101Z'),
@@ -113,6 +119,7 @@ const FIGURE={
  trim:new Path2D('M-5 -94 Q-5 -87 1 -82 Q-4 -63 -1 -49'),
  earMark:new Path2D('M-1 -112 Q0 -114 1 -112'),
  hoodRim:new Path2D('M-12 -121 Q-6 -131 4 -129 Q10 -129 15 -122'),
+ cap:new Path2D('M-11 -116 Q-13 -126 -3 -132 Q11 -135 15 -119 L20 -116 Q12 -113 -11 -115Z'),
  bun:new Path2D('M-12 -116 C-17 -112 -21 -121 -17 -124 Q-13 -128 -8 -125 C-2 -131 11 -130 15 -121 Q16 -118 13 -115 Q10 -119 4 -118 Q-2 -113 -4 -105 Q-10 -107 -12 -116Z'),
  helm:new Path2D('M-10 -108 Q-13 -117 -7 -125 C-1 -133 12 -131 16 -122 L17 -115 L14 -112 L5 -114 L1 -105 L-6 -103 Z'),
  helmRim:new Path2D('M-8 -116 Q-4 -127 6 -127 Q12 -127 15 -121 M-7 -110 L1 -108 L7 -115 L16 -114'),
@@ -139,30 +146,43 @@ function paintedFace(style,skin,hair,o){
  figureFill(FIGURE.cheek,'rgba(107,52,52,.27)');
  oval(-.3,-111.6,2.5,3.2,skin,-.19);
  figureLine(FIGURE.earMark,ink,.75);
- if(beard)figureFill(FIGURE.jawHair,figurePaint(0,-113,8,-94,[[0,beard],[.8,'#513439'],[1,beard]]));
+ if(figure==='edric')figureFill(FIGURE.edricBeard,figurePaint(-2,-108,11,-97,[[0,'#817777'],[.56,beard],[1,'#f0dbc0']]));
+ else if(beard)figureFill(FIGURE.jawHair,figurePaint(0,-113,8,-94,[[0,beard],[.8,'#513439'],[1,beard]]));
  else if(style==='king')figureFill(FIGURE.stubble,'rgba(53,29,32,.61)');
  if(style==='hood'){
    figureFill(FIGURE.hood,figurePaint(-16,-101,11,-127,[[0,shade],[.58,cloth],[1,rim]]));
    figureLine(FIGURE.hoodRim,'rgba(245,188,139,.39)',1.3);
+ }else if(style==='cap'){
+   figureFill(FIGURE.cap,figurePaint(-10,-116,10,-130,[[0,shade],[.55,o.hat||cloth],[1,rim]]));
+   line([[-8,-116],[5,-116],[14,-117]],shade,1.4);
  }else if(style==='helm'){
    figureFill(FIGURE.helm,figurePaint(-11,-105,8,-128,[[0,'#394452'],[.5,'#727e86'],[.77,'#b2b9b2'],[1,'#697880']]));
    figureLine(FIGURE.helmRim,'rgba(229,222,196,.68)',1.25);
  }else{
-   figureFill(FIGURE[style]||FIGURE.youth,hair);
+   const hairPaint=figure==='edric'||figure==='perrin'?figurePaint(-10,-115,11,-128,[[0,soften(hair,ink,.53)],[.58,hair],[1,light]]):hair;
+   figureFill(FIGURE[style]||FIGURE.youth,hairPaint);
    figureLine(FIGURE.hairLight,figure==='nan'?'rgba(255,233,205,.78)':'rgba(240,178,128,.28)',1.2);
    if(style==='bun')line([[-15,-122],[-13,-120],[-13,-116]],'rgba(255,219,172,.42)',1.05);
+ }
+ if(figure==='edric'){
+   figureFill(FIGURE.edricCrown,figurePaint(-10,-127,11,-138,[[0,'#906538'],[.46,'#c59c57'],[.77,'#efcc8c'],[1,'#b68a48']]));
+   line([[-11,-128],[0,-130],[13,-129]],'#e9c486',1.3);
+   disc(2,-131.5,1.7,'#7c3b45');
  }
  if(style!=='helm')line([[6.8,-117.1],[9.2,-118],[12,-117.5]],soften(hair,skin,.42),1.15);
  if(tear)line([[8,-113.9],[10.4,-112.8],[12.8,-113.8]],soften(hair,ink,.34),1.35);
  else{
-   oval(10.25,-113.75,2.65,2.05,'#32262b',-.12);
-   disc(10.95,-114.4,eye?1.25:1.05,eye||'#f6dac0');
+   oval(10.25,-113.75,2.35,1.8,'#32262b',-.12);
+   disc(10.95,-114.4,eye?1.15:.78,eye||'#f6dac0');
  }
  if(tear)line([[11,-111],[12,-107]],'#cde5ed',1.2);
  if(figure==='nan'){
    line([[3,-109],[6,-108],[8,-108.8]],'#8e645e',.75);
    line([[0,-105],[2,-103],[3,-101]],'#9b6d63',.7);
    line([[9,-104.6],[12,-104],[13.9,-105.4]],'#85544f',.9);
+ }else if(figure==='edric'||figure==='perrin'){
+   line([[2.5,-108.5],[5.4,-109.3],[6.4,-110.5]],ink,.8);
+   line([[8.2,-105.2],[11.6,-104.4],[14,-105.3]],soften(ink,hair,.22),1.05);
  }else line([[10,-104.9],[13.4,-105.3]],ink,.85);
 }
 function person(x,y,s,o,t=0){
@@ -239,6 +259,17 @@ function person(x,y,s,o,t=0){
      if(o.figure==='father'){
        figureFill(FIGURE.collar,shade);line([[0,-94],[7,-89]],rim,1.35);
      }
+     if(o.figure==='perrin'&&style!=='cap'){
+       figureFill(FIGURE.perrinMantle,figurePaint(-21,-88,18,-91,[[0,shade],[.48,'#53344e'],[1,'#84606f']]));
+       line([[-20,-87],[-7,-82],[4,-79],[15,-86]],rim,1.35);
+       oval(3,-81,2.55,3.25,'#bf9d6e');disc(3.5,-82,.95,'#ead1a0');
+     }
+     if(o.figure==='edric'){
+       figureFill(FIGURE.edricMantle,figurePaint(-19,-88,20,-88,[[0,'#504153'],[.52,'#785761'],[1,'#a97872']]));
+       line([[-17,-88],[-9,-85],[-3,-71],[2,-84],[15,-87]],rim,1.6);
+       line([[-8,-60],[-7,-43],[-11,-25]],soften(cloth,rim,.65),2);
+       disc(-3,-75,2.9,'#cda76d');disc(-2.6,-75.5,1.25,'#82444a');
+     }
      brush(-32-broad,-104,68+broad*2,108,.23);
    }else{
    poly([[-28,-103],[-4,-103],[-8,-81],[-6,-61],[-10,-44],[-4,hem+6],[-width-5,hem+6]],shade);
@@ -265,7 +296,7 @@ function person(x,y,s,o,t=0){
      line([[-12,-67],[11,-65]],shade,1.4);
    }
    if(foldedLap){
-     figureLine(FIGURE.lapFold,'rgba(33,24,31,.48)',2);
+     figureLine(FIGURE.lapFold,'rgba(46,35,40,.28)',1.6);
      figureLine(FIGURE.lapLight,soften(cloth,rim,.45),1.8);
    }
    g.restore();
@@ -297,7 +328,7 @@ function person(x,y,s,o,t=0){
    if(o.bow){g.translate(3,-100);g.rotate(o.bow);g.translate(-3,100);}
    poly([[-4,-106],[8,-105],[7,-96],[2,-92],[-4,-97]],painted?(o.ink||'#9c685b'):skin);
    if(painted){
-     paintedFace(style,skin,hair,{cloth,shade,rim,figure:o.figure,eye:o.eye,beard:o.beard,tear:o.tear,ink:o.ink||'#9d6259',light:o.light||'#f3be96'});
+     paintedFace(style,skin,hair,{cloth,shade,rim,figure:o.figure,hat:o.hat,eye:o.eye,beard:o.beard,tear:o.tear,ink:o.ink||'#9d6259',light:o.light||'#f3be96'});
      return;
    }
    g.beginPath();g.moveTo(-7,-115);
@@ -350,6 +381,7 @@ function person(x,y,s,o,t=0){
      poly([[-9,-114],[-5,-124],[3,-127],[10,-123],[1,-122],[-3,-116]],'#b3b6ac');
      poly([[-12,-113],[17,-116],[19,-112],[-11,-109]],'#4c5964');
    }
+   if(o.figure==='edric')figureFill(FIGURE.edricCrown,'#c59c57');
    if(o.eye)disc(10.5,-113,2,o.eye);else line([[9.4,-113],[11.9,-113.2]],'#30232b',1.45);
    if(o.tear)line([[12,-110],[13,-106]],'#d8f0ff',1.55);
  });
@@ -610,7 +642,7 @@ gate(t,a){const n=a.night||0,G=ez(a.gate||0),B=ez(a.broken||0),E=a.army||0;
  for(const y of[303,450]){box(12,y,196,6,dk);box(12,y,196,2,W[2]);}
  // the lord's window
  const cur=ez(a.curtain||0);box(76,316,68,78,dk);box(81,321,58,68,mx('#ffe3a0','#ffd27a',n));glow(LAMP,110,355,70,70,.35+.35*n);
- if(cur<.98&&n<.5||n>.5&&(a.lord||0)<.1&&B<.1){g.save();g.beginPath();g.rect(81,321,58,68);g.clip();person(108,462,.92,{d:-1,c:['#6b4a86','#432c5c','#a883bd'],hair:'#c9b79c',robe:1,fat:7,arm:[[14,-72],[19,-92]]},t);g.restore()}
+ if(cur<.98&&n<.5||n>.5&&(a.lord||0)<.1&&B<.1){g.save();g.beginPath();g.rect(81,321,58,68);g.clip();person(108,462,.92,{...LOOKS.perrin,d:-1,arm:[[14,-72],[19,-92]]},t);g.restore()}
  const cw=29*cur+4;box(81,321,cw,68,'#8c2f3f');box(139-cw,321,cw,68,'#8c2f3f');for(let i=0;i<3;i++){box(83+i*cw/3,321,1.6,68,'#5c1d2b');box(139-cw+i*cw/3+2,321,1.6,68,'#5c1d2b')}box(70,392,80,7,W[2]);
  seal(110,424,1,mx('#8c2f3f','#4a1d28',n),W[2]);
  // arch and portcullis
@@ -658,7 +690,7 @@ gate(t,a){const n=a.night||0,G=ez(a.gate||0),B=ez(a.broken||0),E=a.army||0;
  if(E>.05){const lx=ez(a.lord||0);if(PATH==='d')dragonHead(-151,389,1.07,t,{d:-1,eye:1,jaw:.1});
   if(PATH!=='d')for(let r=0;r<2;r++)for(let i=0;i<Math.ceil(hw/46);i++)host(-176-i*46-r*20,642+r*22,.72+r*.12,1,1,t,R(i+r*30));
   alpha(ez((a.lanterns||0)*1.5),()=>{for(let i=0;i<5;i++){const x=150+i*32;person(x-60,668+R(i)*8,.94,{d:-1,c:[['#54604a','#2b3630','#c98a4a'],['#6b4a3f','#38262a','#e09a5c']][i%2],style:['cap','bun','long','short'][i%4],ph:i,arm:[[18,-80],[24,-98]],held:()=>{box(19,-122,10,14,'#ffdf9a');glow(LAMP,24,-114,44,44,.9)}},t)}});
-  if(lx>.02&&!(a.lanterns>.6)){const rr=ez(a.lordrun||0);alpha(lx*(1-rr*.0),()=>person(66-lx*46+rr*(hw+60),672,1.02,{d:rr>.05?1:-1,c:['#d8d0c4','#8f8a92','#f3ead2'],hair:'#c9b79c',robe:rr<.05,fat:7,legs:'#d9a58c',pose:rr>.05?'run':(a.kneel||0)>.5?'kneel':undefined,bow:(a.kneel||0)*.35,style:'cap',hat:'#d8d0c4',arm:[[16,-72],[26,-76]]},t))}
+  if(lx>.02&&!(a.lanterns>.6)){const rr=ez(a.lordrun||0);alpha(lx*(1-rr*.0),()=>person(66-lx*46+rr*(hw+60),672,1.02,{...LOOKS.perrin,d:rr>.05?1:-1,c:['#c7b9ae','#79737b','#e3d4bd'],robe:rr<.05,legs:'#d9a58c',pose:rr>.05?'run':(a.kneel||0)>.5?'kneel':undefined,bow:(a.kneel||0)*.35,style:'cap',hat:'#d8d0c4',arm:[[16,-72],[26,-76]]},t))}
   hero(-104,676,1.12,{d:1,cr:1,walk:0},t);drift(look().mist,t,.2,620,5)}
  grass(mx('#2f3b2c','#060d0d',n),t,686);ground(684,'#120f17');alpha(ez(a.dark||0),()=>box(-hw-5,-900,hw*2+10,3000,'#0a0608'));
 },
