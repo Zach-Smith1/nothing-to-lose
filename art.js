@@ -134,6 +134,15 @@ const PEOPLE_PAINT={
   'town-seller':{facing:1,height:129},'town-elder':{facing:1,height:137},
   'town-basket':{facing:1,height:132},'town-worker':{facing:1,height:141},
   'feast-host':{facing:1,height:115},'feast-guest':{facing:1,height:113},
+  farmer:{facing:1,height:134},'farmer-companion':{facing:1,height:129},
+  merchant:{facing:1,height:134},envoy:{facing:1,height:140},
+  noble:{facing:1,height:142},noble2:{facing:1,height:137},
+  woman:{facing:1,height:130},killer:{facing:1,height:139},
+  couple:{facing:1,height:127},'couple-partner':{facing:1,height:134},
+  trader:{facing:1,height:134},scholar:{facing:1,height:139},
+  knight:{facing:1,height:145},shepherd:{facing:1,height:141},
+  'corin-young-market':{facing:1,height:135},
+  wiz2:{facing:1,height:112},wiz3:{facing:1,height:116},
   'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
     paintedCrown(-6,-116,1,c);
   }},

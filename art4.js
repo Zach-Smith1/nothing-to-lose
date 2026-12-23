@@ -256,8 +256,8 @@ SCENES.palace=(t,a)=>{const d=a.day??.7;box(-hw-5,-900,hw*2+10,2600,mx('#1a2036'
    }
  }else if(n2!=='none')who2(n2,-172,674,1.12,1,t+2);
  if(n==='child')who2('child',-104,676,1.06,1,t);else who2(n,-104,678,1.14,1,t);
- if(n==='farmer')person(-164,674,1.04,{...LOOKS.farmer,c:['#6d7f96','#43506a','#a4b5bd'],beard:null,style:'cap',hat:'#3a3128',ph:4},t);
- if(n==='couple')person(-156,678,1.12,{...LOOKS.farmer,ph:4},t);
+ if(n==='farmer')person(-164,674,1.04,{...LOOKS.farmer,sprite:'farmer-companion',c:['#6d7f96','#43506a','#a4b5bd'],beard:null,style:'cap',hat:'#3a3128',ph:4},t);
+ if(n==='couple')person(-156,678,1.12,{...LOOKS.farmer,sprite:'couple-partner',ph:4},t);
  if(a.crowd)for(let i=0;i<Math.ceil(hw/34);i++)who2(['noble','woman','farmer','noble2','couple'][i%5],-140-i*34-R(i)*12,690+R(i+3)*10,1.02,1,t+i,false);
  const V=g.createLinearGradient(0,664,0,694);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,32,V);ground(692,'#120f17')};
 const TOWNSPEOPLE=['town-seller','town-elder','town-basket','town-worker'];
@@ -416,6 +416,6 @@ SCENES.market=(t,a)=>{
    g.restore();
    if(n){box(x+14,560,9,13,'#ffdf9a');glow(LAMP,x+18,566,54,54,.9);}
  }
- hero(-20,682,1.18,{d:1,cr:0,hood:1,nocoat:n<.25,sprite:n>=.25?'corin-market':null,lamp:n>=.25},t);ground(690,'#120f17');const V=g.createLinearGradient(0,664,0,692);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,30,V)};
+ hero(-20,682,1.18,{d:1,cr:0,hood:1,nocoat:n<.25,sprite:n>=.25?'corin-market':'corin-young-market',lamp:n>=.25},t);ground(690,'#120f17');const V=g.createLinearGradient(0,664,0,692);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,30,V)};
 {const f=SCENES.cave;SCENES.cave=(t,a)=>{f(t,a);if(a.hatch){dragonHatchling(-10+Math.sin(t*.8)*6,655,.42,t*1.7);for(const[x,y,r]of[[-60,664,.3],[30,668,-.4],[60,660,.9]])oval(x,y,15,8,'#b8b4b0',r)}}}
 for(const[n,m,w]of[['palace',1.18,290],['feast',1.15,290],['nursery',1.35,250],['market',1.15,300]]){const f=SCENES[n];SCENES[n]=(t,a)=>{const z=Math.max(1,Math.min(m,hw/w));g.save();g.translate(0,676*(1-z));g.scale(z,z);f(t,a);g.restore();if(z>1)ground(692,'#120f17')}}
