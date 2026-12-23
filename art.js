@@ -123,6 +123,13 @@ const FIGURE={
  trim:new Path2D('M-5 -94 Q-5 -87 1 -82 Q-4 -63 -1 -49'),
  earMark:new Path2D('M-1 -112 Q0 -114 1 -112'),
  hoodRim:new Path2D('M-12 -121 Q-6 -131 4 -129 Q10 -129 15 -122'),
+ veil:new Path2D('M-20 -91 C-14 -99 -21 -113 -14 -125 Q-8 -137 6 -132 Q16 -130 17 -120 Q6 -125 1 -118 Q-4 -108 2 -96 L-4 -91Z'),
+ long:new Path2D('M-15 -93 Q-8 -106 -12 -115 Q-15 -127 -3 -131 Q10 -134 17 -120 L13 -117 Q9 -123 4 -120 Q-3 -114 -3 -108 Q-8 -99 -5 -92 Q-11 -88 -15 -93Z'),
+ braid:new Path2D('M-10 -117 Q-13 -127 -1 -131 Q13 -135 16 -120 Q10 -122 4 -118 Q-2 -115 -3 -108 Q-5 -104 -5 -99 Q-9 -96 -8 -91 Q-12 -87 -11 -83 L-16 -79 L-17 -88 Q-19 -93 -14 -96 Q-17 -101 -12 -105Z'),
+ crop:new Path2D('M-10 -114 Q-14 -122 -5 -129 Q3 -133 16 -125 L16 -119 L9 -121 L3 -117 L-2 -118 Q-5 -113 -5 -108Z'),
+ windy:new Path2D('M-10 -110 Q-18 -114 -22 -109 L-19 -117 L-26 -118 Q-16 -122 -9 -129 Q0 -135 12 -128 L19 -120 L13 -118 L7 -121 Q0 -117 -2 -111 L-6 -104Z'),
+ shawl:new Path2D('M-19 -92 Q-4 -101 13 -95 L20 -87 Q8 -79 -1 -71 Q-14 -84 -23 -82Z'),
+ shawlEdge:new Path2D('M-19 -84 Q-8 -87 0 -73 Q9 -81 18 -87'),
  cap:new Path2D('M-11 -116 Q-13 -126 -3 -132 Q11 -135 15 -119 L20 -116 Q12 -113 -11 -115Z'),
  bun:new Path2D('M-12 -116 C-17 -112 -21 -121 -17 -124 Q-13 -128 -8 -125 C-2 -131 11 -130 15 -121 Q16 -118 13 -115 Q10 -119 4 -118 Q-2 -113 -4 -105 Q-10 -107 -12 -116Z'),
  helm:new Path2D('M-10 -108 Q-13 -117 -7 -125 C-1 -133 12 -131 16 -122 L17 -115 L14 -112 L5 -114 L1 -105 L-6 -103 Z'),
@@ -154,9 +161,9 @@ function paintedFace(style,skin,hair,o){
  else if(figure==='edric')figureFill(FIGURE.edricBeard,figurePaint(-2,-108,11,-97,[[0,'#817777'],[.56,beard],[1,'#f0dbc0']]));
  else if(beard)figureFill(FIGURE.jawHair,figurePaint(0,-113,8,-94,[[0,beard],[.8,'#513439'],[1,beard]]));
  else if(style==='king')figureFill(FIGURE.stubble,'rgba(53,29,32,.61)');
- if(style==='hood'){
-   figureFill(FIGURE.hood,figurePaint(-16,-101,11,-127,[[0,shade],[.58,cloth],[1,rim]]));
-   figureLine(FIGURE.hoodRim,'rgba(245,188,139,.39)',1.3);
+ if(style==='hood'||style==='veil'){
+   figureFill(FIGURE[style],figurePaint(-16,-101,11,-127,[[0,shade],[.58,cloth],[1,soften(cloth,rim,.68)]]));
+   figureLine(FIGURE.hoodRim,soften(cloth,rim,.68),1.3);
  }else if(style==='cap'){
    figureFill(FIGURE.cap,figurePaint(-10,-116,10,-130,[[0,shade],[.55,o.hat||cloth],[1,rim]]));
    line([[-8,-116],[5,-116],[14,-117]],shade,1.4);
@@ -164,10 +171,11 @@ function paintedFace(style,skin,hair,o){
    figureFill(FIGURE.helm,figurePaint(-11,-105,8,-128,[[0,'#394452'],[.5,'#727e86'],[.77,'#b2b9b2'],[1,'#697880']]));
    figureLine(FIGURE.helmRim,'rgba(229,222,196,.68)',1.25);
  }else if(style!=='bald'){
-   const hairPaint=figure==='edric'||figure==='perrin'?figurePaint(-10,-115,11,-128,[[0,soften(hair,ink,.53)],[.58,hair],[1,light]]):hair;
+   const hairPaint=figurePaint(-10,-115,11,-128,[[0,soften(hair,'#30222a',.38)],[.58,hair],[1,soften(hair,light,.43)]]);
    figureFill(FIGURE[style]||FIGURE.youth,hairPaint);
    figureLine(FIGURE.hairLight,figure==='nan'?'rgba(255,233,205,.78)':'rgba(240,178,128,.28)',1.2);
    if(style==='bun')line([[-15,-122],[-13,-120],[-13,-116]],'rgba(255,219,172,.42)',1.05);
+   if(style==='braid')line([[-12,-101],[-7,-98],[-14,-93],[-10,-91],[-15,-85]],soften(hair,light,.47),1);
  }
  if(figure==='edric'){
    figureFill(FIGURE.edricCrown,figurePaint(-10,-127,11,-138,[[0,'#906538'],[.46,'#c59c57'],[.77,'#efcc8c'],[1,'#b68a48']]));
@@ -230,7 +238,7 @@ function person(x,y,s,o,t=0){
    g.translate(0,yOffset);
    if(pose==='run')g.rotate(.14);
    const hem=o.robe?(pose==='stand'?-2:-14):(pose==='stand'||pose==='run'?-26:-14);
-   const broad=o.fat||0, width=(o.robe?25:18)+broad*.6, shoulder=-98+breath;
+   const broad=o.fat||0, width=(o.robe?25:18)+broad*.6+(o.flare||0), shoulder=-98+breath;
    const torso=()=>{
      g.beginPath();g.moveTo(-7,shoulder);
      g.bezierCurveTo(-21-broad,-92,-19-broad,-66,-14-broad*.7,-52);
@@ -283,6 +291,11 @@ function person(x,y,s,o,t=0){
        figureFill(FIGURE.vellCollar,figurePaint(-11,-96,16,-81,[[0,'#324e70'],[.61,'#5077a0'],[1,'#789cb9']]));
        line([[-10,-91],[4,-75],[14,-90]],'#d2d8cf',1.5);
        disc(4,-81,2.05,'#bf9a68');
+     }
+     if(o.shawl){
+       figureFill(FIGURE.shawl,figurePaint(-22,-88,18,-88,[[0,shade],[.55,o.shawl],[1,soften(o.shawl,rim,.38)]]));
+       figureLine(FIGURE.shawlEdge,soften(o.shawl,rim,.64),1.45);
+       if(o.pin)disc(2,-78,2.25,o.pin);
      }
      brush(-32-broad,-104,68+broad*2,108,.23);
    }else{

@@ -5,13 +5,14 @@ Object.assign(LOOKS,{
  noble2:{c:['#2f5a4a','#1d3a30','#a8c98a'],style:'bald',beard:'#5a3a2a',fat:4,robe:1,belt:'#d9a24a',arm:[[15,-70],[22,-60]]},
  child16:{c:['#87866b','#4e5146','#cbb893'],figure:'wick',skin:'#c38b69',hair:'#342629',style:'boy',s:.96,arm:[[14,-66],[20,-54]]},
  ida20:{c:['#4a5fa0','#2c3a68','#9ab8f0'],hair:'#5f8fd0',style:'long',robe:1,arm:[[16,-78],[26,-92]],held(){glow(AZURE,28,-98,34,34,.8);disc(28,-98,4,'#ffffff')}},
- maren:{c:['#8a8f9c','#5a5f6c','#d9dde6'],hair:'#c9a06a',style:'bun',robe:1,arm:[[13,-68],[20,-58]]},
- hanne:{c:['#8c4a34','#54281f','#f0905a'],hair:'#b5532f',style:'short',belt:'#2a1a1c',arm:[[16,-70],[25,-62]]},
- mirelle:{c:['#2f8f88','#1d5a58','#9fe8dc'],hair:'#1f1518',style:'long',robe:1,skin:'#a8704f',arm:[[14,-70],[24,-68]],held(){poly([[16,-82],[34,-84],[35,-62],[17,-60]],'#efe3cc')}},
- odile:{c:['#e9e2d0','#a89f8f','#ffffff'],hair:'#3a2320',style:'hood',robe:1,arm:[[13,-68],[20,-62]]},
- sorrel:{c:['#6b8f5a','#3f5838','#c0dc98'],hair:'#7a3f24',style:'long',apron:'#c9b892',arm:[[14,-66],[20,-54]]},
- runa:{c:['#d98a3a','#8c5222','#ffd08a'],hair:'#efe0b0',style:'messy',belt:'#4a332f',arm:[[16,-74],[26,-84]]},
- linnea:{c:['#2f4478','#1c2a4e','#8fb0f0'],hair:'#d8dce8',style:'hood',robe:1,arm:[[14,-72],[22,-70]]}});
+ maren:{figure:'maren',style:'bun',robe:1,flare:-4,fat:-2,arm:[[13,-68],[20,-58]]},
+ hanne:{figure:'hanne',style:'crop',fat:5,robe:1,flare:-3,belt:'#60362d',arm:[[16,-70],[25,-62]]},
+ mirelle:{figure:'mirelle',style:'long',robe:1,flare:6,shawl:'#37665d',pin:'#c6a26b',arm:[[14,-70],[24,-68]],held(){poly([[14,-81],[34,-84],[35,-62],[16,-59]],'#d9c7a7');line([[16,-79],[19,-61]],'#85604b',2);disc(29,-70,2.3,'#91514c')}},
+ odile:{figure:'odile',style:'veil',robe:1,flare:4,arm:[[13,-68],[20,-62]]},
+ sorrel:{figure:'sorrel',style:'braid',apron:'#c9b892',robe:1,arm:[[14,-66],[20,-54]]},
+ runa:{figure:'runa',style:'windy',belt:'#584335',fat:-2,arm:[[16,-74],[26,-84]]},
+ linnea:{figure:'linnea',style:'hood',robe:1,flare:9,shawl:'#344665',pin:'#bfccd9',arm:[[14,-72],[22,-70]]}});
+
 VIS.push('lucien','noble','noble2','child16','ida20','maren','hanne','mirelle','odile','sorrel','runa','linnea');
 let ADULT=0;
 const courtEvent=id=>st.node==='dyn'&&st.d?.seen?.at(-1)===id;
@@ -20,28 +21,42 @@ const courtEvent=id=>st.node==='dyn'&&st.d?.seen?.at(-1)===id;
 // ---- close-up profiles, facing right. f holds the face: skin, hair, style, dress, brow, lips
 const FACES={
  hero:{skin:'#eab08d',hair:'#2c1a1c',style:'short',dress:['#a13338','#5c1d2b','#ea7a50'],stubble:1,crown:1,male:1},
- maren:{skin:'#f0c4a4',hair:'#c9a06a',hl:'#e8c890',style:'updo',dress:['#8a8f9c','#5a5f6c','#d9dde6'],lips:'#b8605a',pearl:1},
- hanne:{skin:'#e8a882',hair:'#b5532f',hl:'#e07a48',style:'crop',dress:['#6b4038','#3f2420','#d9a24a'],lips:'#a8584a',scar:1,freckle:1},
- mirelle:{skin:'#a8704f',hair:'#1f1518',hl:'#4a3438',style:'waves',dress:['#2f8f88','#1d5a58','#9fe8dc'],lips:'#8c3f3c',gold:1},
- odile:{skin:'#f4d0b4',hair:'#3a2320',hl:'#5a3a34',style:'veil',dress:['#e9e2d0','#a89f8f','#ffffff'],lips:'#c0746a'},
- sorrel:{skin:'#eebb98',hair:'#7a3f24',hl:'#a8603a',style:'braid',dress:['#6b8f5a','#3f5838','#c0dc98'],lips:'#b0645a',freckle:1,flower:1},
- runa:{skin:'#e0a078',hair:'#efe0b0',hl:'#fff6d8',style:'windy',dress:['#d98a3a','#8c5222','#ffd08a'],lips:'#a85a48',freckle:1},
- linnea:{skin:'#ecd0c0',hair:'#d8dce8',hl:'#ffffff',style:'hood',dress:['#2f4478','#1c2a4e','#8fb0f0'],lips:'#a8686c'},
+ maren:{skin:'#f0c4a4',hair:'#c9a06a',hl:'#e8c890',style:'updo',dress:['#81848b','#4d505c','#b5b7bb'],lips:'#b8605a',pearl:1},
+ hanne:{skin:'#e8a882',hair:'#b5532f',hl:'#e07a48',style:'crop',dress:['#9b593f','#542f30','#d59469'],lips:'#a8584a',scar:1,freckle:1},
+ mirelle:{skin:'#a8704f',hair:'#1f1518',hl:'#4a3438',style:'waves',dress:['#41877c','#255452','#a4c8ae'],lips:'#8c3f3c',gold:1},
+ odile:{skin:'#f4d0b4',hair:'#3a2320',hl:'#5a3a34',style:'veil',dress:['#ded5c0','#a69b92','#f9ebd5'],lips:'#c0746a'},
+ sorrel:{skin:'#eebb98',hair:'#7a3f24',hl:'#a8603a',style:'braid',dress:['#738256','#42523c','#c2bd86'],lips:'#b0645a',freckle:1,flower:1},
+ runa:{skin:'#e0a078',hair:'#efe0b0',hl:'#fff6d8',style:'windy',dress:['#c28a44','#785637','#e9bc77'],lips:'#a85a48',freckle:1},
+ linnea:{skin:'#ecd0c0',hair:'#d8dce8',hl:'#ffffff',style:'hood',dress:['#344a75','#202d51','#9fb1cb'],lips:'#a8686c'},
  lucien:{skin:'#f0c4a0',hair:'#c99a4a',hl:'#f0cc80',style:'tied',dress:['#4a6fa8','#2a4270','#f0d890'],male:1}};
 const FNAME=Object.keys(FACES);
+// A suitor keeps the same cloth and coloring in the hall and in close-up.
+for(const name of FNAME.slice(1,-1)){
+ const f=FACES[name];
+ Object.assign(LOOKS[name],{c:f.dress,hair:f.hair,skin:f.skin,ink:soften(f.skin,'#744b4b',.62),light:soften(f.skin,'#fff0cb',.5)});
+}
+const PORTRAIT_NECK={
+ maren:new Path2D('M-59 145 Q-26 171 2 171 Q27 171 48 145'),
+ hanne:new Path2D('M-82 158 L-32 194 L40 180 L72 153'),
+ mirelle:new Path2D('M-84 153 Q-45 166 -15 205 Q17 174 69 148'),
+ odile:new Path2D('M-63 145 Q-31 156 13 161 Q36 158 53 144'),
+ sorrel:new Path2D('M-67 157 L-60 250 Q1 266 65 240 L60 155'),
+ runa:new Path2D('M-80 149 Q-43 168 -15 185 L78 150 M-68 160 L-33 209 L73 161'),
+ linnea:new Path2D('M-88 161 Q-28 181 0 199 Q25 169 75 151'),
+};
 function curve(p,c){g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=6)g.bezierCurveTo(p[i],p[i+1],p[i+2],p[i+3],p[i+4],p[i+5]);g.closePath();g.fillStyle=c;g.fill()}
-function bust(name,x,y,s,d,t,o={}){const f=FACES[name],[c,dk,lt]=f.dress,H=f.hair,L=f.hl||mx(H,'#ffffff',.18),br=Math.sin(t*1.3+x)*2,sk=f.skin,sh=mx(sk,'#5c2438',.32),bl=((t*.31+x*.013)%1)<.035?1:0;
+function bust(name,x,y,s,d,t,o={}){const f=FACES[name],[c,dk,lt]=f.dress,H=f.hair,L=soften(H,f.hl||'#ead8bf',f.hl?.74:.22),br=Math.sin(t*1.3+x)*2,sk=f.skin,sh=mx(sk,'#5c2438',.32),bl=((t*.31+x*.013)%1)<.035?1:0;
  at(x,y+br,s*d,s,()=>{
   const skinPaint=g.createLinearGradient(-57,34,83,-20);
-  skinPaint.addColorStop(0,mx(sk,'#623644',.53));skinPaint.addColorStop(.4,sk);skinPaint.addColorStop(.76,mx(sk,'#ffe3b9',.42));skinPaint.addColorStop(1,sk);
-  const fabric=g.createLinearGradient(-116,159,108,354);
-  fabric.addColorStop(0,dk);fabric.addColorStop(.48,c);fabric.addColorStop(.82,mx(c,lt,.32));fabric.addColorStop(1,dk);
+  skinPaint.addColorStop(0,mx(sk,'#623644',.53));skinPaint.addColorStop(.4,sk);skinPaint.addColorStop(.76,mx(sk,'#ffe3b9',.31));skinPaint.addColorStop(1,sk);
+  const fabric=g.createLinearGradient(-178,219,198,231);
+  fabric.addColorStop(0,dk);fabric.addColorStop(.48,c);fabric.addColorStop(.77,c);fabric.addColorStop(1,mx(c,lt,.42));
   // hair behind the neck
   if(f.style==='waves')curve([-20,-110,-120,-120,-128,-20,-112,60,-100,120,-130,160,-96,250,-60,260,-20,240,-10,190,-6,110,-10,40,10,0],H);
   if(f.style==='windy')curve([0,-108,-110,-130,-130,-60,-176,-70,-150,-40,-210,-10,-226,10,-170,16,-190,60,-206,84,-140,80,-110,110,-90,150,-70,70,-40,40,0,0],H);
   if(f.style==='veil'||f.style==='hood')curve([44,-128,-60,-160,-140,-90,-130,20,-126,110,-160,190,-190,300,-60,320,-10,250,0,200,0,120,-20,40,30,-60],f.style==='veil'?dk:c);
   // shoulders, neck
-  curve([-34,120,-120,140,-190,180,-214,420,-100,440,120,440,190,420,176,230,130,160,40,128,20,120,-10,116,-34,120],fabric);curve([-34,120,-120,140,-190,180,-214,420,-160,440,-100,440,-70,420,-96,300,-90,190,-34,120],dk);curve([40,128,130,160,176,230,190,420,176,430,160,430,150,420,150,280,110,180,40,128],lt);
+  curve([-34,120,-120,140,-190,180,-214,420,-100,440,120,440,190,420,176,230,130,160,40,128,20,120,-10,116,-34,120],fabric);curve([-34,120,-120,140,-190,180,-214,420,-160,440,-100,440,-70,420,-96,300,-90,190,-34,120],dk);curve([40,128,130,160,176,230,190,420,176,430,160,430,150,420,150,280,110,180,40,128],soften(c,lt,.3));
   curve([-46,20,-44,80,-52,110,-62,140,-20,172,24,172,52,140,40,120,36,100,36,70,10,60,-20,30,-46,20],sk);curve([36,70,36,100,40,120,52,140,30,156,16,150,4,120,0,100,-10,80,-26,66,0,74,20,76,36,70],sh);
   if(f.male){
     poly([[-66,136],[-20,176],[26,176],[56,140],[72,160],[30,206],[-26,206],[-86,160]],lt);
@@ -50,7 +65,10 @@ function bust(name,x,y,s,d,t,o={}){const f=FACES[name],[c,dk,lt]=f.dress,H=f.hai
   }
   line([[-98,152],[-133,200],[-147,272],[-163,348]],'rgba(254,214,172,.23)',3);
   line([[68,150],[99,181],[125,227],[136,290]],'rgba(66,44,55,.3)',5.5);
-  if(f.pearl)for(let i=0;i<7;i++)disc(-50+i*16,146+Math.sin(i/6*3.14)*22,5,'#fff8ec');
+  if(PORTRAIT_NECK[name])figureLine(PORTRAIT_NECK[name],soften(c,lt,.52),name==='hanne'||name==='linnea'?6:3.2);
+  if(name==='linnea'){disc(1,198,9,'#97adbd');disc(3,195,3.2,'#d7dedb');}
+  if(name==='runa')line([[-110,176],[-66,256],[-19,328]],'#705039',9);
+  if(f.pearl)disc(-2,171,4.1,'#eee4d8');
   if(f.gold){g.beginPath();g.ellipse(-4,140,54,24,0,.1,3.1);g.strokeStyle='#ffd36b';g.lineWidth=6;g.stroke()}
   // face
   curve([-60,-70,-30,-118,30,-116,54,-84,64,-68,68,-54,67,-40,66,-32,62,-28,65,-22,72,-8,90,6,95,16,97,24,88,27,80,28,78,32,84,34,86,39,86,44,80,46,78,47,82,50,84,55,80,60,76,62,80,70,78,84,70,96,52,100,34,94,0,86,-40,70,-48,30,-70,0,-70,-40,-60,-70],skinPaint);
@@ -62,7 +80,7 @@ function bust(name,x,y,s,d,t,o={}){const f=FACES[name],[c,dk,lt]=f.dress,H=f.hai
   if(f.freckle)for(let i=0;i<7;i++)disc(38+R(i)*30,6+R(i+4)*16,1.6,mx(sk,'#8c4a30',.55));
   // lips, eye, brow
   curve([80,38,72,37,64,42,60,44,66,46,72,46,79,46,86,44,86,40,80,38],f.lips||mx(sk,'#8c3f3c',.4));curve([60,45,68,46,76,47,80,47,85,51,83,58,76,58,70,56,64,50,60,45],mx(f.lips||'#a8605a',sk,.25));if(o.smile)line([[60,45],[54,41]],mx(sk,'#5c2438',.5),2.4);
-  if(bl)line([[36,-14],[46,-10],[56,-13]],'#2a161c',3.4);else{curve([34,-16,40,-25,54,-25,60,-18,58,-10,44,-9,34,-16],mx(sk,'#fffaf2',.72));oval(51,-17,6.2,7.4,f.eye||{maren:'#5f7f98',hanne:'#6b8a4a',mirelle:'#5a3320',odile:'#6b4a30',sorrel:'#5a8a4a',runa:'#3f7fa8',linnea:'#6a8ad0',lucien:'#4a7ab0'}[name]||'#4a3428');oval(53,-17,3,5.4,'#1a0e12');disc(54.5,-20,1.7,'#ffffff');line([[33,-16],[41,-23],[52,-25],[61,-19]],'#392625',f.male?2.6:3.1);if(!f.male)line([[59,-21],[67,-27]],'#2a161c',2.6)}
+  if(bl)line([[36,-14],[46,-10],[56,-13]],'#2a161c',3.4);else{curve([34,-16,40,-25,54,-25,60,-18,58,-10,44,-9,34,-16],mx(sk,'#fffaf2',.72));oval(51,-17.8,5.8,5.4,f.eye||{maren:'#5f7f98',hanne:'#6b8a4a',mirelle:'#5a3320',odile:'#6b4a30',sorrel:'#5a8a4a',runa:'#3f7fa8',linnea:'#6a8ad0',lucien:'#4a7ab0'}[name]||'#4a3428');oval(52.8,-17.8,2.6,4,'#1a0e12');disc(54,-19.6,1.35,'#ffffff');line([[33,-16],[42,-21],[52,-22.6],[61,-19]],'#392625',2.45);if(!f.male)line([[59,-21],[67,-27]],'#2a161c',2.6)}
   line([[32,-40],[46,-47],[62,-42]],mx(H,'#2a161c',.45),f.male?6.5:4.4);if(f.scar)line([[44,-60],[52,-30]],mx(sk,'#ffffff',.5),2.6);
   // ear
 
