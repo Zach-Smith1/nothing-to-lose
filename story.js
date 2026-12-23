@@ -273,7 +273,7 @@ circlet2:{scene:'study',lines:[
 // ================= shared: the river camp =================
 camp:{scene:'camp',title:'The river camp',lines:[
   ()=>['',by("The bandits are by the river, in the place where they always camp. Nobody has ever made them hide.","The bandits are by the river, in the place where they always camp. Nobody has ever made them hide. They've never had any reason to look up.","It's spring now, and the bandits are by the river, in the place where they always camp. Nobody has ever made them hide.")],
-  ['',"There are forty of them, sitting around the fire, roasting somebody's pig. You tell the others to wait for you, and you walk in by yourself, with nothing in your hands.",{enter:1}],
+  ()=>['',"There are forty of them, sitting around the fire, roasting somebody's pig. "+by("You tell the dead to wait for you in the trees, and you walk in by yourself, with nothing in your hands.","You tell Vharis to wait for you behind the hill, and you walk in by yourself, with nothing in your hands.","You walk in by yourself, with nothing in your hands."),{enter:1}],
   ['R',"Hold on. That's the kid from the village! The one in the red coat! I hit you myself."],
   ['',"He's the captain. His name is Rusk. He isn't angry. If anything, he sounds impressed."],
   ['R',"You don't know when to quit, do you?"],
