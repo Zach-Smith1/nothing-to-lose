@@ -33,7 +33,13 @@ const loves=k=>stance(k)==='loves',accepts=k=>stance(k)==='accepts',fears=k=>sta
 // ---------- what each stance does (gold, gifts, the plot, the council) ----------
 // A land pays by how it feels: fear pays better than love, on purpose. Chapter three's income is GBASE + GMUL x the sum of each land's gold x its rate, laws included.
 const RATE3={hates:.3,accepts:.8,fears:1,loves:.9}, GBASE=3, GMUL=.45;
-const GIFT_GOLD=15, MAX_GIFTS=2, PLOT_CAP=1.5, FEAST_COST=25, BOUGHT_PAY=30, BOUGHT_EVERY=4;
+const GIFT_GOLD=15, MAX_GIFTS=2, FEAST_COST=60, BOUGHT_PAY=60, BOUGHT_EVERY=4;
+// the plot creeps up a little each half-year. Frightened lands hide things, hating lands hide more, loving lands (three or more) help. Lords at 2 or less add a whole point
+const PLOT_BASE=.28, PLOT_FEAR=.1, PLOT_HATE=.25, PLOT_CAP=1, PLOT_HELP=.05, PLOT_SPY=.08, PLOT_LORDS=1;
+// lords and people each have a bottom band (0 to 2) and a top band (8 to 10)
+const LO=2, HI=8, RIOT_LOSS=20, PEOPLE_GIFT=10, SCENE_GAP=2;
+// council jobs cost something: gold, or goodwill with the other side
+const JOBCOST={lords:30,folk:35,plots:25}, SCENECOST={guard:60,grain:90,silk:70};
 const lc=k=>LNAME(k).replace(/^The /,'the ').replace(/^Your /,'your '), short=p=>p.name.split(' ').pop();
 function landIncome(){const lm=CAMP.lawMul();let s=0;for(const k in D().op){const t=stance(k);if(t)s+=LAND[k].gold*RATE3[t]*lm}return Math.round(GBASE+GMUL*s+CAMP.flat()*.15)}
 // lands that hate him pay less than a half of what they owe: the biggest of them are named in the report, once the shortfall adds up to something
@@ -42,7 +48,7 @@ function payLine(skip){const lm=CAMP.lawMul(),L=[];let lost=0;for(const k in D()
   if(skip&&L.length===1&&skip.includes(ns[0]))return null;
   return `${all.length>1?all.slice(0,-1).join(', ')+' and '+all[all.length-1]:all[0]} paid about a third of what they owed.`}
 // the plot: lands that love him warn him (3 or more), lands that fear or hate him hide things. What lands add is capped
-function plotMove(){const s=stances(),n=x=>Object.values(s).filter(v=>v===x).length,add=Math.min(PLOT_CAP,.25*n('fears')+.5*n('hates')),help=n('loves')>=3?.5:0;
+function plotMove(){const s=stances(),n=x=>Object.values(s).filter(v=>v===x).length,add=Math.min(PLOT_CAP,PLOT_FEAR*n('fears')+PLOT_HATE*n('hates')),help=n('loves')>=3?PLOT_HELP:0;
   return{add,help,net:+(add-help).toFixed(2),key:(help?'L':'')+(add?(n('hates')?'H':'F'):'')}}
 const PLOTTEXT={L:"Lands that love you are passing on what they hear. It's harder to plot against you.",H:"Lands that hate you are hiding your enemies. It's easier to plot against you.",F:"Frightened lands are keeping what they hear to themselves. It's easier to plot against you."};
 // some lands help and others don't: say both, without claiming the plot is easier and harder at once
@@ -74,15 +80,89 @@ function feastInfo(k){const d=D(),w=st.c.own[k],o=d.op[k],capped=w.how==='inv'||
   return{ok:true,room,sub:room<2?`${FEAST_COST} gold. Only +1: they won't go further yet`:`${FEAST_COST} gold and one of your two things to do`,msg:room<2?(capped?`${LNAME(k)} is still wary of you. A feast will only help a little.`:`${LNAME(k)} already thinks very well of you. A feast only gets you one more.`):''}}
 const FEASTS=[k=>`The tables go out in the square in ${lc(k)}. There's roast pork, and a band that only knows one song. Everybody sings along anyway.`,k=>`You spend the evening in ${lc(k)} eating whatever you're handed. By midnight, somebody's put a hat on you. Nobody asks you to take it off.`,k=>`Half of ${lc(k)} turns up. The other half turns up to see why the first half's so cheerful. There's more food than anybody can eat, and nobody leaves early.`];
 function feastLand(k){const d=D(),f=feastInfo(k);if(!f.ok)return land(k);spend();d.ft[k]=d.t;const a=U.nums();U.apply({gold:-FEAST_COST,land:{[k]:2}});
-  story('feast',{v:'none',wed:0},[U.pick(FEASTS)(k)],()=>hub(),U.chip(a,U.nums()))}
+  story('market',{},[U.pick(FEASTS)(k)],()=>hub(),U.chip(a,U.nums()))}
 // bought lands ask to be paid again every second year: 30 gold, or a colder land
 const boughtDue=()=>{const d=D();return Object.keys(d.op).find(k=>st.c.own[k]&&st.c.own[k].how==='bribe'&&d.t-(d.bq[k]??0)>=BOUGHT_EVERY)||null};
 const BOUGHT=k=>({scene:'palace',art:{sit:1,day:.8,v:'merchant'},say:[`A letter comes from ${LNAME(k)}. It's very polite. It says that it's been two years since you bought them, and that they'd like to remind you how that went.`,`They don't ask for a number. They don't need to. Everybody in ${lc(k)} knows what the first one was.`],
  ch:()=>[{t:"Pay it, and thank them",sub:`${BOUGHT_PAY} gold`,need:()=>st.gold>=BOUGHT_PAY,why:"You can't afford it",fx:{gold:-BOUGHT_PAY},out:[`You send it with a note. It says that it was a good bargain, and that you'd make it again. The second part's even true.`]},
   {t:"Say that a bargain is a bargain",sub:"They'll remember it",fx:{land:{[k]:-2}},out:[`You send a polite letter back. Nobody in ${lc(k)} writes again. The next time anyone from there passes through, they look at the floor.`]}]});
+// ---------- lords, people and fear pull against each other (T4) ----------
+// lords and people have a bottom band (0 to 2) and a top band (8 to 10). Fear has four states. Each one shows up in a report line, a scene or the feast.
+const lowLand=()=>{const d=D();let b=null;for(const k in d.op){const w=st.c.own[k];if(!w||w.how==='dest')continue;if(b==null||d.op[k]<d.op[b])b=k}return b};
+const nStance=f=>Object.keys(D().op).filter(f).length;
+const fearState=()=>{const f=fear(),g=grip();return f<=2?'untouchable':g>=3?'shaky':f>=5&&g<=1?'steady':f>=5?'exposed':'plain'};
+const fearTag=()=>({untouchable:'untouchable',shaky:'shaky',steady:'steady',exposed:'exposed',plain:''})[fearState()];
+const FEARTEXT={untouchable:"There's almost nothing left that you could lose. Nobody can get at you. The people won't love you past \u201ccontent\u201d, and the lords wonder who comes after you.",
+ shaky:"Your fear is bigger than your courage. Your answers still work, but each powerful one makes you quieter, and the lands that love you cool a little.",
+ steady:"You're afraid, and you face it. Your heir makes you look permanent, so the lords relax. At the feast, being brave and loving is worth more. Your family is known by name.",
+ exposed:"Everyone knows who you love. Every so often somebody tries something. You can't be hurt. They can.",
+ plain:"It's always there. It doesn't change anything yet."};
+// what a band is doing right now, in plain words (Your court)
+function bandText(){const d=D(),r=[];
+ if(d.lords>=HI)r.push(['The lords',"You dine with them every night. The people have noticed."]);else if(d.lords<=LO)r.push(['The lords',"They keep their distance. Plots come easier."]);
+ if(d.people>=HI)r.push(['The people',"They bring you gifts. The lords say you rule for the mob."]);else if(d.people<=LO)r.push(['The people',`They're stopping the tax carts. It's costing you ${RIOT_LOSS} gold a half-year.`]);
+ return r}
+// ---- doing things costs something. The same thing twice in a half-year has half the effect the second time, rounded down
+const half=v=>Math.trunc(v/2);
+function jobFx(j,p){const d=D(),n=p.good,prev=d.jl[j.id]===d.t-1,twice=(d.did[j.id]||0)>=1,why=[];let main,cost={};
+ if(j.id==='gold'){main={gold:20*n+10};if(prev){cost.people=-1;why.push("You're squeezing the treasury again, a second half-year running. The people can tell.")}}
+ else if(j.id==='lords'){main={lords:n>1?2:1};cost={gold:-JOBCOST.lords,people:-1};why.push("You've let the lords off a tax, and the people know exactly who pays for it.")}
+ else if(j.id==='folk'){main={people:n>1?2:1};cost={gold:-JOBCOST.folk};if(n>=2){cost.lords=-1;why.push("You fixed something that a few of the lords were making money from.")}}
+ else{main={plot:-n};cost={gold:-JOBCOST.plots};if(d.plot<=2){cost.lords=-1;why.push("Nobody likes being spied on. The men you read about turned out to be loyal.")}}
+ if(twice){for(const k in main)main[k]=half(main[k])}
+ return{fx:{...main,...cost},why,twice,gold:-(cost.gold||0)}}
+const SIGN=v=>(v>0?'+':'\u2212')+Math.abs(v);
+function fxText(fx){const o=[];if(fx.gold)o.push(`${SIGN(fx.gold)} gold`);if(fx.lords)o.push(`${SIGN(fx.lords)} lords`);if(fx.people)o.push(`${SIGN(fx.people)} people`);if(fx.plot)o.push(`plots ${SIGN(fx.plot)}`);return o.join(', ')||'Nothing, this time'}
+function jobInfo(j,p){const d=D(),f=jobFx(j,p),broke=st.gold<f.gold;return{...f,ok:d.acts>=1&&!broke,sub:d.acts<1?"You've run out of time this half year":broke?`You need ${f.gold} gold`:fxText(f.fx)+(f.twice?' (second time: half)':'')}}
+function useJob(j,p){const d=D(),f=jobFx(j,p);d.did[j.id]=(d.did[j.id]||0)+1;d.jl[j.id]=d.t;U.apply(f.fx);if(p.id==='perrin3')d.plot=cl(d.plot+1,0,10);return f}
+// the city walk: +1 people only while they're 6 or less and he didn't walk last half-year. Otherwise he hears a rumor about the land that likes him least
+const WHYR={bribe:"\u201cThey say you bought them,\u201d she says. \u201cThey say it quite a lot.\u201d",inv:"\u201cThey say you came with an army,\u201d she says. \u201cThey haven't said it quietly.\u201d",bowed:"\u201cThey only gave in because they had to,\u201d she says. \u201cThey haven't forgotten that.\u201d",sway:"\u201cThey say you promised a lot,\u201d she says, \u201cand then got busy.\u201d",home:"\u201cThey say you've forgotten where you started,\u201d she says."};
+function rumor(){const k=lowLand();if(!k)return null;const w=st.c.own[k],s=stance(k);return `A woman with a basket of eggs tells you that ${LNAME(k)} ${s==='hates'?'hates you':s==='fears'?'is afraid of you':s==='loves'?"likes you least, and that isn't saying much":'likes you least'}. ${WHYR[w.how]||WHYR.sway}`}
+const walkHelps=()=>{const d=D();return d.people<=6&&d.jl.walk!==d.t-1&&!d.did.walk};
+// ---- the four scenes. Each has three choices with three attitudes. The powerful one always works. What it costs comes through the people he loves, or through how the lands feel
+const dear=()=>{const d=D();return d.kids[0]?d.kids[0].name:d.wives[0]?SUITORS[d.wives[0]].name:nanThere()?'Nan':F3('wickHeir')?'Wick':'somebody you love'};
+const SC4={
+ names:()=>({scene:'palace',art:{sit:1,day:.1,v:'none'},say:[`You wake in the dark, because a stair has creaked. It isn't one of the usual stairs.`,`There's a man in a servant's coat on the landing. He's got a knife, and a careful look. He's saying ${dear()}'s name under his breath, so that he doesn't forget it. Somebody told it to him. Somebody paid.`,"He can't hurt you. Everybody knows that. That's why he came for them."],
+  ch:()=>[{t:by("Say a word to the dead in the wall","Let Vharis look in at the window","Say one small word, and take the knife away"),sub:"It works. It always does",fx:{quiet:2,heart:-1,flag:'kidSaw'},
+    out:[by("They come out of the plaster, very politely, and take him away. It's over in the time that it takes to say so.","She doesn't say anything. She doesn't need to. He drops the knife, and sits down on the stair.","His hand opens. The knife goes down the stairs by itself, and he goes after it."),`It works, the way that it always does. ${dear()} is in the doorway, with a blanket, and saw all of it.`,`Nobody mentions it at breakfast. ${dear()} watches you eat, as if to see what else you can do.`]},
+   {t:"\u201cWake the house. Nobody sleeps alone tonight.\u201d",sub:`${SCENECOST.guard} gold, and the lords hate the guards`,need:()=>st.gold>=SCENECOST.guard,why:`You haven't got ${SCENECOST.guard} gold`,fx:{gold:-SCENECOST.guard,lords:-1},
+    out:["You've never seen so many people so wide awake. Somebody finds a guard for every stair, and somebody else finds the money. The man in the servant's coat is shown out, with some courtesy, and a large escort.","The lords don't like being searched at their own dinner. They say it's very sad, to live in a place where a King has to do that."]},
+   {t:"Shout for the house",sub:"They love you. Let them help",need:()=>D().people>=6,why:"The people don't love you enough yet",fx:{people:1,courage:1},
+    out:["You don't shout anything clever. You shout that there's a man on the stairs. Within a minute there's a cook with a ladle, two grooms, a woman in a nightshirt with a very large goose, and a man who's changed his mind about his career.","Nobody's hurt. In the morning, somebody's left a bunch of flowers on the stair, and a note that says SORRY ABOUT THE GOOSE."]}]}),
+ charter:()=>({scene:'palace',art:{sit:1,day:.8,v:'none'},say:["The lords have brought you a present. It's eleven pages, tied up with a ribbon, and every one of them has signed it already. One of them's brought a basket of pears, in case that helps.","It's called a charter. It says that the lords keep their own courts, and their own taxes, and that nobody does anything about the roads without asking them first. It says that the King is much loved. It says so in three different places.","Nobody asks you to sign it. They've been very careful about that. They stand about in the hall, looking at the pears, and wait for you to find it agreeable."],
+  ch:()=>[{t:"Sign it",sub:"They'll be delighted",fx:{lords:1,people:-2,plot:-1},out:["You sign it. There's a round of applause, and somebody opens a bottle that's been waiting.","The pears are very good. The first thing to change is the roads. They're lovely roads, and they all go to the lords' houses. The people have a talent for noticing which way a road goes."]},
+   {t:"Read it with the Voice, line by line",sub:"Rewrite it, so that it works for both",need:()=>{const v=seat3('voice');return!!v&&v.good>=2},why:"You need a Voice of the people who's good at the job",fx:{lords:-1,people:1},out:[`${(seat3('voice')||{name:'Your Voice'}).name} reads it twice, with a pencil. By the end it's nine pages, and the roads go to the market as well.`,"The lords sign. They're not delighted. One of them says it's the first time anyone's ever made him read a contract. He says it as if he's rather impressed."]},
+   {t:by("Put it in the fire, without touching it","Let Vharis eat it, slowly","Fold it in half, and then in half again"),sub:"They'll understand",fx:{lords:-1,quiet:1,lands:-1},out:[by("It goes up with a very small noise. The ribbon lasts longest.","She's very delicate about it. She picks out the pears first.","It gets smaller and smaller, until it's nothing, and the lords look at the place where it was."),"It works. Nobody says another word about roads. Every lord in the room remembers it, and so does every cousin they write to. The next time you ride out, the lands are a little quieter than they used to be."]}]}),
+ riot:()=>({scene:'market',art:{},say:["There are four hundred people in the square, and they've turned over a cart. Not very hard. It's a polite sort of riot, with signs. One of them says THE KING SMELLS OF ROSES AND OUGHT TO KNOW BETTER.","Nobody throws anything at you. They wouldn't. You're on the palace steps, where they can all see you, and they've got a lot to say, and it comes to about the same thing. They're hungry, and tired of being asked to be patient.","You could end it with a word. You both know it. That's what makes it hard to know which word."],
+  ch:()=>[{t:by("Let the dead stand along the edge of the square","Let Vharis go over once, low","Say \u201cgo home\u201d, and mean it"),sub:"The square empties. It always does",fx:{people:1,quiet:2,heart:-1},out:[by("They don't do anything. They're only there. It's enough.","She doesn't breathe any fire. The shadow's all that it takes.","It isn't loud. It's the way that you mean it."),`The square empties. It works, the way that it always does. ${dear()}'s at an upstairs window, and has watched all of it. You can feel it between your shoulders, for days.`]},
+   {t:"Open the granaries",sub:`${SCENECOST.grain} gold. Feed all of them`,need:()=>st.gold>=SCENECOST.grain,why:`You haven't got ${SCENECOST.grain} gold`,fx:{gold:-SCENECOST.grain,people:3},out:["It takes all day. There's soup, and bread, and nobody's asked to do anything. At about four o'clock, somebody starts to sing. It's the song about the King who smelled of roses. They've added a verse.","In the evening there's a cart outside the palace gate, put back on its wheels. Somebody's left a note on it. It says, \u201cSorry about the cart.\u201d"]},
+   {t:"Go down, and stand in the middle",sub:"No guards. No crown",fx:{people:2,lords:-1,courage:1},out:["It's a long way down the steps. Nobody moves, at first. Then an old man with a placard says, \u201cWell, you'd better have this, then,\u201d and gives you a turnip.","You stay until dark. You hear a great deal. The lords say, afterward, that a king shouldn't be talked to like that. You say that you're not sure that he shouldn't."]}]}),
+ gates:()=>{const k=lowLand();return{scene:'tower',art:{lights:.8},k,say:[`A rider comes back from ${k?LNAME(k):'the north'} with his hat in his hands. The gates were shut. It wasn't rude. A boy on the wall said that the lord was at his prayers, and had been since Tuesday, and might be for some time.`,"All of the lords have gone very devout lately. Nobody's said anything to your face. Nobody will. There are only a lot of lovely, closed doors."],
+  ch:()=>[{t:by("Send the dead to stand at the gate","Send Vharis, to sit on the road","Walk up, and say a word at the lock"),sub:"The gates open. They always do",fx:{quiet:1,lands:-1},out:[by("They don't knock. They wait. They're very good at it. At dawn, the gate opens from the inside.","She sits in the road, and she's very patient, and she's a very large dragon. At noon, somebody comes out with a plate of cakes.","The lock goes with a small, sad click."),`It works. Nobody in ${k?lc(k):'the north'} says a word about it afterward. They'll all remember it, and so will their neighbors. The lands have heard.`]},
+   {t:"Send the lord's wife something lovely",sub:`${SCENECOST.silk} gold. Ask for nothing`,need:()=>st.gold>=SCENECOST.silk,why:`You haven't got ${SCENECOST.silk} gold`,fx:{gold:-SCENECOST.silk,lords:2},out:["It's a very good present. It's a bolt of green silk, and a note that doesn't ask for anything. You send it with a rider, and you tell him to stay at the gate for exactly as long as it takes.","It takes three days. The gate opens from the inside. The lord himself comes out to say that he's been unwell."]},
+   {t:"Send the riders home, and wait",sub:k?`\u2212100 army, and ${lc(k)} won't be pleased`:'\u2212100 army',go:()=>({fx:{army:-100,lords:1,...(k?{land:{[k]:-1}}:{})},out:["You tell them to turn around. It's the hardest thing you've asked for in a year. Nobody's been rude to anybody. It would feel better if they had.","Slowly, over a season, the doors begin to open again. The lords are rather touched. They think you've been very good about it. Down in "+(k?lc(k):'the north')+", the boy on the wall is still keeping count."]})}]}}};
+// which one of these comes next, if any. At most one a half-year, and each at most once a year (the charter once, ever)
+const gap=id=>{const l=D().sc[id];return l==null||D().t-l>=SCENE_GAP};
+let RND=Math.random;
+function dueScene(){const d=D();
+ if(d.lords>=HI&&d.sc.charter==null)return'charter';
+ if(fear()>=5&&(d.people>=HI||nStance(loves)>=3)&&gap('names')&&RND()<.5)return'names';
+ if(d.people<=LO&&gap('riot'))return'riot';
+ if(d.lords<=LO&&gap('gates'))return'gates';
+ return null}
+// ---------- the feast: what he is and who stands with him ----------
+function feastScore(x){const d=D(),c=st.c,F=fear(),st4=fearState();
+ const base={courage:d.courage*.95,know:Math.min(8,d.know)*.85,power:Math.min(5,(st.army+c.levy)/500)+.5,heart:Math.min(30,c.heart)*.2}[x.use];
+ let help=(d.courage+Math.min(8,d.know))*.14+(d.wives.length||d.kids.length||nanThere()?.8:0)+(d.people>=7?.7:0)-(d.people<=LO?.7:0)-(F3('famAway')?1:0)+(x.use==='know'&&has3wife('linnea')?1:0)+(x.use==='know'&&has3wife('sorrel')?1:0)+(x.use==='courage'&&has3wife('runa')?1:0);
+ const prop=st4==='steady'&&(x.use==='courage'||x.use==='heart')?.4*(F-4):0, lands=cl(.3*(nStance(loves)-nStance(hates)),-1.2,1.2);
+ const s=base+help+prop+lands-F*.68;return{s,prop,lands,res:s>=6.8&&x.use!=='power'?'great':s>=3.4?'hard':'awful'}}
 // ---------- how choices change things. campaign.js calls these
-function apply(fx){const d=D();for(const k of['lords','people'])if(fx[k])d[k]=clampT(d[k]+fx[k]);if(fx.courage)d.courage=cl(+(d.courage+(fx.courage>0?fx.courage*.36:fx.courage)).toFixed(2),0,10);if(fx.scare)d.fx=cl(d.fx+fx.scare,-8,6);if(fx.plot)d.plot=cl(d.plot+fx.plot,0,10);if(fx.know)d.know+=fx.know;if(fx.love)for(const k in fx.love)d.love[k]=(d.love[k]||0)+fx.love[k];
- if(fx.land)for(const k in fx.land)bump(k,fx.land[k]);if(fx.lands)for(const k in d.op)bump(k,fx.lands)}
+function apply(fx){const d=D(),shaky=fx.quiet>0&&fearState()==='shaky';for(const k of['lords','people'])if(fx[k])d[k]=clampT(d[k]+fx[k]);if(fx.courage)d.courage=cl(+(d.courage+(fx.courage>0?fx.courage*.36:fx.courage)).toFixed(2),0,10);if(fx.scare)d.fx=cl(d.fx+fx.scare,-8,6);if(fx.plot)d.plot=cl(d.plot+fx.plot,0,10);if(fx.know)d.know+=fx.know;if(fx.love)for(const k in fx.love)d.love[k]=(d.love[k]||0)+fx.love[k];
+ if(fx.land)for(const k in fx.land)bump(k,fx.land[k]);if(fx.lands)for(const k in d.op)bump(k,fx.lands);
+ // shaky: a powerful answer also makes him quieter, and lands that love him cool a little
+ if(shaky){st.c.quiet+=1;for(const k in d.op)if(loves(k))bump(k,-1)}
+ // untouchable: nobody loves a king who doesn't love anything
+ if(fearState()==='untouchable'&&d.people>7)d.people=7}
 // a land's opinion moves by n. Power can't make a land love him: lands he invaded or that gave in don't climb past 6
 function bump(k,n){const d=D(),o=d.op[k],w=st.c.own[k];if(o==null)return;const cap=w&&(w.how==='inv'||w.how==='bowed')?Math.max(6,o):10;d.op[k]=cl(n>0?Math.min(o+n,cap):o+n,0,10)}
 const nums=()=>({lords:D().lords,people:D().people,fear:fear()});
@@ -106,24 +186,25 @@ function main(){const d=D();st.node='court';d.at='main';const left=d.acts,sum=[.
  G.panel(YEAR(),`You've got time for ${left===2?'two things':'one more thing'} before ${d.t%2?'spring':'autumn'}. What will you do?`,sum,[
   {t:"Hold court",sub:"Settle people's problems",go:court},{t:"Go courting",sub:d.wives.length?"There's always room for one more":"Spend time with someone",go:courting},
   {t:"See your family",sub:fam.length?"And your friends":"Nobody yet",off:!fam.length,go:familyMenu},{t:"Call your council",sub:"Give someone a job to do",go:council},
-  {t:"Walk in the city",sub:"In a borrowed hat",go:walkCity},{t:`Talk to ${teacher()}`,sub:"Find out what they really want".replace('they',by('he','she','he')).replace('want','wants'),off:d.talk>=TALK3().length,go:talk},info,cur[1]])}
+  {t:"Walk in the city",sub:walkHelps()?"+1 people, in a borrowed hat":"Mostly to listen. In a borrowed hat",go:walkCity},{t:`Talk to ${teacher()}`,sub:"Find out what they really want".replace('they',by('he','she','he')).replace('want','wants'),off:d.talk>=TALK3().length,go:talk},info,cur[1]])}
 const spend=()=>{D().acts--;D().report=[]};
 const landRows=()=>Object.keys(st.c.own).filter(k=>k!=='king').map(k=>{const w=st.c.own[k];return[LNAME(k),w.how==='dest'?WONTEXT.dest:`${STANCE[stance(k)]||'Puts up with you'}. ${WONTEXT[w.how]||''}`.trim()]});
-function sheet(){const d=D(),c=st.c,row=[['Gold',U.n0(st.gold)],['The lords',mood(d.lords)],['The people',mood(d.people)],['Your fear',fear()<=2?"Hardly there":fear()<=5?"It's always there now":"It never lets go of you"],['Your courage',d.courage<=2?"You haven't needed much of it lately":d.courage<=5?"You're learning":"You're frightened, and you do it anyway"]];
+function sheet(){const d=D(),c=st.c,row=[['Gold',U.n0(st.gold)],['The lords',mood(d.lords)],['The people',mood(d.people)],['Your fear',`${fear()}${fearTag()?' \u00b7 '+fearTag():''}`],['',FEARTEXT[fearState()]],...bandText(),['Your courage',d.courage<=2?"You haven't needed much of it lately":d.courage<=5?"You're learning":"You're frightened, and you do it anyway"]];
  G.sheet("Your court",[["How it works",[["","The more you love, the more you're afraid of losing. If your fear gets bigger than your courage, your power starts to slip."],["","You can get rid of fear by getting rid of what you're afraid to lose. Or you can face it, and grow braver. Something's coming, and you'll need to be one or the other."]]],["Where things stand",row],["The lands",[...landRows(),...(d.t>0&&plotMove().key?[["",plotText(plotMove().key)]]:[])]],
   ["Your council",Object.keys(SEATS).map(k=>[SEATS[k].t,seat3(k)?seat3(k).name:'Nobody'])],["Your family",[...d.wives.map(k=>[SUITORS[k].name,'Your wife']),...d.kids.map(k=>[k.name,k.sex==='girl'?'Your daughter':'Your son']),...(F3('wickHeir')?[['Wick','Your heir']]:[]),...(nanThere()?[['Nan','In the kitchen']]:[])].concat(!d.wives.length&&!d.kids.length&&!nanThere()&&!F3('wickHeir')?[['Nobody yet','']]:[])]])}
 
 // ---------- things to do ----------
 function court(){const d=D();let pool=EV3.filter(e=>e.kind==='p'&&!d.seen.includes(e.id));if(!pool.length){d.seen=d.seen.filter(x=>!x.startsWith('c_'));pool=EV3.filter(e=>e.kind==='p')}const e=U.pick(pool);spend();d.seen.push(e.id);d.pend={q:[{k:'act',id:e.id}],i:0};runTurn()}
-function walkCity(){const d=D();spend();let i=d.walks.length>=WALK3.length?(d.walks=[],0):0;const left=WALK3.map((x,i)=>i).filter(i=>!d.walks.includes(i));i=U.pick(left);d.walks.push(i);const a=U.nums();U.apply({people:1,heart:d.walks.length%2});story('market',{},[WALK3[i]],()=>hub(),U.chip(a,U.nums()))}
+function walkCity(){const d=D(),help=walkHelps();spend();let i=d.walks.length>=WALK3.length?(d.walks=[],0):0;const left=WALK3.map((x,i)=>i).filter(i=>!d.walks.includes(i));i=U.pick(left);d.walks.push(i);const a=U.nums(),say=[WALK3[i]];
+ U.apply({heart:d.walks.length%2,...(help?{people:1}:{})});if(!help){const r=rumor();if(r)say.push(r)}d.did.walk=(d.did.walk||0)+1;d.jl.walk=d.t;story('market',{},say,()=>hub(),U.chip(a,U.nums()))}
 function talk(){const d=D(),t=TALK3()[d.talk++];spend();scene({...t,scene:'tower',art:{lights:.9,ghost:1}},()=>hub())}
 // council
 function council(){const d=D();G.panel("Your council",Object.keys(SEATS).some(k=>!seat3(k))?"There are empty chairs at the table. Choosing someone doesn't take up any of your time.":"They all stand up when you come in. You keep asking them not to.",[],[...Object.keys(SEATS).map(k=>{const p=seat3(k);return{t:SEATS[k].t,sub:p?p.name:`Empty. ${SEATS[k].does}`,go:()=>seat(k)}}),{t:"The lands",sub:"Feast one",go:lands},{t:"Back",go:main,small:1}])}
 function seat(k){const d=D(),p=seat3(k),j=JOBS.find(x=>x.seat===k),{ok,away:gone}=candidates(k),opts=ok;
  const pick=x=>()=>{const was=p;d.seats[k]=x.id;G.sfx('stone');const h=U.line(x.hi),a=U.nums();if(x.land&&!d.seen.includes('seat_'+x.id)){d.seen.push('seat_'+x.id);U.apply({land:{[x.land]:1}})}const note=U.chip(a,U.nums());G.panel(x.name,h[1],[`${['','Fair','Good','Very good'][x.good]} at the job.`+(was?` ${was.name} takes it quite well.`:''),...(note?[note]:[])],[{t:"Back to the council",go:council}])};
  const pickOne=()=>G.panel(SEATS[k].t,`${SEATS[k].does}. Who do you want?`,[],[...opts.map(x=>({t:x.name,sub:x.line,go:pick(x)})),...gone.map(x=>({t:x.name,sub:awayText(x),off:true})),{t:"Back",go:p?()=>seat(k):council,small:1}]);
- if(!p)return pickOne();
- G.panel(p.name,p.line,[`Your ${SEATS[k].t.toLowerCase()}. ${['','Fair','Good','Very good'][p.good]} at the job.`],[{t:j.t,sub:d.acts<1?"You've run out of time this half year":j.sub(p.good),off:d.acts<1,go:()=>{spend();const a=U.nums();U.apply(j.fx(p.good));if(p.id==='perrin3'){d.plot=cl(d.plot+1,0,10)}story('palace',{sit:1,day:.7,v:'none'},j.out,()=>hub(),U.chip(a,U.nums())||'The prince has fewer friends than he did')}},{t:"Choose someone else",off:!opts.length,go:pickOne},{t:"Back",go:council,small:1}])}
+ if(!p)return pickOne();const info=jobInfo(j,p);
+ G.panel(p.name,p.line,[`Your ${SEATS[k].t.toLowerCase()}. ${['','Fair','Good','Very good'][p.good]} at the job.`],[{t:j.t,sub:info.sub,off:!info.ok,go:()=>{spend();const a=U.nums(),f=useJob(j,p);story('palace',{sit:1,day:.7,v:'none'},[...j.out,...f.why],()=>hub(),U.chip(a,U.nums())||'The prince has fewer friends than he did')}},{t:"Choose someone else",off:!opts.length,go:pickOne},{t:"Back",go:council,small:1}])}
 // the lands: how each one feels, and a feast for the ones he wants to please
 function lands(){const d=D(),ks=Object.keys(st.c.own).filter(k=>k!=='king'&&st.c.own[k].how!=='dest'&&d.op[k]!=null);
  G.panel("The lands",`A feast costs ${FEAST_COST} gold and one of your two things to do. It's worth +2 with that land, once a year for each.`,[],[...ks.map(k=>({t:LNAME(k),sub:STANCE[stance(k)],go:()=>land(k)})),{t:"Back",go:council,small:1}])}
@@ -164,11 +245,26 @@ function familyMenu(){G.panel("Your family","Who would you like to see?",[],[...
 
 // ---------- time passes ----------
 // the half year's money, gifts, plot and council. The scenes come after (pass)
-function tick(){const d=D(),rep=[];d.t++;d.acts=ACTS;const g=landIncome()+(seat3('steward')?seat3('steward').good*6:0)+(has3wife('mirelle')?20:0);st.gold+=g;rep.push(`${g} gold came in.`);
+// each half-year, what the bands and fear do. Both read first, so that holding both at 8 or more costs 1 of each
+const FEARLINE={exposed:"Everybody knows who you love now. Somebody's bound to try something.",shaky:"Your fear's bigger than your courage now. Your power's starting to slip.",steady:"You're afraid, and you're facing it. People can see that.",untouchable:()=>`There's almost nothing left that you could lose. ${teacher()} seems very pleased with you, and is being very kind.`};
+function bands(){const d=D(),rep=[],lo=d.lords>=HI,po=d.people>=HI,fs=fearState();
+ if(lo&&po)rep.push("You dine with the lords, and the people bring you gifts. Each side minds the other.");
+ else if(lo)rep.push("You dine with the lords every night. The people have noticed.");
+ else if(po)rep.push(`The people bring you ${PEOPLE_GIFT} gold in gifts. The lords say that you rule for the mob.`);
+ if(po)st.gold+=PEOPLE_GIFT;if(lo)d.people=clampT(d.people-1);if(po)d.lords=clampT(d.lords-1);
+ if(po&&!d.pfx){d.pfx=1;d.fx=cl(d.fx+1,-8,6);rep.push(d.kids.length?"Everybody in the city knows your children's faces now.":"Everybody in the city knows your face now, and where you sleep.")}
+ if(d.lords<=LO){if(!d.lb)rep.push("The lords keep away from you. Plots come easier.");d.lb=1}else d.lb=0;
+ if(d.fs!==fs){if(FEARLINE[fs])rep.push(typeof FEARLINE[fs]==='function'?FEARLINE[fs]():FEARLINE[fs]);d.fs=fs}
+ if(d.t%2===0){if(fs==='steady'){d.lords=clampT(d.lords+1);rep.push("Your heir makes you look permanent. The lords are easier.")}
+  if(fs==='untouchable'&&d.t>5&&!d.kids.length){d.lords=clampT(d.lords-1);rep.push("The lords wonder who comes after you. There isn't anybody.")}}
+ if(fs==='untouchable'&&d.people>7)d.people=7;
+ return rep}
+function tick(){const d=D(),rep=[];d.t++;d.acts=ACTS;d.did={};const g=landIncome()+(seat3('steward')?seat3('steward').good*6:0)+(has3wife('mirelle')?20:0);st.gold+=g;rep.push(`${g} gold came in.`);
+ if(d.people<=LO){const lost=Math.min(st.gold,RIOT_LOSS);st.gold-=lost;rep.push(`The tax carts keep getting stopped on the road. That's ${lost} gold gone.`)}
  const gone=leavers();rep.push(...gone);
  const m=seat3('marshal'),v=seat3('voice'),e=seat3('eyes');if(d.t%2===0){if(!m||m.good<2){d.lords=clampT(d.lords-1);if(!m&&!gone.length)rep.push("The lords are grumbling. Nobody's keeping them in line.")}if(!v||v.good<2){d.people=clampT(d.people-1);if(!v&&!gone.length)rep.push("The people feel a long way away. There's nobody to tell you why.")}}
- if(d.people>=8)d.people--;if(d.lords>=8)d.lords--;
- const pm=plotMove();d.plot=cl(+(d.plot+1+(F3('lucCold')?1:0)-(e?e.good*.6:0)+pm.net).toFixed(2),0,10);
+ rep.push(...bands());
+ const pm=plotMove();d.plot=cl(+(d.plot+PLOT_BASE+(F3('lucCold')?.5:0)+(d.lords<=LO?PLOT_LORDS:0)-(e?e.good*PLOT_SPY:0)+pm.net).toFixed(2),0,10);
  const sl=stanceLine(),pl=payLine(sl);if(sl)rep.push(sl);if(pl)rep.push(pl);
  if(d.t%2===0)rep.push(...springGifts());
  if(pm.key!==d.pn){if(pm.key)rep.push(plotText(pm.key));d.pn=pm.key}
@@ -178,6 +274,7 @@ function pass(){const d=D(),c=st.c;tick();
  if(d.t>LAST){d.pend={q:[{k:'fix',id:'eve'},{k:'feast'},{k:'fate'},{k:'after'}],i:0};return runTurn()}
  for(const x of fx.slice(0,d.t===LAST?3:2))q.push({k:'fix',id:x.id});
  const bd=q.length<2&&boughtDue();if(bd){d.bq[bd]=d.t;q.push({k:'bought',id:bd})}
+ const bs=q.length<2&&dueScene();if(bs){d.sc[bs]=d.t;q.push({k:'band',id:bs})}
  if(q.length<2)q.push({k:'draw'});
  d.pend={q,i:0};G.hud();runTurn()}
 // ---------- a half year's scenes are kept as a saved queue (see campaign.js: runTurn) ----------
@@ -188,6 +285,7 @@ const EXEC={
  ev(e,ck,nx){const x=EV3.find(f=>f.id===e.id);if(!x)return nx();if(!D().seen.includes(x.id))D().seen.push(x.id);scene({...x,ch:()=>shuffle(val(x.ch)),ck},nx)},
  draw(e,ck,nx){const d=D(),L=EV3.filter(x=>x.kind!=='p'&&!d.seen.includes(x.id)&&(!x.when||x.when())),t=L.filter(x=>x.when),x=U.pick(t.length&&Math.random()<.65?t:L);if(!x)return nx();e.k='ev';e.id=x.id;G.checkpoint();EXEC.ev(e,ck,nx)},
  act(e,ck,nx){const x=EV3.find(f=>f.id===e.id);if(!x)return nx();scene({...x,ch:()=>shuffle(val(x.ch)),scene:'palace',art:{sit:1,day:.8,v:x.v,v2:x.v2||'none'},ck},nx)},
+ band(e,ck,nx){if(!SC4[e.id])return nx();scene({...SC4[e.id](),ck},nx)},
  bought(e,ck,nx){if(!st.c.own[e.id])return nx();scene({...BOUGHT(e.id),ck},nx)},
  feast:(e,ck,nx)=>feast(ck,nx),fate:(e,ck,nx)=>fate(ck,nx),after:()=>after()};
 function runTurn(){const d=D(),p=d.pend;if(!p||p.i>=p.q.length){d.pend=null;return hub(d.report)}
@@ -198,8 +296,8 @@ function runTurn(){const d=D(),p=d.pend;if(!p||p.i>=p.q.length){d.pend=null;retu
 function feast(ck,nx){const d=D(),turn=by({turned:1,ember:.6},{roof:1,ember:.6},{wiz:1,ember:.6}),say=U.lines(FEAST3.open()),at=by(4,3,3);
  say[at]=[say[at][0],say[at][1],turn,'boom'];const awayV=F3('famAway')||!d.wives.length?'none':SUITORS[d.wives[0]].vis,A=art({v:awayV});
  G.play({scene:'feast',art:A,lines:say,choices:FEAST3.ch().map(x=>{const ok=!x.need||x.need();return{t:x.t,sub:ok?x.sub:x.why,off:!ok,go:()=>fight(x,A,turn,ck,nx)}})},false)}
-function fight(x,A,turn,ck,nx){const d=D(),c=st.c,F=fear();const base={courage:d.courage*.95,know:Math.min(8,d.know)*.85,power:Math.min(5,(st.army+c.levy)/500)+.5,heart:Math.min(30,c.heart)*.2}[x.use],help=(d.courage+Math.min(8,d.know))*.14+(d.wives.length||d.kids.length||nanThere()?.8:0)+(d.people>=7?.7:0)-(F3('famAway')?1:0)+(x.use==='know'&&has3wife('linnea')?1:0)+(x.use==='know'&&has3wife('sorrel')?1:0)+(x.use==='courage'&&has3wife('runa')?1:0);
- const s=base+help-F*.68,r=s>=6.8&&x.use!=='power'?'great':s>=3.4?'hard':'awful';d.res=r;d.score=+s.toFixed(1);const a=U.nums();
+function fight(x,A,turn,ck,nx){const d=D(),c=st.c,F=fear();
+ const fs=feastScore(x),s=fs.s,r=fs.res;d.res=r;d.score=+s.toFixed(1);const a=U.nums();
  if(x.use==='power')U.apply({quiet:2});let cost=[];if(r!=='great'){const L=[];if(r==='awful'&&(st.f.bram==='serves'||F3('bramOut')))L.push('bram');if(!F3('famAway')){if(older())L.push('child');if(d.wives.length)L.push('wife')}L.push('folk');const w=r==='awful'?L[0]:U.pick(L);d.hurt=w;cost=FEAST3.cost(d.wives[0]?SUITORS[d.wives[0]].name:'')[w];U.apply(r==='awful'?{people:-3,lords:-1,quiet:1}:{people:-1});if(w==='bram')c.fl.bramGone=1}else U.apply({people:2,lords:1,courage:1,heart:2});
  ck();G.sfx('boom');const out=U.lines(x.out),how=U.lines(FEAST3.how[r]());how[0]=[how[0][0],how[0][1],r==='great'?{turned:0,wiz:.6,fire:0}:{fire:r==='awful'?1:.4,ember:1},'boom'];if(r==='awful'&&st.f.path==='dragon')how[0][2]={fire:1,ember:1};
  const all=[...out,...how,...U.lines(cost)],q=all[all.length-1];all[all.length-1]=[q[0],q[1],q[2]||null,q[3]||null,U.chip(a,U.nums())];
@@ -215,7 +313,7 @@ function ending(){const d=D(),e=END3.find(x=>x[0]()),name=val(e[1]);d.pend=null;
 // ---------- beginning ----------
 function start(from){const f=from||JSON.parse(JSON.stringify({c:{...st.c,from:null},cf:st.c.from,f:st.f,gold:st.gold,army:st.army,renown:st.renown,dread:st.dread}));
  st.c=JSON.parse(JSON.stringify(f.c));st.c.from=f.cf;Object.assign(st,{f:{...f.f},gold:Math.min(f.gold,160),army:f.army,renown:f.renown,dread:f.dread});const c=st.c,o=Object.values(c.own),n=h=>o.filter(x=>x.how===h).length,alive=o.filter(x=>x.how!=='dest');
- st.d={from:f,t:0,acts:ACTS,lords:clampT(3+n('sway')*.6+n('bowed')*.3-n('dest')*.7+(st.renown>=20?1:0)),people:clampT(alive.reduce((s,x)=>s+(x.mood??1),0)/Math.max(1,alive.length)*2+(c.heart>=12?1:0)+1-(st.dread>=20?1:0)),courage:Math.min(4,1+Math.floor(c.heart/8)),fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},echo:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:''};
+ st.d={from:f,t:0,acts:ACTS,lords:clampT(3+n('sway')*.6+n('bowed')*.3-n('dest')*.7+(st.renown>=20?1:0)),people:clampT(alive.reduce((s,x)=>s+(x.mood??1),0)/Math.max(1,alive.length)*2+(c.heart>=12?1:0)+1-(st.dread>=20?1:0)),courage:Math.min(4,1+Math.floor(c.heart/8)),fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},echo:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:'',did:{},jl:{},sc:{},pfx:0,lb:0,fs:''};
  st.d.op=opInit();st.d.stn=stances();st.d.lords=cl(st.d.lords,2,7);st.d.people=cl(st.d.people,2,7);G.shown();G.hud();scene(OPEN3,()=>ball(()=>hub(["You have four empty chairs on your council. Start there."])))}
-return{K:{RATE3,GBASE,GMUL,PLOT_CAP,MAX_GIFTS,GIFT_GOLD,FEAST_COST,BOUGHT_PAY,BOUGHT_EVERY},awayText,pass,start,sheet,tick,landIncome,plotMove,plotText,candidates,feastInfo,feastLand,boughtDue,BOUGHT,springGifts,leavers,payLine,lands,land,council,seat,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
+return{K:{RATE3,GBASE,GMUL,PLOT_CAP,PLOT_BASE,PLOT_FEAR,PLOT_HATE,PLOT_HELP,PLOT_SPY,PLOT_LORDS,MAX_GIFTS,GIFT_GOLD,FEAST_COST,BOUGHT_PAY,BOUGHT_EVERY,LO,HI,RIOT_LOSS,PEOPLE_GIFT,JOBCOST,SCENECOST,SCENE_GAP},fearState,fearTag,bandText,bands,jobFx,jobInfo,useJob,walkHelps,rumor,SC4,dueScene,feastScore,lowLand,setRnd:f=>{RND=f},awayText,pass,start,sheet,tick,landIncome,plotMove,plotText,candidates,feastInfo,feastLand,boughtDue,BOUGHT,springGifts,leavers,payLine,lands,land,council,seat,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
 })();
