@@ -6,7 +6,8 @@ const S=WAR4S,U=CAMP.u,E=()=>st.e,cap=s=>s[0].toUpperCase()+s.slice(1);
 const nm=k=>k==='home'?'Home':warName(k),lc=k=>k==='home'?'home':warLc(k);
 const sg=v=>v>=0?'+'+v:'\u2212'+Math.abs(v);
 const mood=n=>n<=2?'furious':n<=4?'unhappy':n<=6?'content':n<=8?'pleased':'devoted';
-const parts=L=>L.filter(x=>x[1]).map(x=>`${x[0]} ${sg(x[1])}`).join(', ');
+const lab=x=>String(x).replace(/^Turn \d+$/,'The season');
+const parts=L=>L.filter(x=>x[1]).map(x=>`${lab(x[0])} ${sg(x[1])}`).join('; ');
 const SEASON={2:'Spring',3:'Summer'};
 const newPlan=()=>({stand:[],put:{marshal:null,power:null,teacher:null,sethra:0,lords:{},hired:{},heirs:{},wives:{}},feed:{},odile:0});
 const P=()=>{const e=E();if(!e.plan)e.plan=newPlan();return e.plan};
@@ -133,14 +134,14 @@ function wordsFor(e,r0,row,who,pl,names){const id=r0.id,n=nm(id),l=lc(id),put=pl
  const sent=(Object.values(put.heirs).includes(id))||put.marshal===id||put.power===id||put.teacher===id||(put.lords[id]||0)+(put.hired[id]||0)>0||(id==='home'&&put.sethra)||(put.wives.hanne===id)||(put.wives.sorrel===id);
  if(r0.result==='stood'){C.push(`You went to ${l}. ${who} saw you on the road, and went somewhere else.`);if(r0.freed)C.push(`${n} is yours again.`)}
  else{
-  const top=r0.holdParts.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
-  if(r0.result==='held'){C.push(`${n} held: ${hold} against ${need}. ${r0.byLove?'It loves you, and it held on its own.':'What did it: '+(U.listOf(top)||'luck')+'.'}`)}
+  const top=r0.holdParts.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>`${lab(x[0])} ${sg(x[1])}`);
+  if(r0.result==='held'){C.push(`${n} held: ${hold} against ${need}. ${r0.byLove?'It loves you, and it held on its own.':'What held it: '+(top.join('; ')||'luck')+'.'}`)}
   else if(r0.result==='price'){C.push(`${n} held, but only just: ${hold} against ${need}. ${(e.from.works||[]).includes('hospital')?"The hospital kept it from being worse.":'People were hurt.'}${id!=='home'?(pl.feed[id]?' The grain you sent kept the land on your side.':` ${n} will remember who let it get so close.`):''}`)}
   else{const s=id==='home'?null:WAR4.stance(e,id);
    C.push(`${n} fell: ${hold} against ${need}, short by ${-r0.margin}.`);
    const why=s==='hates'&&id!=='home'?`It hates you, and it opened its gates.`:(s==='fears'&&WAR4.weak(e)&&id!=='home'&&r0.margin>=-2)?`It was afraid of you until you lost a place. After that, it wasn't.`:sent?`What you sent wasn't enough.`:`You sent nobody to help it.`;C.push(why);
    if(id!=='home'&&row.took===null)C.push(`${n} is taken. It pays you nothing now, and it likes you less.`)}
-  C.push(`${who} pushed with ${parts(r0.needParts)}.`)}
+  C.push(`${who} came with ${need}: ${parts(r0.needParts)}.`)}
  return C}
 function commit(){const e=E(),pl=P(),put=pl.put,cost=needGold(e,pl);if(cost>st.gold){return hub(`You haven't got ${cost} gold.`)}
  const before=S.nums(),res=WAR4.resolve(e,pl),P0=WAR4.places(e),names={};for(const p of P0)names[p.id]=U.listOf(p.champs.map(c=>c.name));
