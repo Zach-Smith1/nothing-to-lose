@@ -113,8 +113,24 @@ function dragonBreath(t,fire,x,y,d){
      19+q*92,15+q*74,fire*(1-q)*(.53+R(i+23)*.43));
  }
 }
+function paintedDragonHead(x,y,s,t,d,eye,jaw,fire){
+ const pose=fire>.02||jaw>.29?'head-open':eye<.14?'head-asleep':'head-awake';
+ const image=cutoutImage(`dragon/${pose}`);
+ if(!image)return false;
+ at(x,y+Math.sin(t*1.1)*4,s*d,s,()=>{
+   const width=343,top=-163,naturalHeight=width*image.height/image.width;
+   const split=Math.round(image.height*.48),chest=naturalHeight*split/image.height;
+   const depth=Math.max(naturalHeight-chest,(733-y)/Math.abs(s)-top-chest);
+   // Only extend the neck below the jaw when Vharis rises out of frame.
+   g.drawImage(image,0,0,image.width,split,-175,top,width,chest);
+   g.drawImage(image,0,split-1,image.width,image.height-split+1,-175,top+chest-1,width,depth+1);
+   if(fire){glow(EMBER,-124,19,83,65,fire*.6);dragonBreath(t,fire,-154,15,-1);}
+ });
+ return true;
+}
 function dragonHead(x,y,s,t,o={}){
  const direction=o.d||1,jaw=cl(o.jaw||0),eye=o.eye??1,fire=cl(o.fire||0);
+ if(paintedDragonHead(x,y,s,t,direction,eye,jaw,fire))return;
  const breath=Math.sin(t*1.1)*4,detailed=Math.abs(s)*S>.42;
  at(x,y+breath,s*direction,s,()=>{
    // Sweep the spines along the neck contour so their roots remain within the silhouette.
@@ -163,7 +179,45 @@ function dragonWing(beat,far,detail){
  g.restore();
  dragonRim(new Path2D(`M${rootX} ${rootY} Q22 ${-height*.39-24} -17 ${-height-38}`),far?'#ab6e55':'#d18a62',1.75);
 }
+const FLIGHT_PAINT={
+ 'wing-up':[-229,-112,371],
+ 'wing-down':[-224,-70,372],
+ 'wing-glide':[-234,-58,412],
+};
+function dragonRider(t,stroke){
+ const image=cutoutImage('dragon/rider');
+ if(image){g.drawImage(image,-11,-65,67,61);return;}
+ const cloak=new Path2D(`M25 -51 Q7 ${-50+stroke*3} -26 ${-43+stroke*8} Q-8 ${-36+stroke*4} 13 -30 L24 -33Z`);
+ dragonFill(cloak,'#973b40');
+ dragonFill(new Path2D('M20 -47 Q28 -53 34 -45 L39 -33 L31 -26 L21 -30 L18 -39Z'),'#ad4442');
+ line([[32,-43],[39,-36],[48,-35]],'#b75b4c',4);
+ line([[29,-30],[36,-25],[28,-20]],'#552733',5);
+ oval(30,-54,5.9,6.7,'#d5a283',.08);
+ dragonFill(new Path2D('M24 -55 Q23 -63 29 -62 L32 -64 L35 -60 L37 -56 Q31 -59 27 -55Z'),'#37232a');
+}
+function paintedDragonFlight(x,y,s,t,f,rider){
+ const stroke=Math.sin(t*2.6),pose=stroke>.47?'wing-up':stroke<-.47?'wing-down':'wing-glide';
+ const preferred=cutoutImage(`dragon/${pose}`),glide=cutoutImage('dragon/wing-glide');
+ const image=preferred||glide;
+ if(!image)return false;
+ const [left,top,width]=FLIGHT_PAINT[preferred?pose:'wing-glide'];
+ at(x,y+Math.sin(t*2.6-.8)*8*Math.abs(s),s,Math.abs(s),()=>{
+   g.rotate(.038*stroke);
+   g.drawImage(image,left,top,width,width*image.height/image.width);
+   if(rider)dragonRider(t,stroke);
+   if(f)dragonBreath(t,f,142,-45,1);
+ });
+ return true;
+}
+function dragonHatchling(x,y,s,t){
+ const image=cutoutImage('dragon/hatchling');
+ if(!image){dragonFly(x,y,s,t);return;}
+ const w=265*Math.abs(s),h=w*image.height/image.width;
+ glow(DARK,x,y,30,7,.42);
+ at(x,y+Math.sin(t*5)*1.5,s<0?-1:1,1,()=>g.drawImage(image,-w*.53,-h,w,h));
+}
 function dragonFly(x,y,s,t,f=0,rider=0){
+ if(paintedDragonFlight(x,y,s,t,f,rider))return;
  const scale=Math.abs(s),stroke=Math.sin(t*2.6),bob=Math.sin(t*2.6-.8)*8;
  const detail=scale*S>.42,tail=Math.sin(t*2.6-1.14)*12;
  at(x,y+bob*scale,s,scale,()=>{
@@ -182,15 +236,7 @@ function dragonFly(x,y,s,t,f=0,rider=0){
    dragonRim(new Path2D('M-42 36 Q-29 32 -16 33'),'rgba(226,146,104,.45)',1.5);
 
    dragonWing(stroke,false,detail);
-   if(rider){
-     const cloak=new Path2D(`M25 -51 Q7 ${-50+stroke*3} -26 ${-43+stroke*8} Q-8 ${-36+stroke*4} 13 -30 L24 -33Z`);
-     dragonFill(cloak,'#973b40');
-     dragonFill(new Path2D('M20 -47 Q28 -53 34 -45 L39 -33 L31 -26 L21 -30 L18 -39Z'),'#ad4442');
-     line([[32,-43],[39,-36],[48,-35]],'#b75b4c',4);
-     line([[29,-30],[36,-25],[28,-20]],'#552733',5);
-     oval(30,-54,5.9,6.7,'#d5a283',.08);
-     dragonFill(new Path2D('M24 -55 Q23 -63 29 -62 L32 -64 L35 -60 L37 -56 Q31 -59 27 -55Z'),'#37232a');
-   }
+   if(rider)dragonRider(t,stroke);
    at(128,-49,-.21,.21,()=>dragonFace(t,1,f>.05?.64:.025,f,false));
    if(f)dragonBreath(t,f,163,-48,1);
  });

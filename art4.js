@@ -337,7 +337,7 @@ SCENES.nursery=(t,a)=>{const d=a.day||0,b=a.big||0;box(-hw-5,-900,hw*2+10,2600,m
      oval(0,4,25,8,'#537183',-.2);oval(-20,-3,8,7,'#e1a783');
      line([[-1,1],[5,6],[16,5]],'#99a59a',1.6);line([[-23,-3],[-20,-3]],'#654036',.9);oval(-22,-7,8,4,'#4e332b',-.2);
    });
-   if(st.d?.seen?.includes('hatch'))dragonFly(140,656,.25,t*.3,0);
+   if(st.d?.seen?.includes('hatch'))dragonHatchling(140,656,.25,t*.3);
  }else person(58,672,.6,{c:['#c04440','#7a2830','#ff9a6a'],hair:'#5a3324',style:'boy',figure:'child',d:-1,arm:[[18,-78],[28,-92]]},t);hero(-46,672,1.2,{d:1,cr:1,pose:'kneel',arm:[[20,-68],[36,-64]]},t);if(PATH==='n')at(136,668,1,1,()=>{at(0,0,1,.78,()=>dead(0,0,.9,-1,1,t,.3,{noshield:1}));
  poly([[-25,-100],[-13,-125],[4,-100]],'#e5ba7d');
  oval(-28,-43,13,5,'#d2a77d');line([[-46,-54],[-25,-40]],'#a98a67',2)});if(PATH==='s')for(let i=0;i<50;i++){const q=(t*(.1+R(i)*.1)+R(i+5))%1;disc((R(i+9)*2-1)*260,60+q*600,1.8+R(i)*2.4,'#fff')}
@@ -383,5 +383,5 @@ SCENES.market=(t,a)=>{
  oval(x,647,59,9,'rgba(46,30,43,.24)');for(let k=0;k<9;k++)disc(x-36+k*9,592-(k%2)*5,6,mx(['#e8c890','#c9603a','#8fae5a'][i%3],'#3a3448',n*.6))}
  for(let i=0;i<Math.ceil(hw/40);i++){const x=((R(i)*hw*2+t*(i%2?14:-11)*(n?1.6:1))%(hw*2)+hw*2)%(hw*2)-hw,k=['farmer','woman','trader','couple','scholar','pell'][i%6];who2(k,x,664+R(i+3)*12,1,i%2?1:-1,t+i);if(n){box(x+14,560,9,13,'#ffdf9a');glow(LAMP,x+18,566,54,54,.9)}}
  hero(-20,682,1.18,{d:1,cr:0,hood:1,nocoat:n<.25},t);ground(690,'#120f17');const V=g.createLinearGradient(0,664,0,692);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,30,V)};
-{const f=SCENES.cave;SCENES.cave=(t,a)=>{f(t,a);if(a.hatch){dragonFly(-10+Math.sin(t*.8)*6,612+Math.abs(Math.sin(t*2))*-10,.42,t*1.7,0);for(const[x,y,r]of[[-60,664,.3],[30,668,-.4],[60,660,.9]])oval(x,y,15,8,'#b8b4b0',r)}}}
+{const f=SCENES.cave;SCENES.cave=(t,a)=>{f(t,a);if(a.hatch){dragonHatchling(-10+Math.sin(t*.8)*6,655,.42,t*1.7);for(const[x,y,r]of[[-60,664,.3],[30,668,-.4],[60,660,.9]])oval(x,y,15,8,'#b8b4b0',r)}}}
 for(const[n,m,w]of[['palace',1.18,290],['feast',1.15,290],['nursery',1.35,250],['market',1.15,300]]){const f=SCENES[n];SCENES[n]=(t,a)=>{const z=Math.max(1,Math.min(m,hw/w));g.save();g.translate(0,676*(1-z));g.scale(z,z);f(t,a);g.restore();if(z>1)ground(692,'#120f17')}}
