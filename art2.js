@@ -107,8 +107,8 @@ const LOOKS={
  killer:{c:['#2a2630','#15121a','#6a5f78'],style:'hood',arm:[[16,-68],[24,-60]],held(){poly([[24,-62],[46,-68],[26,-57]],'#dfe5ec')}},
  child:{c:['#a86a4a','#6b4037','#dc9a66'],figure:'child',hair:'#6b4a2c',style:'boy',s:.66},
  couple:{c:['#e4ddd0','#a39a94','#ffffff'],hair:'#5a2f22',style:'long',robe:1,arm:[[14,-70],[22,-66]],held(){for(let i=0;i<5;i++)disc(20+i*3,-70-(i%2)*4,3,['#e8623c','#ffd98a','#c08a94'][i%3])}},
- vell:{c:['#dfe6ee','#8f9fb8','#ffffff'],hair:'#ffffff',style:'short',beard:'#ffffff',robe:1,belt:'#4a7ab0',arm:[[14,-70],[22,-62]]},
- wiz2:{c:['#3f5a8a','#26385c','#8fb0e0'],hair:'#2a1a1c',style:'bun',robe:1,belt:'#d9c27a'},wiz3:{c:['#3f6b5a','#26453b','#8fc9a8'],style:'bald',beard:'#c98a4a',robe:1,fat:6},
+ vell:{c:['#becbd1','#65758b','#ede3ce'],figure:'vell',skin:'#d4aa91',hair:'#e2ddd0',style:'vell',beard:'#d1cec4',robe:1,belt:'#4a7ab0',arm:[[14,-70],[22,-62]]},
+ wiz2:{c:['#425a83','#2c385e','#9dafc7'],figure:'wizard',hair:'#2a1a1c',style:'bun',robe:1,belt:'#d9c27a'},wiz3:{c:['#4e7166','#2a4745','#96b1a2'],figure:'wizard',style:'bald',beard:'#c98a4a',robe:1,fat:6},
  girl:{c:['#8c5a72','#573750','#e0a0b0'],hair:'#c98a4a',style:'long',s:.74,arm:[[14,-70],[22,-62]],held(){box(18,-62,16,12,'#d9b27c')}},shepherd:{c:['#8a8a6a','#565a46','#d0cc98'],style:'cap',hat:'#5a4a34',arm:[[16,-74],[24,-90]],held(){line([[24,-120],[24,-2]],'#6b4a2c',4)}},
  dead1:0,none:0};
 const VIS=['none','nan','pell','woman','knight','scholar','trader','envoy','farmer','perrin','bram','merchant','killer','child','couple','dead1','lucan','hessa','crane','torva','quill','ysmay','king','nine','vell','wiz2','wiz3','girl','shepherd'];
@@ -148,7 +148,7 @@ SCENES.tower=(t,a)=>{
    line([[x+1,587],[x+28,587],[x+46,586]],shadow,1.1);
  }
   hero(-50,676,1.24,{d:1,cr:1},t);const n=VIS[Math.round(a.v||0)];if(n==='dead1')host(60,674,1.1,-1,1,t,.4);else who2(n,64,676,1.16,-1,t);
- if(a.ghost){if(PATH==='n')alpha(.75,()=>{glow(JADE,120,470,170,200,.5);skull(96,430,4.2,'#8ff0c4','#0a2a22',1,-1);crownAt(94,372,2.6)});else if(PATH==='d')dragonHead(150,470,1.15,t,{d:1,eye:1,jaw:.06+.05*Math.sin(t)});else alpha(.8,()=>{glow(AZURE,90,580,130,170,.7);who2('vell',84,676,1.24,-1,t)})}
+ if(a.ghost){if(PATH==='n')alpha(.75,()=>{glow(JADE,120,470,170,200,.5);at(96,430,-4.2,4.2,()=>malkethFace(1,.2,true));crownAt(94,372,2.6)});else if(PATH==='d')dragonHead(150,470,1.15,t,{d:1,eye:1,jaw:.06+.05*Math.sin(t)});else alpha(.8,()=>{glow(AZURE,90,580,130,170,.7);who2('vell',84,676,1.24,-1,t)})}
  if(a.fox){at(70,676,1.2,1.2,()=>{oval(0,-14,20,9,'#d9703a');poly([[14,-18],[34,-24],[24,-10]],'#d9703a');poly([[16,-24],[19,-34],[23,-23]],'#d9703a');poly([[28,-20],[38,-18],[27,-13]],'#fff0dc');line([[-10,-8],[-12,0]],'#5c2d1f',4);line([[10,-8],[11,0]],'#5c2d1f',4);const w=Math.sin(t*2)*6;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-34,-16,-44,-34+w);g.quadraticCurveTo(-20,-34,-14,-16);g.fillStyle='#e8864a';g.fill();disc(-42,-33+w,4,'#fff0dc');disc(25,-20,1.5,'#1d1218')})}
  ground(690,'#120f17')};
 // ---- the sickroom

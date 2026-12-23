@@ -103,6 +103,10 @@ const FIGURE={
  perrin:new Path2D('M-11 -116 C-12 -124 -5 -131 4 -130 Q15 -130 16 -122 Q12 -124 7 -122 Q4 -116 0 -117 Q-1 -112 -5 -107 Q-11 -110 -11 -116Z'),
  edric:new Path2D('M-13 -116 C-15 -125 -4 -133 6 -130 Q14 -130 16 -121 Q10 -124 4 -120 C0 -117 -3 -111 -2 -106 L-1 -97 Q-6 -92 -14 -94 Q-9 -101 -13 -116Z'),
  edricBeard:new Path2D('M-1 -112 Q2 -106 6 -108 Q10 -110 13 -107 Q17 -103 14 -99 L10 -92 L6 -90 Q7 -94 3 -95 Q-3 -99 -1 -112Z'),
+ vell:new Path2D('M-12 -117 Q-13 -124 -7 -128 Q-4 -132 4 -129 Q10 -132 16 -125 L13 -119 Q5 -124 1 -117 L-3 -113 L-5 -104 Q-11 -107 -12 -117Z'),
+ vellBeard:new Path2D('M-2 -112 Q0 -106 6 -107 Q11 -110 15 -105 Q17 -101 13 -95 L5 -87 Q4 -92 -3 -95 Q-6 -102 -2 -112Z'),
+ vellCollar:new Path2D('M-15 -97 Q-7 -93 -2 -94 L4 -85 L11 -96 L17 -93 L12 -82 L5 -71 L-2 -77 L-11 -88Z'),
+ adultLid:new Path2D('M7.9 -114.2 Q10.05 -115.8 12.15 -114.45'),
  edricCrown:new Path2D('M-11 -127 L-15 -138 L-6 -133 L-1 -141 L5 -133 L14 -140 L13 -128 Q0 -130 -11 -127Z'),
  perrinMantle:new Path2D('M-16 -96 Q-1 -101 11 -95 Q17 -91 18 -86 L5 -77 Q-8 -79 -22 -86Z'),
  edricMantle:new Path2D('M-16 -96 Q-3 -101 13 -96 L20 -88 Q11 -81 2 -82 L-3 -67 L-9 -83 L-22 -88Z'),
@@ -146,7 +150,8 @@ function paintedFace(style,skin,hair,o){
  figureFill(FIGURE.cheek,'rgba(107,52,52,.27)');
  oval(-.3,-111.6,2.5,3.2,skin,-.19);
  figureLine(FIGURE.earMark,ink,.75);
- if(figure==='edric')figureFill(FIGURE.edricBeard,figurePaint(-2,-108,11,-97,[[0,'#817777'],[.56,beard],[1,'#f0dbc0']]));
+ if(figure==='vell')figureFill(FIGURE.vellBeard,figurePaint(-4,-105,13,-97,[[0,'#88878d'],[.55,beard],[1,'#faf0d9']]));
+ else if(figure==='edric')figureFill(FIGURE.edricBeard,figurePaint(-2,-108,11,-97,[[0,'#817777'],[.56,beard],[1,'#f0dbc0']]));
  else if(beard)figureFill(FIGURE.jawHair,figurePaint(0,-113,8,-94,[[0,beard],[.8,'#513439'],[1,beard]]));
  else if(style==='king')figureFill(FIGURE.stubble,'rgba(53,29,32,.61)');
  if(style==='hood'){
@@ -158,7 +163,7 @@ function paintedFace(style,skin,hair,o){
  }else if(style==='helm'){
    figureFill(FIGURE.helm,figurePaint(-11,-105,8,-128,[[0,'#394452'],[.5,'#727e86'],[.77,'#b2b9b2'],[1,'#697880']]));
    figureLine(FIGURE.helmRim,'rgba(229,222,196,.68)',1.25);
- }else{
+ }else if(style!=='bald'){
    const hairPaint=figure==='edric'||figure==='perrin'?figurePaint(-10,-115,11,-128,[[0,soften(hair,ink,.53)],[.58,hair],[1,light]]):hair;
    figureFill(FIGURE[style]||FIGURE.youth,hairPaint);
    figureLine(FIGURE.hairLight,figure==='nan'?'rgba(255,233,205,.78)':'rgba(240,178,128,.28)',1.2);
@@ -171,9 +176,13 @@ function paintedFace(style,skin,hair,o){
  }
  if(style!=='helm')line([[6.8,-117.1],[9.2,-118],[12,-117.5]],soften(hair,skin,.42),1.15);
  if(tear)line([[8,-113.9],[10.4,-112.8],[12.8,-113.8]],soften(hair,ink,.34),1.35);
- else{
+ else if(['boy','child','wick','youth'].includes(figure)){
    oval(10.25,-113.75,2.35,1.8,'#32262b',-.12);
    disc(10.95,-114.4,eye?1.15:.78,eye||'#f6dac0');
+ }else{
+   oval(10.26,-113.68,1.78,1.18,'#32262b',-.12);
+   figureLine(FIGURE.adultLid,soften(hair,'#352830',.72),.72);
+   disc(10.73,-113.94,eye?.87:.5,eye||'#f4d8b9');
  }
  if(tear)line([[11,-111],[12,-107]],'#cde5ed',1.2);
  if(figure==='nan'){
@@ -269,6 +278,11 @@ function person(x,y,s,o,t=0){
        line([[-17,-88],[-9,-85],[-3,-71],[2,-84],[15,-87]],rim,1.6);
        line([[-8,-60],[-7,-43],[-11,-25]],soften(cloth,rim,.65),2);
        disc(-3,-75,2.9,'#cda76d');disc(-2.6,-75.5,1.25,'#82444a');
+     }
+     if(o.figure==='vell'){
+       figureFill(FIGURE.vellCollar,figurePaint(-11,-96,16,-81,[[0,'#324e70'],[.61,'#5077a0'],[1,'#789cb9']]));
+       line([[-10,-91],[4,-75],[14,-90]],'#d2d8cf',1.5);
+       disc(4,-81,2.05,'#bf9a68');
      }
      brush(-32-broad,-104,68+broad*2,108,.23);
    }else{
@@ -479,6 +493,27 @@ function dead(x,y,s,d,e,t,ph=0,o={}){
      glow(o.eye?WHITE:JADE,2,yy+1,20,14,a*.76);
    }
  });
+}
+const MALKETH={
+ cloak:new Path2D('M-43 4 C-45 -25 -43 -57 -39 -72 Q-29 -94 -15 -103 Q4 -113 21 -103 Q40 -91 43 -66 L49 3 Q32 4 24 -4 Q15 7 1 -2 Q-11 7 -22 -2 Q-31 6 -43 4Z'),
+ collar:new Path2D('M-27 -108 Q-13 -96 2 -98 Q18 -98 28 -108 L35 -81 Q18 -78 3 -69 Q-11 -81 -34 -83Z'),
+ skull:new Path2D('M-17 -10 C-20 -24 -11 -29 1 -29 Q18 -28 20 -14 L17 -2 Q12 2 12 7 L9 16 Q3 21 -7 17 L-12 9 L-13 2 Q-18 -1 -17 -10Z'),
+ leftSocket:new Path2D('M-15 -12 Q-8 -12 -3 -7 L-5 -1 Q-13 2 -15 -4Z'),
+ rightSocket:new Path2D('M3 -7 Q8 -13 16 -13 L15 -4 Q11 1 5 -1Z'),
+};
+function malkethFace(eyes,flare,spectral=false){
+ const bone=spectral?'#82c1a4':'#b6b8a3', rim=spectral?'#beecd5':'#dbd8bc';
+ figureFill(MALKETH.skull,figurePaint(-16,-3,16,-11,[[0,'#526a61'],[.42,bone],[.74,rim],[1,bone]]));
+ figureFill(MALKETH.leftSocket,'#101d20');figureFill(MALKETH.rightSocket,'#101d20');
+ line([[-14,-15],[-8,-14],[-3,-10]],rim,1.2);
+ line([[3,-10],[8,-15],[15,-16]],rim,1.2);
+ poly([[-3,3],[0,-4],[3,2],[1,6]],'#253733');
+ line([[-10,5],[-7,9],[2,11],[10,7]],'#465c50',1.7);
+ for(let i=0;i<4;i++)line([[-6+i*3.7,10],[-6+i*3.7,14]],'#607268',.85);
+ if(eyes>.02)for(const x of[-8,9]){
+   alpha(eyes,()=>oval(x,-6.7,2.05,1.43,'#e8fff3',x*.028));
+   glow(JADE,x,-6.7,13+flare*16,10+flare*12,eyes*.68);
+ }
 }
 const skull=(x,y,s,c,k,e=0,d=1)=>at(x,y,s*d,s,()=>{disc(0,-7,9,c);box(-4,-3,11,8,c);disc(4.6,-7,2.8,k);disc(-2,-7,2.6,k);line([[-1,2],[-1,5]],k,1.2);line([[2.5,2],[2.5,5]],k,1.2);if(e)glow(JADE,3,-7,12,10,e)});
 function tent(x,y,w,h,c,l){poly([[x-w,y],[x,y-h],[x+w,y]],c);poly([[x-w,y],[x,y-h],[x-w*.35,y]],l);poly([[x-w*.02,y],[x,y-h*.72],[x+w*.3,y]],'#160d14')}
@@ -826,17 +861,21 @@ lich(t,a){const e=ez(a.eyes||0),c=ez(a.crown||0),f=ez(a.flare||0),le=ez(a.lean||
  // the king
  if(crypt)oval(79,565,77,10,'rgba(9,15,18,.48)');
  at(76,crypt?548:584,crypt?1.49:1.72,crypt?1.49:1.72,()=>{const sl=c,b=Math.sin(t*.9)*.8*(1-c);g.translate(-le*10,sl*18);
-  const cloak=g.createLinearGradient(-45,-54,46,-52);
-  cloak.addColorStop(0,'#456259');cloak.addColorStop(.25,'#263c3d');cloak.addColorStop(.52,'#334d44');cloak.addColorStop(1,'#152828');
-  poly([[-46,2],[-38,-74],[-20,-104],[22,-104],[40,-74],[48,2],[30,-8],[14,4],[0,-6],[-16,4],[-30,-8]],cloak);
-  poly([[-46,2],[-38,-74],[-20,-104],[-10,-100],[-22,-60],[-26,-2]],'#39514b');
-  for(const x of[-24,-9,13,29])line([[x*.61,-81],[x*.82,-44],[x,-4]],'#1b3034',2.2);
-  poly([[-18,-67],[0,-62],[20,-69],[35,-34],[21,-32],[3,-45],[-11,-37],[-29,-34]],'#344939');
-  line([[-26,-35],[-10,-39],[3,-47],[20,-33],[32,-36]],'#607366',1.2);
-  for(let i=0;i<4;i++)line([[-9+i,-84+i*9],[11-i,-84+i*9]],'#8fae9c',2.6);
-  line([[-28,-84],[-44,-48],[-40+0*sl,-30]],'#1d3a3c',12);line([[30,-84],[46,-48],[42,-30]],'#1d3a3c',12);for(const x of[-40,42])for(let i=0;i<4;i++)line([[x-5+i*3.4,-28],[x-7+i*4,-14]],'#c9d3bb',2.2);
-  at(-2-le*6,-118+b+sl*16,1,1,()=>{g.rotate(-le*.14+sl*.5);disc(0,-6,16,'#d5dcc4');poly([[-15,-2],[13,-2],[9,17],[-9,17]],'#d5dcc4');disc(5,-6,16,'#d5dcc4');poly([[10,-20],[21,-6],[12,16],[6,16]],'#8fae9c');disc(-7,-5,4.8,'#0a1719');disc(7,-5,4.8,'#0a1719');poly([[-2,3],[0,-2],[3,3]],'#0a1719');for(let i=0;i<5;i++)line([[-7+i*3.6,9],[-7+i*3.6,15]],'#0a1719',1.2);
-   if(e>.02){alpha(e,()=>{disc(-7,-5,2.3,'#e8fff3');disc(7,-5,2.3,'#e8fff3')});glow(JADE,-7,-5,13+f*16,10+f*12,e*.68);glow(JADE,7,-5,13+f*16,10+f*12,e*.68)}
+  const cloth=figurePaint(-45,-68,46,-64,[[0,'#354b46'],[.38,'#283d3c'],[.68,'#52685a'],[1,'#304845']]);
+  figureFill(MALKETH.cloak,cloth);
+  g.save();g.clip(MALKETH.cloak);brush(-48,-108,96,115,.52);g.restore();
+  figureFill(MALKETH.collar,figurePaint(-24,-94,27,-87,[[0,'#263c3c'],[.63,'#738471'],[1,'#435a50']]));
+  line([[-30,-83],[-12,-79],[3,-71],[17,-77],[30,-82]],'#9c9976',1.6);
+  for(const x of[-25,-12,14,30])line([[x*.57,-72],[x*.88,-46],[x,-4]],'#213638',2);
+  oval(3,-71,4.3,5.2,'#827b58',.18);disc(4,-72,1.7,'#adbb90');
+  for(const d of[-1,1])at(d*41,-27,d,1,()=>{
+    line([[0,5],[4,-18],[-4,-41]],'#213939',13);
+    line([[3,-24],[3,-13],[0,-5]],'#53685d',2.1);
+    oval(0,1,5.8,5.4,'#819285');
+    for(let i=0;i<3;i++)line([[-3+i*3.1,1],[-4+i*3.3,10],[-1+i*3.4,14]],'#b6b79d',1.55);
+  });
+  at(-2-le*6,-118+b+sl*16,1,1,()=>{g.rotate(-le*.14+sl*.5);
+   malkethFace(e,f);
    if(c<.5){at(0,-19,1.35,1.2,()=>crownAt(0,0,1));glow(JADE,0,-32,40,30,.4+.4*f)}})});
  if(f)glow(JADE,76,380,420,360,.3*f*(1-c));
  if(!crypt){
