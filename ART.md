@@ -25,3 +25,10 @@ The first pass reviewed all 27 scene canvases in the phone frame. Interiors
 with big flat rectangles and minute figures needed the most work: home,
 bedchamber, palace and nursery. The original crypt and title scene already had
 a clear focal point. The maps' tight labels and hit areas need to stay fixed.
+
+Chapter one uses paintings for the cottage, gate valley by day and before dawn,
+ruined temple and title, burned valley, Malketh's chamber, snow line, Vharis's
+hoard, sea approach, floating courtyard and wizard study. The moving stairs,
+guard corridor, river camp and modest throne hall use canvas so their depth,
+light and silhouettes can respond to the scene. Keep the door and portcullis
+frames aligned to the live props across the crop.
