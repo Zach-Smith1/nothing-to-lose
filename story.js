@@ -69,7 +69,7 @@ wake:{scene:'field',title:'Left for dead',art:{stones:0,rise:0},lines:[
   ['',"It takes you a while to understand who.",{rise:1}],
   ['',"The lamps are being lit up in the keep. You wait for someone to come out and help. Nobody does."],
   ['',"So you do it yourself."]],
- act:{type:'tap',n:10,key:'stones',label:"Lay a stone",say:{3:"The ground is full of rocks, and you don't have a shovel. You keep going.",6:"Your hands start to bleed. You keep going.",9:"You don't know when to quit."},sfx:'stone'},next:'graves'},
+ act:{type:'tap',n:4,key:'stones',label:"Lay a stone",say:{1:"The ground is full of rocks, and you don't have a shovel. You keep going.",2:"Your hands start to bleed. You keep going.",3:"You don't know when to quit."},sfx:'stone'},next:'graves'},
 graves:{scene:'field',lines:[
   ['',"Two graves, side by side, the way they sat at supper."],
   ['',"You sit down next to them and wait to be afraid. You're fifteen, and you're alone, and it's the middle of the night. It ought to come any minute."],

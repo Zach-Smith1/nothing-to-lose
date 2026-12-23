@@ -82,7 +82,7 @@ const when=()=>`${SEASON[c4()]}, year ${1+Math.floor(C().t/4)}`, c4=()=>C().t%4;
 function main(){const c=C();selected=null;view(null);st.node='cmap';
  const m=c.marched?null:"one move against another land", h=c.homed?null:"one order for your own lands", left=[m,h].filter(Boolean);
  const text=c.war&&c.t===c.war?`The King's army is on its way. This is your last season to get ready. ${left.length?'You can still give '+listOf(left)+'.':'Your orders are given.'}`:left.length?`You can give ${listOf(left)} this season. Tap a land to see what you can do there.`:"Your orders are given. End the season when you're ready.";
- G.panel(when(),text,c.report,[{t:"The lands",go:()=>card(c.marched?Object.keys(c.own)[0]:near()[0]||'king')},{t:"Your realm",go:realm},{t:"End season",go:endSeason,main:!left.length}],null,'tri')}
+ G.panel(when(),text,c.report,[{t:"The lands",go:()=>card(firstLand())},{t:"Your realm",go:realm},{t:"End season",go:endSeason,main:!left.length}],null,'tri')}
 function card(k){const c=C(),L=LAND[k],o=c.own[k];if(!L)return main();selected=k;view(k);const order=Object.keys(LAND),nx=order[(order.indexOf(k)+1)%order.length],nav=[{t:"Next land",go:()=>card(nx),small:1},{t:"Back",go:main,small:1}];
  if(o){const facts=o.how==='dest'?["Nobody lives here now."]:[`${MOODW[o.mood]}. ${n0(ppl(k)*1000)} people. ${Math.max(0,Math.round(L.gold*RATE[o.mood]))} gold a season.`],b=[];
   if(o.how!=='dest'){const gr={...P().grow};if(gr.cost)gr.cost+=8*(c.fed||0);const why=c.homed?"You've given your order for this season":null,gw=why||(gr.once&&c.grown[k]?"You've already done this here":gr.off&&gr.off(c,k))||(gr.cost&&st.gold<gr.cost?`You need ${gr.cost} gold`:null),gain=gr.gain(k);
@@ -92,19 +92,29 @@ function card(k){const c=C(),L=LAND[k],o=c.own[k];if(!L)return main();selected=k
    const fw=why||(o.mood>2?"They already love you":st.gold<20?"You need 20 gold":null);
    b.push({t:"Hold a feast",sub:fw||"20 gold. They'll like you more",off:!!fw,go:()=>{st.gold-=20;o.mood=cl(o.mood+1,0,3);st.renown++;home(pick(["There's dancing. You aren't any good at it, and nobody minds.","Somebody's uncle sings all forty verses of a song about a pig.","You're made to judge the pies. It's the hardest decision you've had to make all year."]),k)}});
    const hp=40+15*(c.hired||0),hw_=why||(st.gold<hp?`You need ${hp} gold`:null);b.push({t:"Hire soldiers",sub:hw_||`${hp} gold for 160 living soldiers`,off:!!hw_,go:()=>{st.gold-=hp;c.hired=(c.hired||0)+1;c.levy+=160;home("They come off a ship in Rivermouth, from a country that you've never heard of. They're very professional. They ask you where the bathrooms are.",k)}})}
+  if(b.length&&b.every(x=>x.off))facts.push(c.homed?"Nothing more to do here this season.":"Nothing is open here yet. Each button says what it needs.");
   return G.panel(L.name,typeof L.desc==='function'?L.desc():L.desc,facts,[...b,...nav],k==='valley'?'':o.how==='sway'?'They joined you by choice.':'')}
  if(k==='king')return G.panel(L.name,L.desc(),[c.war?`The King is marching, with ${n0(foeArmy())} soldiers.`:"He'll come to you, when he's worried enough."],nav);
  const D=defNow(k),T=total(),isNear=near().includes(k),facts=[`Ruled by ${L.lord}. ${n0(D)} soldiers. ${n0(ppl(k)*1000)} people. ${L.gold} gold a season.`];
- if(!isNear){facts.push("It doesn't border your lands yet.");return G.panel(L.name,L.desc(),facts,nav)}
+ if(!isNear){facts.push(`It doesn't border your lands yet. Win ${listOf(NEAR[k].filter(j=>j!=='king').map(j=>LAND[j].name))} first.`);return G.panel(L.name,L.desc(),facts,nav)}
+ if(c.sworn[k])facts.push("They've sworn themselves to the King, so you can't talk to them or buy them now.");
+ facts.push(...preview(k));const acts=landActs(k);if(acts.every(x=>x.off))facts.push("Nothing is open here yet. Each button says what it needs.");
+ G.panel(L.name,L.desc(),facts,[...acts,...nav])}
+// what an invasion will cost, before he commits: the range over every plan he might be offered (the same numbers invade() uses)
+function preview(k){const D=defNow(k),T=total(),all=[...P().tactics,TERMS],w=T<D?.08:0,ls=all.map(x=>(x.terms?.12:x.lose)+w),lo=r10(T*Math.min(...ls)),hi=r10(T*Math.max(...ls)),
+ ms=all.map(x=>x.mood),ml=Math.min(...ms),mh=Math.max(...ms),V=["hating you","putting up with you","accepting you","loving you"];
+ return[`An invasion costs you ${lo?lo+' to ':'up to '}${hi} strength, by how you go in.`,`Afterwards they end up ${ml===mh?V[mh]:'anywhere from '+V[ml]+' to '+V[mh]}.`]}
+function landActs(k){const c=C(),L=LAND[k],D=defNow(k),T=total();
  const why=c.marched?"You've already made your move this season":null,weak=T<D*.7?`You need ${n0(Math.ceil(D*.7-T))} more strength`:null,price=L.breadBribe?30:L.bribe;
  const bw=why||(c.sworn[k]?"They've sworn themselves to the King":null)||(L.breadBribe?(!has(c,'west')||c.own.west.how==='dest'?"They want bread. You'd need Westfold":st.gold<30?"You need 30 gold":null):!L.bribe?"This lord can't be bought":st.gold<price?`You need ${price} gold`:null);
  const sworn=c.sworn[k]?"They've sworn themselves to the King":null,shy=st.renown<(MEET[k]||0)?`They won't meet a nobody. You need ${MEET[k]} renown`:null,tw=why||sworn||shy||(c.tried[k]===c.t?"Give them until next season":null);
- if(c.sworn[k])facts.push("They've sworn themselves to the King, so you can't talk to them or buy them now.");
- G.panel(L.name,L.desc(),facts,[
+ return[
   {t:"Talk to them",sub:tw||"Try to win them over",off:!!tw,go:()=>sway(k)},
   {t:L.breadBribe?"Send them bread":"Buy them",sub:bw||(L.breadBribe?"30 gold of wheat":`${price} gold`),off:!!bw,go:()=>bribe(k,price)},
   {t:"Invade",sub:why||weak||`Your ${n0(T)} against their ${n0(D)}`,off:!!(why||weak),go:()=>invade(k)},
-  {t:P().destroy.t,sub:why||weak||P().destroy.sub,off:!!(why||weak),go:()=>destroy(k)},...nav])}
+  {t:P().destroy.t,sub:why||weak||P().destroy.sub,off:!!(why||weak),go:()=>destroy(k)}]}
+// the land "The lands" opens first: one he can act on now, else the first he borders
+function firstLand(){const c=C();if(c.marched)return Object.keys(c.own)[0];const n=near();return n.find(k=>landActs(k).some(x=>!x.off))||n[0]||'king'}
 function home(text,k){const c=C();c.homed=1;c.report=[text];G.sfx('stone');G.hud();G.save();main()}
 function realm(){const c=C(),row=[];for(const k in c.own){const o=c.own[k];row.push([LAND[k].name,o.how==='dest'?'Destroyed':`${MOODW[o.mood]}. ${n0(ppl(k)*1000)} people`])}
  const laws=LAWS.flat().filter(l=>c.law.includes(l.id)).map(l=>[l.t(),l.note()]);
