@@ -4,7 +4,7 @@ import subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 H = Path(__file__).resolve().parent
-jobs = [('old saves', [str(H / 'test_old_saves.py')])]
+jobs = [('old saves', [str(H / 'test_old_saves.py')]), ('phone layout', [str(H / 'test_phone.py')])]
 for p in ('necromancer', 'dragon', 'sorcerer'):
     for part in ('c2season', 'c2war', 'c3half', 'c3court', 'c3feast'): jobs.append((p + ' ' + part, [str(H / 'test_reload.py'), p, part]))
 if '--playthrough' in sys.argv: jobs.append(('playthroughs', [str(H / 'playthrough_bot.py'), '3']))
