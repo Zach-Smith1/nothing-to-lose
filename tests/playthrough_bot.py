@@ -6,14 +6,19 @@ N=int(sys.argv[1]) if len(sys.argv)>1 else 6
 JS="""async([path,style,seed])=>{
  let r=seed;Math.random=()=>{r=(r*16807)%2147483647;return r/2147483647};
  const $=i=>document.getElementById(i),sl=m=>new Promise(f=>setTimeout(f,m));$('name').value='Tam';$('begin').click();
- const pi={necromancer:0,dragon:1,sorcerer:2}[path];let w=0,steps=0,last='',c2=null,w2=0,ch=0,bad=[],picks=0,w1=0;
+ const pi={necromancer:0,dragon:1,sorcerer:2}[path];let w=0,steps=0,last='',c2=null,w2=0,ch=0,bad=[],picks=0,w1=0,tb=0;
  while(steps++<6000){await sl(0);if($('panel').style.visibility==='hidden')continue;
   const txt=$('text').textContent;if(txt!==last){w+=txt.split(/\\s+/).length;last=txt;if(/undefined|\\[object|NaN|\\{\\w+\\}|VO:|function|=>/.test(txt+$('sum').textContent+$('acts').textContent))bad.push(txt.slice(0,90)+' | '+$('acts').textContent.slice(0,90))}
   if(!$('acts').children.length)continue;
   const B=[...$('acts').querySelectorAll('button:not(:disabled)')];if(!B.length){if(st.node==='dyn'||st.node==='cmap')bad.push('STUCK '+txt);await sl(5);continue}
   if(st.node==='cend'){c2={...st.c};w2=w;const t3=B.find(b=>/^Begin chapter three/.test(b.textContent));if(!t3){bad.push('NO CHAPTER THREE');break}t3.click();continue}
   if(st.node==='dend'){const t4=B.find(b=>/^Begin chapter four/.test(b.textContent));if(!t4){bad.push('NO CHAPTER FOUR');break}t4.click();continue}
-  if(st.node==='eend'){if(!st.e||!st.e.on||!/still being written/.test($('panel').textContent))bad.push('BAD CHAPTER FOUR END '+txt.slice(0,80));break}
+  if(st.node==='eend'){const go=B.find(b=>/^Go on to spring/.test(b.textContent));if(go&&st.e&&st.e.t<2){go.click();continue}
+   if(!st.e||!st.e.on||st.e.t<3||!/still being written/.test($('panel').textContent))bad.push('BAD CHAPTER FOUR END '+txt.slice(0,80));break}
+  if(st.e&&st.e.on&&B.some(b=>/^Let it happen/.test(b.textContent))){ // the war table: look at a place and one token, then let it happen
+   if(tb<1){const pl=B.find(b=>/against/.test(b.textContent));tb++;if(pl){pl.click();continue}}
+   B.find(b=>/^Let it happen/.test(b.textContent)).click();tb=0;continue}
+  if(st.e&&st.e.on&&B.some(b=>/^Back to the table/.test(b.textContent))){const tk=B.find(b=>!/^(Back to the table)/.test(b.textContent)&&!/^Ask/.test(b.textContent));if(tb<2&&tk){tb++;tk.click();continue}B.find(b=>/^Back to the table/.test(b.textContent)).click();continue}
   if(st.node==='court'){ // chapter three's menus: fill the council, then spend each turn, courting first for most rulers
    const T=B.map(b=>b.textContent),f=p=>B.find(b=>b.textContent.startsWith(p)),d=st.d,pick=L=>L[Math.floor(Math.random()*L.length)];let q;
    if(f('Let time pass')){const empty=Object.keys(SEATS).some(k=>!d.seats[k]);q=!d.acts?f('Let time pass'):empty?f('Call your council'):style!=='cruel'&&d.wives.length<(style==='war'?3:1)?f('Go courting'):pick(['Hold court','See your family','Call your council','Walk in','Talk to','Go courting'].map(f).filter(Boolean))}

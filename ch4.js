@@ -79,9 +79,14 @@ const SC={
 // ---------- the end of the first part ----------
 function brings(){const e=E();G.sheet("What you're bringing",[["Who's coming",WAR4.champs(e).flatMap(c=>[[c.name,c.who],['',CH4.POW[c.power].line]])],["What you've got",WAR4.brings(e)]])}
 function more(){const e=E(),pk=pickChamps(e.from);st.node='eend';e.pend=null;e.done=1;e.t=Math.max(e.t,1);G.hud();
- G.map(()=>G.panel('Chapter four: the war is coming',`Two men are coming for your crown, and each of them has one of the old powers behind him.`,
-  [`${pk.one.name}. ${CH4.POW[pk.one.power].line}`,`${pk.two.name}. ${CH4.POW[pk.two.power].line}`,'The first part of chapter four ends here. The war itself is still being written.','Everything you decided is saved, and it will count when the war starts: your family, your lords, your people, your gold.'],
-  [{t:"What you're bringing",sub:"And who's coming",go:brings,main:1},{t:"Back to chapter three's end page",sub:'Your save keeps chapter four',go:()=>{e.on=0;st.node='dend';G.hud();COURT.resume()}},{t:'Start from the beginning',sub:'Try another path',go:G.restart}]),'palace',G.names({sit:1,day:.9,v:'none'}));G.save()}
+ const back={t:"Back to chapter three's end page",sub:'Your save keeps chapter four',go:()=>{e.on=0;st.node='dend';G.hud();COURT.resume()}},restart={t:'Start from the beginning',sub:'Try another path',go:G.restart};
+ const bring={t:"What you're bringing",sub:"And who's coming",go:brings,main:e.t<2};
+ if(e.t<2)G.map(()=>G.panel('Chapter four: the war is coming',`Two men are coming for your crown, and each of them has one of the old powers behind him.`,
+  [`${pk.one.name}. ${CH4.POW[pk.one.power].line}`,`${pk.two.name}. ${CH4.POW[pk.two.power].line}`,'Everything you decided is saved, and it will count when the war starts: your family, your lords, your people, your gold.',`You have ${U.n0(st.gold)} gold, ${e.lords} with the lords, ${e.people} with the people.`],
+  [{t:'Go on to spring',sub:`${pk.one.name} rises first`,go:()=>WAR4T.begin(2),main:1},{...bring,main:0},back,restart]),'palace',G.names({sit:1,day:.9,v:'none'}));
+ else G.map(()=>G.panel('Chapter four: the war so far',WAR4T.summary(e),
+  ['The first three seasons of the war end here. The rest of it is still being written: the talk with each champion, the winter, and the gate.','Everything you decided is saved, and it will count when the war goes on.'],
+  [{t:'Where things stand',sub:'Lands, people, and who has been taken',go:()=>WAR4T.stand(),main:1},{...bring,main:0},back,restart]),'palace',G.names({sit:1,day:.9,v:'none'}));G.save()}
 
 // ---------- the queue ----------
 const EXEC4={
