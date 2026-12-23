@@ -101,6 +101,16 @@ const PEOPLE_PAINT={
   'corin-boy':{facing:1,height:130,layer:standingCrown(130)},
   'corin-youth':{facing:1,height:138,layer:standingCrown(138)},
   'corin-adult':{facing:1,height:145,layer:standingCrown(145)},
+  'corin-boy-lantern':{facing:1,rect:[-43,-129,77,129],layer:lanternLight(26,-64)},
+  'corin-lantern':{facing:1,rect:[-54,-143,96.9,143],layer:lanternLight(36,-68)},
+  'corin-toast':{facing:1,height:145,layer:standingCrown(145)},
+  'corin-youth-toast':{facing:1,height:138,layer:standingCrown(138)},
+  'corin-court':{facing:1,rect:[-29,-121,78.7,121],feet:21,layer:c=>paintedCrown(-2,-114,.9,c)},
+  'corin-youth-court':{facing:1,rect:[-26,-117,71.5,117],feet:18,layer:c=>paintedCrown(1,-110,.88,c)},
+  'corin-kneel':{facing:1,rect:[-54,-104,104.9,104],feet:4,layer:standingCrown(104)},
+  'corin-sickbed':{facing:1,rect:[-43,-105,88.1,105],feet:14,layer:standingCrown(105)},
+  'corin-youth-sickbed':{facing:1,rect:[-43,-104,93.9,104],feet:7,layer:c=>paintedCrown(8,-98,.88,c)},
+  'corin-market':{facing:1,rect:[-39,-143,75.5,143],layer:lanternLight(30,-68)},
   vell:{facing:-1,height:143},
   'vell-seated':{facing:-1,height:117},
   maren:{facing:1,height:131},
@@ -132,6 +142,9 @@ const PEOPLE_PAINT={
   'empty-armor':{facing:1,height:183,layer:visorLight(.7,-150,AZURE)},
   'living-guard':{facing:1,height:172},
 };
+function lanternLight(x,y){
+  return (_,t)=>glow(LAMP,x,y,34,32,.32+.06*Math.sin(t*7));
+}
 function paintedPerson(name,x,y,s,d,t,ph=0,effect=0,walk=0){
   const figure=PEOPLE_PAINT[name];
   if(!figure)return false;
@@ -540,7 +553,8 @@ function livingSoldier(x,y,s,d,t,ph,{colors,walk=0,cap=false,pennant=false}){
 // the hero, in his red coat
 function hero(x,y,s,o,t){
  const standing=(!o.pose||o.pose==='stand'||o.pose==='run')&&!o.nocoat&&!o.hood&&!o.lamp&&!o.arm&&!o.bow&&!o.held;
- const sprite=o.sprite||(standing&&(ADULT?'corin-adult':st.c?'corin-youth':'corin-boy'));
+ const sprite=o.sprite||(o.hood&&o.lamp?(st.c?'corin-lantern':'corin-boy-lantern'):
+   standing&&(ADULT?'corin-adult':st.c?'corin-youth':'corin-boy'));
  if(sprite&&paintedPerson(sprite,x,y,s,o.d||1,t,3,o.cr,o.walk||(o.pose==='run'?1:0)))return;
  const c=o.cr||0, age=ADULT?'king':st.c?'youth':'boy';
  const coat=[mx(ADULT?'#8e303d':'#a84243','#5e2530',c*.54),mx('#622b35','#2c1725',c*.67),mx('#db8a63',look().lit,c*(PATH==='n'?.67:.46))];
@@ -1173,7 +1187,7 @@ throne(t,a){const s=ez(a.sit||0),b=ez(a.bram||0),kn=ez(a.bkneel||0),su=ez(a.sun|
  // dais and chair
  poly([[-14,668],[8,636],[172,636],[194,668]],'#453039');box(8,636,164,5,mx('#8a6a62','#f0b878',su));
  poly([[48,636],[42,400],[62,372],[90,392],[118,372],[138,400],[132,636]],'#3a2228');poly([[48,636],[42,400],[62,372],[64,400],[56,410],[60,636]],mx('#8a5a4a','#e8a060',su));box(58,560,66,20,'#8c2f3f');for(const x of[42,122])box(x,528,18,12,'#5a3634');seal(90,430,1.1,'#5c2430','#d9b27c');
- if(s<.5)hero(-60+s*180,668,1.14,{d:1,cr:1,walk:s>.02?1:0},t);else hero(92,634,1.26,{d:-1,cr:1,pose:'sit',arm:[[14,-64],[24,-52]]},t);
+ if(s<.5)hero(-60+s*180,668,1.14,{d:1,cr:1,walk:s>.02?1:0},t);else hero(92,634,1.26,{d:-1,cr:1,sprite:ADULT?'corin-court':'corin-youth-court',pose:'sit',arm:[[14,-64],[24,-52]]},t);
  if(su)glow(WHITE,70,560,190,170,.45*su);
  // Bram
  if(bd>.5)dead(-104,674,1.02,1,1,t,.3,{c:'#1c2a35',b:'#3b4a5c',l:'#a3b7bd',noshield:1,hood:0,crest:'#5f7588'});

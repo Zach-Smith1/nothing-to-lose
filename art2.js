@@ -196,7 +196,11 @@ SCENES.bed=(t,a)=>{box(-hw-5,-900,hw*2+10,2600,'#241c28');const G=g.createRadial
  }
  if(a.risen)dead(150,664,.01,1,0,t);box(-10,590,34,5,'#5a3630');line([[-4,594],[-4,648]],'#5a3630',5);line([[18,594],[18,648]],'#5a3630',5);box(3,570,8,20,'#efe3cc');glow(LAMP,7,560,150,150,.6+.05*Math.sin(t*7));poly([[4,568],[7,554+Math.sin(t*9)*2],[10,568]],'#fff0b8');
  if(a.young)hero(-131,667,1.16,{d:1,cr:0,bow:.19},t);
- else hero(-52,668,1.2,{d:1,cr:1,pose:'sit',bow:.35,arm:[[20,-58],[44,-60]]},t);box(-76,628,46,7,'#5a3630');line([[-70,634],[-72,664]],'#5a3630',5);line([[-38,634],[-36,664]],'#5a3630',5);ground(690,'#120f17')};
+ else{
+   box(-76,628,46,7,'#5a3630');line([[-70,634],[-72,664]],'#5a3630',5);line([[-38,634],[-36,664]],'#5a3630',5);
+   hero(-52,668,1.2,{d:1,cr:1,sprite:ADULT?'corin-sickbed':'corin-youth-sickbed',pose:'sit',bow:.35,arm:[[20,-58],[44,-60]]},t);
+ }
+ ground(690,'#120f17')};
 // ---- the eight lands. a.k picks one; battle, burn and fled change it
 const LANDS=['west','river','high','fen','abbey','snow','east','king'];
 const LORD={west:'hessa',river:'nine',high:'crane',fen:'quill',abbey:'lucan',snow:'torva',east:'ysmay',king:'king'};
