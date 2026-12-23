@@ -124,6 +124,9 @@ function figurePaint(x0,y0,x1,y1,stops){
  for(const [stop,color] of stops)fill.addColorStop(stop,color);
  return fill;
 }
+// part way from one color to another; unlike mx it also takes the rgb() colors mx gives back
+const rgbOf=c=>c[0]==='#'?hex(c):c.match(/\d+/g).map(Number);
+const soften=(a,b,k)=>{const p=rgbOf(a),q=rgbOf(b);return`rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*k)).join()})`};
 const figureFill=(path,paint)=>{g.fillStyle=paint;g.fill(path)};
 const figureLine=(path,paint,width)=>{
  g.strokeStyle=paint;g.lineWidth=width;g.lineCap='round';g.stroke(path);
@@ -199,7 +202,7 @@ function person(x,y,s,o,t=0){
      g.closePath();
    };
    torso();
-   g.fillStyle=painted?figurePaint(-width,-78,width,-54,[[0,shade],[.47,cloth],[.71,cloth],[.94,rim],[1,shade]]):cloth;
+   g.fillStyle=painted?figurePaint(-width-7,-70,width+9,-66,[[0,shade],[.42,cloth],[.72,cloth],[1,soften(cloth,rim,.5)]]):cloth;
    g.fill();
    g.save();g.clip();
    if(painted){
@@ -250,7 +253,7 @@ function person(x,y,s,o,t=0){
    if(painted){
      const elbow=hand.length>1?hand[hand.length-2]:[hx-4,hy-8];
      const arm=g.createLinearGradient(0,-94,15,hy+10);
-     arm.addColorStop(0,rim);arm.addColorStop(.36,cloth);arm.addColorStop(1,shade);
+     arm.addColorStop(0,soften(cloth,rim,.45));arm.addColorStop(.42,cloth);arm.addColorStop(1,shade);
      g.beginPath();g.moveTo(-1,-88+breath);
      g.quadraticCurveTo(11,-101+breath,15,-84+breath);
      g.quadraticCurveTo(elbow[0]+6,elbow[1]-3,hx+5,hy-3);
