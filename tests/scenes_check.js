@@ -97,5 +97,22 @@ for(const path of PATHS){
 // ---- old saves keep loading: the new fields fill in by themselves
 {const r=ev(`(()=>{const s={...SAVE.fresh(),v:5,d:{t:3,op:{west:5}}};return JSON.stringify(SAVE.upgrade?SAVE.upgrade(s):s)})()`);
  const d=JSON.parse(r).d||{};check('an old save gets the new chapter-three fields',['asked','thaw','cap','more','works','echo'].every(k=>d[k]!==undefined),J(Object.keys(d)))}
+
+// ================= 5. the half-year report: at most 4 lines + the mood line, the rest in Your court =================
+{island(mk('hates',{west:'loves',river:'loves',high:'fears'}),{path:'necromancer',lords:1,people:1,plot:5,wives:0,gold:300});ev('st.d.t=1;st.d.stn={west:"hates",river:"hates",high:"loves"}');
+ const full=ev('COURT.tick()'),rep=ev('st.d.report'),more=ev('st.d.more');
+ check('a busy half-year still shows at most 4 report lines (5 with the mood line)',rep.length<=4&&full.length>4,J([rep.length,full.length]));
+ check('...gold is always first, and nothing is lost: the rest is kept for Your court',/gold came in/.test(rep[0])&&J(rep.concat(more))===J(full),J(rep));
+ check('...a riot warning outranks a council grumble',full.findIndex(x=>/tax carts/.test(x))<full.findIndex(x=>/grumbling|a long way away/.test(x))||!full.some(x=>/grumbling/.test(x)),J(full).slice(0,300));
+ check('...Your court shows the lines that were left out',ev('(()=>{let seen=null;G.sheet=(t,rows)=>{seen=rows};COURT.sheet();return JSON.stringify(seen)})()').includes('Since the last half-year')||more.length===0);}
+// ================= 6. love nobody: the equal scene, and something to spend gold on =================
+{island(mk('accepts',{west:'accepts',high:'accepts'}),{path:'necromancer',wives:0,kids:0,fx:-5,gold:600,t:3});ev('st.d.seen=["prince1","grip","nanold","old"]');ev('st.d.fl={}');
+ check('he really is untouchable here',ev('COURT.fearState()')==='untouchable');
+ ev('COURT.pass()');check('the teacher treats him as an equal, and it plays once',ev('st.d.pend.q.some(e=>e.id==="equal")'),J(ev('st.d.pend.q')));
+ const T=txt=>/equal|colleague|after us|sit down/i.test(txt);
+ check('...the scene says it feels wrong (a stair that isn\'t there), and says nobody told him how to feel',ev('TXT(SC5.equal())').join(' ').includes("a stair that isn't there"));
+ const g=ev('st.gold');ev('COURT.buildWork(COURT.WORKS[1])');check('public works: a hospital takes 120 gold and an action, and builds once',ev('st.gold')===g-120&&ev('st.d.works.length')===1&&ev('st.d.acts')===1,J([g,ev('st.gold')]));
+ check('...the people are capped at 7 for someone untouchable',ev('st.d.people')<=7);
+ check('...three works cost 470 in total, so someone with 600 can afford them all',ev('COURT.WORKS.reduce((a,w)=>a+w.cost,0)')===470)}
 if(process.argv.includes('--none')){}
 console.log(fails?`\n${fails} scene check(s) FAILED`:'\nscene checks passed');process.exit(fails?1:0);

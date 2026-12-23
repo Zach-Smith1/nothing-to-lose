@@ -194,7 +194,7 @@ function main(){const d=D();st.node='court';d.at='main';const left=d.acts,sum=[.
 const spend=()=>{D().acts--;D().report=[]};
 const landRows=()=>Object.keys(st.c.own).filter(k=>k!=='king').map(k=>{const w=st.c.own[k];return[LNAME(k),w.how==='dest'?WONTEXT.dest:`${STANCE[stance(k)]||'Puts up with you'}. ${WONTEXT[w.how]||''}`.trim()]});
 function sheet(){const d=D(),c=st.c,row=[['Gold',U.n0(st.gold)],['The lords',mood(d.lords)],['The people',mood(d.people)],['Your fear',`${fear()}${fearTag()?' \u00b7 '+fearTag():''}`],['',FEARTEXT[fearState()]],...bandText(),['Your courage',d.courage<=2?"You haven't needed much of it lately":d.courage<=5?"You're learning":"You're frightened, and you do it anyway"]];
- G.sheet("Your court",[["How it works",[["","The more you love, the more you're afraid of losing. If your fear gets bigger than your courage, your power starts to slip."],["","You can get rid of fear by getting rid of what you're afraid to lose. Or you can face it, and grow braver. Something's coming, and you'll need to be one or the other."]]],["Where things stand",row],["The lands",[...landRows(),...(d.t>0&&plotMove().key?[["",plotText(plotMove().key)]]:[])]],
+ G.sheet("Your court",[["How it works",[["","The more you love, the more you're afraid of losing. If your fear gets bigger than your courage, your power starts to slip."],["","You can get rid of fear by getting rid of what you're afraid to lose. Or you can face it, and grow braver. Something's coming, and you'll need to be one or the other."]]],["Where things stand",row],...(d.more&&d.more.length?[["Since the last half-year",d.more.map(x=>["",x])]]:[]),["The lands",[...landRows(),...(d.t>0&&plotMove().key?[["",plotText(plotMove().key)]]:[])]],
   ["Your council",Object.keys(SEATS).map(k=>[SEATS[k].t,seat3(k)?seat3(k).name:'Nobody'])],["Your family",[...d.wives.map(k=>[SUITORS[k].name,'Your wife']),...d.kids.map(k=>[k.name,k.sex==='girl'?'Your daughter':'Your son']),...(F3('wickHeir')?[['Wick','Your heir']]:[]),...(nanThere()?[['Nan','In the kitchen']]:[])].concat(!d.wives.length&&!d.kids.length&&!nanThere()&&!F3('wickHeir')?[['Nobody yet','']]:[])]])}
 
 // ---------- things to do ----------
@@ -203,12 +203,20 @@ function walkCity(){const d=D(),help=walkHelps();spend();let i=d.walks.length>=W
  U.apply({heart:d.walks.length%2,...(help?{people:1}:{})});if(!help){const r=rumor();if(r)say.push(r)}d.did.walk=(d.did.walk||0)+1;d.jl.walk=d.t;story('market',{},say,()=>hub(),U.chip(a,U.nums()))}
 function talk(){const d=D(),t=TALK3()[d.talk++];spend();scene({...t,scene:'tower',art:{lights:.9,ghost:1}},()=>hub())}
 // council
-function council(){const d=D();G.panel("Your council",Object.keys(SEATS).some(k=>!seat3(k))?"There are empty chairs at the table. Choosing someone doesn't take up any of your time.":"They all stand up when you come in. You keep asking them not to.",[],[...Object.keys(SEATS).map(k=>{const p=seat3(k);return{t:SEATS[k].t,sub:p?p.name:`Empty. ${SEATS[k].does}`,go:()=>seat(k)}}),{t:"The lands",sub:"Feast one",go:lands},{t:"Back",go:main,small:1}])}
+function council(){const d=D();G.panel("Your council",Object.keys(SEATS).some(k=>!seat3(k))?"There are empty chairs at the table. Choosing someone doesn't take up any of your time.":"They all stand up when you come in. You keep asking them not to.",[],[...Object.keys(SEATS).map(k=>{const p=seat3(k);return{t:SEATS[k].t,sub:p?p.name:`Empty. ${SEATS[k].does}`,go:()=>seat(k)}}),{t:"Public works",sub:"Something to spend your gold on",go:works},{t:"The lands",sub:"Feast one",go:lands},{t:"Back",go:main,small:1}])}
 function seat(k){const d=D(),p=seat3(k),j=JOBS.find(x=>x.seat===k),{ok,away:gone}=candidates(k),opts=ok;
  const pick=x=>()=>{const was=p;d.seats[k]=x.id;G.sfx('stone');const h=U.line(x.hi),a=U.nums();if(x.land&&!d.seen.includes('seat_'+x.id)){d.seen.push('seat_'+x.id);U.apply({land:{[x.land]:1}})}const note=U.chip(a,U.nums());G.panel(x.name,h[1],[`${['','Fair','Good','Very good'][x.good]} at the job.`+(was?` ${was.name} takes it quite well.`:''),...(note?[note]:[])],[{t:"Back to the council",go:council}])};
  const pickOne=()=>G.panel(SEATS[k].t,`${SEATS[k].does}. Who do you want?`,[],[...opts.map(x=>({t:x.name,sub:x.line,go:pick(x)})),...gone.map(x=>({t:x.name,sub:awayText(x),off:true})),{t:"Back",go:p?()=>seat(k):council,small:1}]);
  if(!p)return pickOne();const info=jobInfo(j,p);
  G.panel(p.name,p.line,[`Your ${SEATS[k].t.toLowerCase()}. ${['','Fair','Good','Very good'][p.good]} at the job.`],[{t:j.t,sub:info.sub,off:!info.ok,go:()=>{spend();const a=U.nums(),f=useJob(j,p);story('palace',{sit:1,day:.7,v:'none'},[...j.out,...f.why],()=>hub(),U.chip(a,U.nums())||'The prince has fewer friends than he did')}},{t:"Choose someone else",off:!opts.length,go:pickOne},{t:"Back",go:council,small:1}])}
+// public works: three things worth building, once each. Each costs gold and one of the two things to do, and changes something you can see
+const WORKS=[
+ {id:'road',t:"A road to every land",cost:200,fx:{people:1,lands:1},sub:"People +1, every land +1",out:["The road takes the whole year. There's a milestone every mile, and somebody's carved a tiny crown on each. By the autumn there are carts on it, going both ways.","The first thing that comes down it is a goat. Nobody knows whose. It's been given a name."]},
+ {id:'hospital',t:"A hospital in the city",cost:120,fx:{people:2},sub:"People +2",out:["It's a long white building next to the fish market. There's a garden, and a pump that works.","On the first day, a woman with a broken wrist comes in and asks who's paying. She's told that it's you. She says she'll bring you a fish."]},
+ {id:'hall',t:"A hall for the lords",cost:150,fx:{lords:2},sub:"Lords +2",out:["It's got more chairs than the council needs, and a very large fireplace. The lords say that it's exactly what they'd have asked for, if they'd been asked.","Somebody's had their coat of arms carved over every door. Yours is over the cellar."]}];
+function works(){const d=D(),done=d.works||(d.works=[]);
+ G.panel("Public works","Building takes gold, and one of your two things to do. Each can only be built once.",[],[...WORKS.map(w=>{const has=done.includes(w.id),ok=!has&&st.gold>=w.cost&&d.acts>=1;return{t:w.t,sub:has?"Built":st.gold<w.cost?`${w.cost} gold. You haven't got it`:d.acts<1?"You've run out of time this half year":`${w.cost} gold. ${w.sub}`,off:!ok,go:()=>buildWork(w)}}),{t:"Back",go:council,small:1}])}
+function buildWork(w){const d=D();spend();d.works.push(w.id);const a=U.nums();U.apply({gold:-w.cost,...w.fx});story('market',{},w.out,()=>hub(),U.chip(a,U.nums()))}
 // the lands: how each one feels, and a feast for the ones he wants to please
 function lands(){const d=D(),ks=Object.keys(st.c.own).filter(k=>k!=='king'&&st.c.own[k].how!=='dest'&&d.op[k]!=null);
  G.panel("The lands",`A feast costs ${FEAST_COST} gold and one of your two things to do. It's worth +2 with that land, once a year for each.`,[],[...ks.map(k=>({t:LNAME(k),sub:STANCE[stance(k)],go:()=>land(k)})),{t:"Back",go:council,small:1}])}
@@ -267,16 +275,18 @@ function bands(){const d=D(),rep=[],lo=d.lords>=HI,po=d.people>=HI,fs=fearState(
   if(fs==='untouchable'&&d.t>5&&!d.kids.length){d.lords=clampT(d.lords-1);rep.push("The lords wonder who comes after you. There isn't anybody.")}}
  if(fs==='untouchable'&&d.people>7)d.people=7;
  return rep}
-function tick(){const d=D(),rep=[];d.t++;d.acts=ACTS;d.did={};const g=landIncome()+(seat3('steward')?seat3('steward').good*6:0)+(has3wife('mirelle')?20:0);st.gold+=g;rep.push(`${g} gold came in.`);
- if(d.people<=LO){const lost=Math.min(st.gold,RIOT_LOSS);st.gold-=lost;rep.push(`The tax carts keep getting stopped on the road. That's ${lost} gold gone.`)}
- const gone=leavers();rep.push(...gone);
+// the report shows at most 4 lines (5 with the mood line), most important first: gold, a land changing, riots and plots. The rest goes in Your court
+const REPORT_MAX=4;
+function tick(){const d=D(),L=[],add=(p,...t)=>t.forEach(x=>L.push([p,x])),rep={push:(...t)=>add(5,...t)};d.t++;d.acts=ACTS;d.did={};const g=landIncome()+(seat3('steward')?seat3('steward').good*6:0)+(has3wife('mirelle')?20:0);st.gold+=g;add(0,`${g} gold came in.`);
+ if(d.people<=LO){const lost=Math.min(st.gold,RIOT_LOSS);st.gold-=lost;add(1,`The tax carts keep getting stopped on the road. That's ${lost} gold gone.`)}
+ const gone=leavers();add(3,...gone);
  const m=seat3('marshal'),v=seat3('voice'),e=seat3('eyes');if(d.t%2===0){if(!m||m.good<2){d.lords=clampT(d.lords-1);if(!m&&!gone.length)rep.push("The lords are grumbling. Nobody's keeping them in line.")}if(!v||v.good<2){d.people=clampT(d.people-1);if(!v&&!gone.length)rep.push("The people feel a long way away. There's nobody to tell you why.")}}
- rep.push(...bands());
+ add(4,...bands());
  const pm=plotMove();d.plot=cl(+(d.plot+PLOT_BASE+(F3('lucCold')?.5:0)+(d.lords<=LO?PLOT_LORDS:0)-(e?e.good*PLOT_SPY:0)+pm.net).toFixed(2),0,10);
- const sl=stanceLine(),pl=payLine(sl);if(sl)rep.push(sl);if(pl)rep.push(pl);
+ const sl=stanceLine(),pl=payLine(sl);if(sl)add(2,sl);if(pl)add(3,pl);
  if(d.t%2===0)rep.push(...springGifts());
- if(pm.key!==d.pn){if(pm.key)rep.push(plotText(pm.key));d.pn=pm.key}
- d.report=rep;return rep}
+ if(pm.key!==d.pn){if(pm.key)add(/[HF]/.test(pm.key)?1:6,plotText(pm.key));d.pn=pm.key}
+ const all=L.map((x,i)=>[x[0],i,x[1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);d.report=all.slice(0,REPORT_MAX);d.more=all.slice(REPORT_MAX);return all}
 // a land asks for something: from half-year 2, never two in a row, never the same land twice. Lands that hate him or love him ask first
 const MAX_ASKS=4;
 function askDue(){const d=D(),a=d.asked||(d.asked={}),done=Object.keys(a);if(d.t<2||d.t>LAST-1||done.length>=MAX_ASKS||done.some(k=>d.t-a[k]<2))return null;
@@ -332,5 +342,5 @@ function start(from){const f=from||JSON.parse(JSON.stringify({c:{...st.c,from:nu
  st.c=JSON.parse(JSON.stringify(f.c));st.c.from=f.cf;Object.assign(st,{f:{...f.f},gold:Math.min(f.gold,160),army:f.army,renown:f.renown,dread:f.dread});const c=st.c,o=Object.values(c.own),n=h=>o.filter(x=>x.how===h).length,alive=o.filter(x=>x.how!=='dest');
  st.d={from:f,t:0,acts:ACTS,lords:clampT(3+n('sway')*.6+n('bowed')*.3-n('dest')*.7+(st.renown>=20?1:0)),people:clampT(alive.reduce((s,x)=>s+(x.mood??1),0)/Math.max(1,alive.length)*2+(c.heart>=12?1:0)+1-(st.dread>=20?1:0)),courage:Math.min(4,1+Math.floor(c.heart/8)),fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},echo:[],asked:{},thaw:{},cap:{},more:[],works:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:'',did:{},jl:{},sc:{},pfx:0,lb:0,fs:''};
  st.d.op=opInit();st.d.stn=stances();st.d.know=(c.fl.lore2?1:0)+(c.fl.lore3?1:0);if(c.fl.coin)st.d.plot=0;if(c.fl.bare&&c.own.high&&c.own.high.how!=='dest')st.d.skill.crane3=1;st.d.lords=cl(st.d.lords,2,7);st.d.people=cl(st.d.people,2,7);G.shown();G.hud();scene(SC5.ten(),()=>scene(OPEN3,()=>ball(()=>scene(SC5.morning(),()=>hub(["You have four empty chairs on your council. Start there."])))))}
-return{K:{RATE3,GBASE,GMUL,PLOT_CAP,PLOT_BASE,PLOT_FEAR,PLOT_HATE,PLOT_HELP,PLOT_SPY,PLOT_LORDS,MAX_GIFTS,GIFT_GOLD,FEAST_COST,BOUGHT_PAY,BOUGHT_EVERY,LO,HI,RIOT_LOSS,PEOPLE_GIFT,JOBCOST,SCENECOST,SCENE_GAP},wedGap,canAsk,afternoons,fearState,fearTag,bandText,bands,jobFx,jobInfo,useJob,walkHelps,rumor,SC4,SC5,echo,askDue,dueScene,feastScore,lowLand,setRnd:f=>{RND=f},awayText,pass,start,sheet,tick,landIncome,plotMove,plotText,candidates,feastInfo,feastLand,boughtDue,BOUGHT,springGifts,leavers,payLine,lands,land,council,seat,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
+return{K:{RATE3,GBASE,GMUL,PLOT_CAP,PLOT_BASE,PLOT_FEAR,PLOT_HATE,PLOT_HELP,PLOT_SPY,PLOT_LORDS,MAX_GIFTS,GIFT_GOLD,FEAST_COST,BOUGHT_PAY,BOUGHT_EVERY,LO,HI,RIOT_LOSS,PEOPLE_GIFT,JOBCOST,SCENECOST,SCENE_GAP},wedGap,canAsk,afternoons,fearState,fearTag,bandText,bands,jobFx,jobInfo,useJob,walkHelps,rumor,SC4,SC5,echo,askDue,works,WORKS,buildWork,dueScene,feastScore,lowLand,setRnd:f=>{RND=f},awayText,pass,start,sheet,tick,landIncome,plotMove,plotText,candidates,feastInfo,feastLand,boughtDue,BOUGHT,springGifts,leavers,payLine,lands,land,council,seat,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
 })();
