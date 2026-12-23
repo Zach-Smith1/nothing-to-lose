@@ -94,14 +94,67 @@ const masonry=(x,y,w,h,step,row,colors,seed=0)=>{
 };
 
 // ---- people. o: d facing, c [main, dark, lit], legs, hair, style, beard, pose, arm [[x,y],[x,y]], held()
+// Large story figures share these contours; the small crowd figures keep their lighter draw path.
+const FIGURE={
+ face:new Path2D('M-8 -116 C-7 -127 9 -128 13 -120 L13 -115 Q14 -112 17 -110 Q18 -108 14 -107 Q13 -99 8 -98 L3 -99 Q-7 -99 -8 -116Z'),
+ boy:new Path2D('M-9 -116 C-10 -126 1 -132 8 -127 Q13 -129 16 -122 L13 -116 Q10 -121 4 -118 L0 -113 L-2 -117 Q-6 -112 -4 -105 Q-9 -108 -9 -116Z'),
+ youth:new Path2D('M-11 -116 C-12 -127 -3 -132 7 -128 Q12 -131 16 -125 Q18 -122 15 -117 Q11 -123 5 -119 Q2 -115 -3 -111 Q-8 -110 -6 -102 Q-12 -107 -11 -116Z'),
+ king:new Path2D('M-10 -116 C-10 -127 -1 -131 8 -129 Q17 -128 16 -119 Q11 -122 7 -122 Q2 -121 -2 -113 Q-6 -111 -5 -103 Q-10 -108 -10 -116Z'),
+ hairLight:new Path2D('M-7 -121 Q0 -129 9 -126 M-9 -118 Q-6 -126 0 -127'),
+ cheek:new Path2D('M-6 -116 Q-2 -119 1 -117 Q1 -110 2 -107 Q7 -101 12 -103 Q9 -97 3 -99 Q-6 -100 -6 -116Z'),
+ stubble:new Path2D('M-1 -109 Q2 -104 7 -105 Q11 -107 14 -106 Q14 -100 8 -97 Q3 -98 1 -101Z'),
+ hood:new Path2D('M-13 -95 C-30 -117 -13 -136 1 -132 Q15 -132 17 -120 Q9 -125 3 -120 Q-5 -110 0 -102 L13 -96 Q0 -90 -13 -95Z'),
+ folds:new Path2D('M-12 -89 Q-13 -77 -8 -65 M9 -76 Q6 -62 9 -50 M-8 -61 Q-14 -46 -12 -35 M0 -54 Q3 -43 1 -29 M13 -55 Q15 -42 14 -33'),
+ lowFolds:new Path2D('M-14 -47 Q-18 -25 -22 -6 M-7 -35 Q-7 -15 -3 -4 M6 -38 Q4 -21 8 -7 M14 -44 Q14 -25 18 -9'),
+ lapel:new Path2D('M-7 -98 Q-1 -95 9 -98 L15 -87 Q8 -88 2 -81 L-2 -67 L-5 -85 L-11 -91Z'),
+ hand:new Path2D('M-5 -3 Q-1 -5 3 -3 Q6 -2 4 0 L3 1 Q5 3 2 4 L-3 3 Q-6 2 -5 -3Z'),
+ trim:new Path2D('M-5 -94 Q-5 -87 1 -82 Q-4 -63 -1 -49'),
+};
+function figurePaint(x0,y0,x1,y1,stops){
+ const fill=g.createLinearGradient(x0,y0,x1,y1);
+ for(const [stop,color] of stops)fill.addColorStop(stop,color);
+ return fill;
+}
+const figureFill=(path,paint)=>{g.fillStyle=paint;g.fill(path)};
+const figureLine=(path,paint,width)=>{
+ g.strokeStyle=paint;g.lineWidth=width;g.lineCap='round';g.stroke(path);
+};
+function paintedFace(style,skin,hair,o){
+ const {cloth,shade,rim,eye,beard,tear,ink,light}=o;
+ figureFill(FIGURE.face,figurePaint(-8,-118,16,-105,[[0,ink],[.49,skin],[.78,light],[1,skin]]));
+ figureFill(FIGURE.cheek,'rgba(107,52,52,.27)');
+ oval(-.3,-111.6,2.5,3.2,skin,-.19);
+ figureLine(new Path2D('M-1 -112 Q0 -114 1 -112'),ink,.75);
+ if(beard||style==='king')figureFill(FIGURE.stubble,beard||'rgba(53,29,32,.61)');
+ if(style==='hood'){
+   figureFill(FIGURE.hood,figurePaint(-16,-101,11,-127,[[0,shade],[.58,cloth],[1,rim]]));
+   figureLine(new Path2D('M-12 -121 Q-6 -131 4 -129 Q10 -129 15 -122'),'rgba(245,188,139,.39)',1.3);
+ }else{
+   figureFill(FIGURE[style]||FIGURE.youth,hair);
+   figureLine(FIGURE.hairLight,'rgba(240,178,128,.28)',1.2);
+ }
+ line([[6.4,-115.9],[9.4,-116.8],[12.4,-116]],hair,1.35);
+ line([[8.15,-113.5],[12.2,-113.5]],eye||'#352329',1.55);
+ if(eye)disc(10.7,-113.7,1.15,eye);
+ if(tear)line([[11,-111],[12,-107]],'#cde5ed',1.2);
+ line([[10,-104.9],[13.4,-105.3]],ink,.85);
+}
 function person(x,y,s,o,t=0){
  const [cloth,shade,rim]=o.c, ph=o.ph||0, pose=o.pose||'stand', foot=o.legs||shade;
  const skin=o.skin||'#e9a987', hair=o.hair||'#3b2420', style=o.style||'short';
  const breath=.8*Math.sin(t*1.8+ph), stride=Math.sin(t*9+ph);
  const yOffset=pose==='sit'?24:pose==='kneel'?32:pose==='run'?-Math.abs(stride)*5:0;
- const detail=Math.abs(s)*S>.49;
+ const detail=Math.abs(s)*S>.49, painted=o.figure&&Math.abs(s)*S>.36;
  at(x,y,s*(o.d||1),s,()=>{
-   const leg=(path,width)=>{line(path,foot,width);if(detail)line(path.slice(-2),'rgba(19,16,23,.26)',width*.47)};
+   if(painted&&pose!=='sit')oval(pose==='run'?stride*7:2,1,21,4.1,'rgba(31,22,28,.37)');
+   const leg=(path,width)=>{
+     line(path,foot,width);
+     if(painted){
+       const [a,b,c,d]=path;
+       line([[a[0]+1.5,a[1]+1],[b[0]+1.5,b[1]],[c[0]+1.2,c[1]-1.4]],'rgba(232,174,135,.19)',width*.33);
+       if(d){line([[c[0]-2,c[1]-1],[d[0]+1,d[1]]],'#30202a',width*.68);line([[c[0],c[1]-2.4],[d[0],d[1]-2.6]],'rgba(205,160,122,.31)',1.25);}
+     }else if(detail)line(path.slice(-2),'rgba(19,16,23,.26)',width*.47);
+   };
    if(pose==='run'){
      leg([[-1,-38],[8+stride*10,-22],[stride*22,-2]],8.5);
      leg([[1,-38],[6-stride*10,-22],[-stride*22,-2]],8.5);
@@ -127,8 +180,20 @@ function person(x,y,s,o,t=0){
      g.bezierCurveTo(17+broad,-53,22+broad,-85,9,shoulder+1);
      g.closePath();
    };
-   torso();g.fillStyle=cloth;g.fill();
+   torso();
+   g.fillStyle=painted?figurePaint(-width,-78,width,-54,[[0,shade],[.47,cloth],[.71,cloth],[.94,rim],[1,shade]]):cloth;
+   g.fill();
    g.save();g.clip();
+   if(painted){
+     figureLine(FIGURE.folds,'rgba(25,16,24,.31)',2);
+     if(o.robe)figureLine(FIGURE.lowFolds,'rgba(22,15,24,.36)',2.4);
+     figureLine(FIGURE.trim,'rgba(241,190,138,.36)',1.5);
+     if(o.figure==='youth'||o.figure==='king'){
+       figureFill(FIGURE.lapel,shade);figureLine(FIGURE.trim,rim,1.35);
+       disc(0,-84,2.35,o.figure==='king'?rim:'#b48764');
+     }
+     brush(-32-broad,-104,68+broad*2,108,.23);
+   }else{
    poly([[-28,-103],[-4,-103],[-8,-81],[-6,-61],[-10,-44],[-4,hem+6],[-width-5,hem+6]],shade);
    const opacity=g.globalAlpha;g.globalAlpha*=.7;
    poly([[8,-100],[21+broad,-94],[24+broad,-65],[14+broad*.72,-51],[width+3,hem],[width-6,hem+2],[8+broad*.55,-47],[15,-73]],rim);
@@ -137,6 +202,7 @@ function person(x,y,s,o,t=0){
      line([[-1,-92],[-5,-66],[-3,-46],[-8,hem]],'rgba(17,14,24,.24)',1.6);
      line([[5,-52],[3,-40],[7,hem-3]],'rgba(243,204,153,.17)',1.8);
      line([[-width+2,hem-4],[1,hem-7],[width-4,hem-4]],'rgba(244,210,166,.28)',1.4);
+   }
    }
    if(o.belt){
      line([[-18-broad,-54],[-2,-52],[18+broad,-54]],o.belt,5);
@@ -151,16 +217,34 @@ function person(x,y,s,o,t=0){
    if(o.held&&o.behind)o.held();
    const hand=o.arm||[[11,-66],[15,-48]];
    const sleeve=[[5,-87+breath],...hand], [hx,hy]=hand[hand.length-1];
+   if(painted){
+     const elbow=hand.length>1?hand[hand.length-2]:[hx-4,hy-8];
+     const arm=g.createLinearGradient(0,-94,15,hy+10);
+     arm.addColorStop(0,rim);arm.addColorStop(.36,cloth);arm.addColorStop(1,shade);
+     g.beginPath();g.moveTo(-1,-88+breath);
+     g.quadraticCurveTo(11,-101+breath,15,-84+breath);
+     g.quadraticCurveTo(elbow[0]+6,elbow[1]-3,hx+5,hy-3);
+     g.quadraticCurveTo(hx+4,hy+1,hx-4,hy+1);
+     g.quadraticCurveTo(elbow[0]-5,elbow[1]+4,-1,-88+breath);
+     g.closePath();g.fillStyle=arm;g.fill();
+     line([[hx-3.4,hy-4],[hx+3.6,hy-4.7]],rim,1.35);
+     at(hx,hy,1,1,()=>figureFill(FIGURE.hand,figurePaint(-4,4,3,-3,[[0,o.ink||'#9d675d'],[.72,skin],[1,o.light||'#f2c09b']])));
+   }else{
    line(sleeve,shade,10.4);line(sleeve,cloth,7.6);
    if(detail){
      line([[sleeve[0][0]+2,sleeve[0][1]-1],[hand[0][0]+2,hand[0][1]],[hx+2,hy-2]],rim,1.7);
      oval(hx,hy,4.6,3.5,skin,-.42);
    }else disc(hx,hy,3.8,skin);
+   }
    if(o.held&&!o.behind)o.held();
 
    g.translate(0,breath*.8);
    if(o.bow){g.translate(3,-100);g.rotate(o.bow);g.translate(-3,100);}
-   poly([[-4,-106],[8,-105],[7,-96],[2,-92],[-4,-97]],skin);
+   poly([[-4,-106],[8,-105],[7,-96],[2,-92],[-4,-97]],painted?(o.ink||'#9c685b'):skin);
+   if(painted&&['boy','youth','king','hood'].includes(style)){
+     paintedFace(style,skin,hair,{cloth,shade,rim,eye:o.eye,tear:o.tear,ink:o.ink||'#9d6259',light:o.light||'#f3be96'});
+     return;
+   }
    g.beginPath();g.moveTo(-7,-115);
    g.bezierCurveTo(-7,-128,9,-128,13,-119);
    g.lineTo(13,-115);g.quadraticCurveTo(14,-111,17,-109);
@@ -217,18 +301,20 @@ function person(x,y,s,o,t=0){
 }
 // the hero, in his red coat
 function hero(x,y,s,o,t){
- const c=o.cr||0,coat=[mx(ADULT?'#8f3036':'#a13338','#4a141c',c*.7),mx('#5c1d2b','#1d0b12',c*.7),mx('#ea7a50',look().lit,c*(PATH==='n'?.8:.55))];
+ const c=o.cr||0, age=ADULT?'king':st.c?'youth':'boy';
+ const coat=[mx(ADULT?'#8e303d':'#a84243','#5e2530',c*.54),mx('#622b35','#2c1725',c*.67),mx('#db8a63',look().lit,c*(PATH==='n'?.67:.46))];
  if(o.lamp)glow(LAMP,x+44*s*(o.d||1),y-50*s,150*s,120*s,.5);
  const w=Math.sin(t*1.6+1);
  if(!o.nocoat&&!o.pose)at(x,y,s*(o.d||1),s,()=>{
    const tail=-34-w*5-c*12-(o.walk||0)*8, end=-10+w*2+c*8;
    g.beginPath();g.moveTo(-5,-98);g.bezierCurveTo(-22,-80,-26,-46,tail,end);
-   g.quadraticCurveTo(tail*.57,end-9,4,-9);g.lineTo(4,-96);g.closePath();g.fillStyle=coat[1];g.fill();
+   g.quadraticCurveTo(tail*.57,end-9,4,-9);g.lineTo(4,-96);g.closePath();g.fillStyle=figurePaint(tail,-60,6,-65,[[0,coat[1]],[.48,coat[0]],[1,coat[1]]]);g.fill();
    g.beginPath();g.moveTo(-6,-95);g.bezierCurveTo(-17,-81,-18,-44,tail+5,end-2);
    g.quadraticCurveTo(tail*.58,end-6,-9,-13);g.bezierCurveTo(-6,-39,-10,-79,2,-94);g.closePath();g.fillStyle=coat[0];g.fill();
-   line([[-7,-95],[-18,-76],[-23,-43],[tail+3,end-1]],coat[2],1.2);
+   g.save();g.clip();brush(tail-5,-104,48-tail,100,.26);g.restore();
+   figureLine(new Path2D(`M-7 -95 Q-18 -76 -22 -48 Q-25 -28 ${tail+3} ${end-1}`),coat[2],1.35);
  });
- person(x,y,s,{d:o.d,c:o.nocoat?['#8c7a5c','#5c4d42','#d9b27c']:coat,legs:'#33222d',hair:'#2c1a1c',style:o.hood?'hood':'messy',pose:o.pose,arm:o.arm||(o.lamp?[[15,-71],[23,-74]]:null),walk:o.walk,bow:o.bow,robe:!o.nocoat&&!o.pose,ph:3,skin:o.skin||mx('#eab08d',PATH==='n'?'#b9cdbb':'#eab08d',c*.5),eye:c>.5?look().eye:null,
+ person(x,y,s,{d:o.d,c:o.nocoat?['#8c7a5c','#5c4d42','#d9b27c']:coat,legs:'#33222d',hair:'#2c1a1c',style:o.hood?'hood':age,figure:age,pose:o.pose,arm:o.arm||(o.lamp?[[15,-71],[23,-74]]:null),walk:o.walk,bow:o.bow,robe:!o.nocoat&&!o.pose,ph:3,skin:o.skin||mx('#dfa789',PATH==='n'?'#b8c3ac':'#dfa789',c*.38),ink:mx('#9c625c',look().lit,c*.16),light:mx('#f4c19b',look().eye,c*.24),eye:c>.5?look().eye:null,
   held:()=>{if(o.lamp){line([[12,-60],[44,-100]],'#1d1218',2.6);line([[44,-100],[44,-87]],'#1d1218',1.6);poly([[37,-84],[44,-90],[51,-84]],'#1d1218');box(38,-84,12,17,'#ffdf9a');box(36.5,-67,15,4,'#1d1218');glow(LAMP,44,-76,36,36,.9)}if(o.held)o.held()}},t);
  if(c>.02){const dy=(o.pose==='sit'?24:o.pose==='kneel'?32:0),yy=-(1-ez(c))*60;at(x,y,s*(o.d||1),s,()=>{g.translate(0,dy);crownAt(2,-122+yy,1);glow(look().glow,11,-112,18,12,c*.9);glow(look().glow,2,-130+yy,36,28,.5*c)})}}
 const crownAt=(x,y,s)=>at(x,y,s,s,()=>{

@@ -15,7 +15,7 @@ Object.assign(LOOKS,{
 VIS.push('lucien','noble','noble2','child16','ida20','maren','hanne','mirelle','odile','sorrel','runa','linnea');
 let ADULT=0;
 const courtEvent=id=>st.node==='dyn'&&st.d?.seen?.at(-1)===id;
-{const h0=hero;hero=(x,y,s,o,t)=>h0(x,y,ADULT?s*1.07:s,o,t);const p0=person;person=(x,y,s,o,t)=>p0(x,y,s,ADULT&&o.ph===3&&o.hair==='#2c1a1c'?{...o,beard:'#2c1a1c'}:o,t)}
+{const h0=hero;hero=(x,y,s,o,t)=>h0(x,y,ADULT?s*1.07:s,o,t)}
 
 // ---- close-up profiles, facing right. f holds the face: skin, hair, style, dress, brow, lips
 const FACES={
