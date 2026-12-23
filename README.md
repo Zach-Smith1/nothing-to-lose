@@ -16,6 +16,7 @@ Open `index.html` in a browser. There's no build step and nothing to install. (T
 | `act2.js` | Chapter two: the lands, their rulers, laws, shared events and endings |
 | `paths.js` | What's different about each path: powers, battle plans, special events, the final war |
 | `campaign.js` | Chapter two's rules: seasons, orders, battles, income, the King's moves |
+| `scenes3.js` | Chapter three's extra scenes: ten years, the morning after, old ground, the land asks, the teacher's gift, the equal, who came, and the echoes |
 | `act3.js` | Chapter three: the council, the women he might marry, the prince, events, the feast and the endings |
 | `court.js` | Chapter three's rules: half-year turns, courtship, family, fear and courage, the showdown |
 | `game.js` | The engine: scenes, choices, saving, sound |

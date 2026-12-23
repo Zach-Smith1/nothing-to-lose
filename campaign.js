@@ -110,7 +110,7 @@ function realm(){const c=C(),row=[];for(const k in c.own){const o=c.own[k];row.p
 
 // ---------- taking a land ----------
 const LK=k=>LANDS.indexOf(k);
-function gain(k,how,mood){const c=C(),L=LAND[k];c.own[k]={how,mood};if(how==='sway')c.levy+=r10(L.def*.5);if(how==='bribe')c.levy+=r10(L.def*.25)}
+function gain(k,how,mood){const c=C(),L=LAND[k];c.own[k]={how,mood};if(k!=='valley'&&k!=='king'){if(!c.firstWon){c.firstWon=k;c.firstHow=how;c.firstT=c.t}if((how==='inv'||how==='dest')&&!c.firstInv)c.firstInv=k}if(how==='sway')c.levy+=r10(L.def*.5);if(how==='bribe')c.levy+=r10(L.def*.25)}
 function sway(k){const c=C(),L=LAND[k];c.marched=1;c.tried[k]=c.t;const s=L.sway();let first=1;const go=()=>scene({scene:'land',art:{k:LK(k),lord:1,...(s.art||{})},say:s.say,ch:s.ch,ask:({fen:"She's waiting for your answer.",snow:"She's still digging. \u201cWell?\u201d she says."})[k]},x=>{if(x&&x.ok!=null){const a=nums();gain(k,'sway',x.ok);say2(k,`${L.name} has joined you.`,chip(a,nums()),{lord:1})}else say2(k,`${L.name} hasn't joined you. You can come back and try something else next season.`,'',{lord:1})});go()}
 function say2(k,text,note,art,rep){G.play({scene:'land',art:{k:LK(k),...art},lines:[['',text,null,null,note]],next:()=>goMap([rep||text])},true)}
 function bribe(k,price){const c=C(),L=LAND[k];c.marched=1;const a=nums();st.gold-=price;gain(k,'bribe',L.breadBribe?2:1);G.play({scene:'land',art:{k:LK(k),lord:1},lines:lines(L.bribed).map((l,i,q)=>i===q.length-1?[l[0],l[1],null,null,chip(a,nums())]:l),next:()=>goMap([`${L.name} is yours. You've got the receipt.`])})}
