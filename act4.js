@@ -26,8 +26,8 @@ const CH4={
  // where each power lives, and what it says about the man it takes up
  POW:{
   crown:{src:'valley',nm:"the dead king under the old temple",line:"The dead king under the old temple has taken him up. Nobody comes back up those stairs. He did."},
-  wizards:{src:'river',nm:"the wizards of the isles",line:"The wizards of the isles have taken him up. They only teach people who aren't afraid of the door."},
-  dragon:{src:'snow',nm:"the last dragon",line:"The last dragon has taken him up. She'd carry somebody, if she thought that he was worth it."}},
+  wizards:{src:'river',nm:"the wizards of the isles",line:"The wizards of the isles have taken him up. They've taught him to open a door in the air, and walk out of it somewhere else."},
+  dragon:{src:'snow',nm:"the last dragon",line:"The last dragon has taken him up. She's never let anybody ride her before. She lets him."}},
  // the three paths: which two powers rise
  RISE:{necromancer:['wizards','dragon'],dragon:['crown','wizards'],sorcerer:['crown','dragon']},
  // what each champion is, in a line, for the end page and the rumors
@@ -37,12 +37,14 @@ CH4.TWO={
  wick:rec=>({id:'wick',name:'Wick',talk:0,need:0,
   who:"Wick. He was in your palace, the one person in it who was never once afraid of you. He lost his family in your war, and you sent him somewhere good, across the sea.",
   did:["He lost his family in your war. He told you so, and you knew.","You sent him across the sea, to the best school there was. He looked back at the palace from the boat, for a long time."],
-  found:rec.path==='dragon'?"The school was on the isles. The wizards found him there. He was the only pupil who didn't flinch at the door.":"The last dragon found him there, in the end. He was the only person who'd come near her in years and didn't flinch."}),
+  found:rec.path==='dragon'?"The school was on the isles. The wizards found him there. They opened a door in the air in front of the whole class, and he was the only pupil who didn't flinch.":"The last dragon found him there, in the end. He was the only person who'd come near her in years and didn't flinch."}),
  aron:rec=>({id:'aron',name:'Aron',talk:-2,need:0,
   who:"Aron. He was the boy on the wall, the day that your riders came back with their hats in their hands. He kept count of what stood in the road.",
   did:["You forced his lord's gate with power, in front of the whole town.","He watched all of it from the wall. He's still counting."],
   found:null}),
  ned:rec=>{const how=(rec.gateBoy&&rec.gateBoy.how)||'shut',T={open:{talk:4,need:-1,own:"You went down and opened the lord's gate yourself. He's never forgotten that it took the King.",did2:"It's the only reason he isn't angry. He says so, plainly."},bread:{talk:1,need:0,own:"You sent him home with bread and a letter. The letter worked, in the end. He remembers who had to write it.",did2:"He doesn't hate you. He thinks that you were busy."},shut:{talk:-1,need:1,own:"You told him that it was the lord's gate. He's said it over to himself every day since.",did2:"He walked home, and the gate was still shut."}}[how];
+  // a chapter three finished before the boy's scene existed: he came, and the king never heard about it
+  const met=!rec.gateBoy||rec.gateBoy.played!==0;
   return{id:'ned',name:'Ned',talk:T.talk,need:T.need,
-   who:"Ned. His lord shut a gate on his village, and he walked to your palace in the dark to say so. He was about ten. He wasn't afraid of you, and he said that, too.",
-   did:[T.own,T.did2],found:null}}};
+   who:!met?"Ned. When he was about ten, his lord shut a gate on his village. He walked to your palace in the dark to tell you, and nobody woke you.":"Ned. His lord shut a gate on his village, and he walked to your palace in the dark to say so. He was about ten. He wasn't afraid of you, and he said that, too.",
+   did:met?[T.own,T.did2]:["He waited at your gate until it got light. Then he walked home.",T.did2],found:null}}};

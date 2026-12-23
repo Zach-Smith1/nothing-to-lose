@@ -35,6 +35,7 @@ function walk(label,o){island(o.spec,o.o);run(c,'__nodes.length=0;__panels.lengt
  check(`${label}: all ${choices} choices show a chip (${chips} of ${choices})`,bad.length===0&&choices>0,J(bad.slice(0,4)));
  check(`${label}: no clock times or measured minutes`,!texts.some(t=>CLOCK.test(t)),texts.find(t=>CLOCK.test(t)));
  check(`${label}: no empty lines, no "undefined", no "NaN"`,texts.every(t=>t&&!/undefined|NaN|\[object/.test(t)),texts.find(t=>!t||/undefined|NaN|\[object/.test(t)));
+ check(`${label}: no speaker code shows as text`,!texts.some(t=>/^[A-Z][A-Z0-9]: /.test(t)),texts.find(t=>/^[A-Z][A-Z0-9]: /.test(t)));
  return texts}
 const specs=[['necromancer','a lord, a land that hates you',mk('accepts',{west:'hates',snow:'fears'}),{path:'necromancer',wives:['maren','sorrel'],kids:2,sex:'boy'}],
  ['dragon','no heirs, no wives',mk('accepts',{fen:'hates'}),{path:'dragon'}],
