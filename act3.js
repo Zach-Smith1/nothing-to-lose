@@ -257,4 +257,4 @@ const END3=[
  [()=>st.d.lords>=8,"The lords' king",()=>"They toast you at dinner. They've started to call you \u201csire\u201d as if they mean it. You've noticed that you've started to laugh at their jokes."],
  [()=>st.d.wives.length>=2,"The king with the crowded house",()=>"There's a chart on the kitchen wall now, and it's got its own chart. You've been told to sit down, and to stay out of the way. You've never been so happy to do as you're told."],
  [()=>true,"The king who kept going",()=>"You didn't get all of it right. You got up again the next morning. It turns out that's most of the job."]];
-const NEXT3=()=>"Chapter four: fifteen years later. Two of the old powers have found somebody who isn't afraid of you. It's being written now.";
+const NEXT3=()=>"Chapter four: fifteen years later. Two of the old powers have found somebody who isn't afraid of you. The first part is ready to play, and the rest is being written.";

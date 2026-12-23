@@ -201,4 +201,35 @@ check('the record now carries the army and the laws',(()=>{const r=rec0(mk('acce
  check('...the state passes through JSON and comes back the same (it is what is saved)',J(JSON.parse(J(e0)))===J(e0));
  const again=JSON.parse(J(run(c,'WAR4.begin(__r)')));check('...the same record always gives the same start',J(again)===J(e0))}
 
+
+// ================= 14. the saving: the record becomes st.e, and a reload in the middle of a turn keeps what was chosen =================
+{const isl=(spec,o)=>{c.__i=[spec,o];return run(c,`(()=>{const[spec,o]=__i;st=Object.assign(SAVE.fresh(),{f:{fox:'free',path:o.path,camp:'none',perrin:'serves',bram:'serves'},name:'T',army:900,renown:5,dread:0,started:1,gold:200});CAMP.start();
+  const own=st.c.own;for(const k in own)if(k!=='valley')delete own[k];for(const k in spec)own[k]={how:k==='valley'?'home':'sway',mood:2};st.c.from=null;COURT.start();
+  st.d.op={};for(const k in spec)st.d.op[k]=5;st.d.stn=COURT.stances();st.d.lords=5;st.d.people=5;st.gold=200;st.d.wives=['maren'];st.d.kids=[{name:'Wren',sex:'boy',t:0}];st.d.carry=COURT.carry();st.node='dend';return 1})()`)};
+ run(c,'var __nodes=[],__panels=[];G.play=(n,s)=>{__nodes.push(n)};G.map=f=>f();G.panel=(...a)=>{__panels.push(a)};G.sheet=()=>{};G.hud=()=>{};localStorage.removeItem("nothing-to-lose-ch1")');
+ isl(mk('accepts'),{path:'sorcerer'});run(c,'__nodes.length=0;__panels.length=0;WAR4S.start()');
+ check('begin from the record: st.e is turn 1, with the record whole (the heir, the wife, the lands)',ev('st.e.t===1&&st.e.from.heirs.length===1&&st.e.from.wives[0]==="maren"&&Object.keys(st.e.from.lands).length===8&&st.e.heirs[0].bond===st.d.carry.heirs[0].bond'));
+ check('...and the save of it says node "war" and carries st.e',(()=>{const s=JSON.parse(ev('localStorage.getItem("nothing-to-lose-ch1")'));return s.node==='war'&&s.e&&s.e.on===1&&s.e.pend&&s.v===ev('SAVE.SAVE_VERSION')})());
+ const lordsNow=()=>ev('st.e.lords');
+ run(c,'__nodes[__nodes.length-1].next()'); // the years scene
+ let nd=JSON.parse(J(run(c,'__nodes[__nodes.length-1]')));check('turn 1: the years scene, then the heir\'s scene with its choices',!!nd.choices&&nd.choices.length===3);
+ const l0=lordsNow();
+ const reload=()=>{const raw=ev('localStorage.getItem("nothing-to-lose-ch1")');run(c,`st=SAVE.upgrade(JSON.parse(${J(raw)}));__nodes.length=0;__panels.length=0;WAR4S.resume()`)};
+ reload();nd=JSON.parse(J(run(c,'__nodes[__nodes.length-1]')));check('reload before choosing: the same scene again, nothing applied',!!nd.choices&&lordsNow()===l0&&ev('st.e.pend.i')===1);
+ run(c,'__nodes[__nodes.length-1].choices[0].go()'); // spend the day: lords -1, bond up
+ const l1=lordsNow(),b1=ev('st.e.heirs[0].seen');check('choosing applies it once: the lords fall by 1, the heir is seen',l1===l0-1&&b1===1,[l0,l1,b1]);
+ reload();nd=JSON.parse(J(run(c,'__nodes[__nodes.length-1]')));
+ check('reload after choosing: the choice is kept, and not applied a second time',lordsNow()===l1&&ev('st.e.pend.i')===2&&ev('st.e.heirs[0].seen')===1,[lordsNow(),ev('st.e.pend.i')]);
+ check('...and it goes on to the next scene (the gate), not back to the one already answered',/gate|morning|palace/i.test(nd.lines.map(l=>l[1]).join(' ')),nd.lines.map(l=>l[1]).join(' ').slice(0,80));
+ reload();reload();check('reloading twice more changes nothing',lordsNow()===l1&&ev('st.e.pend.i')===2);
+ // finish, then reload on the end page
+ for(let g=0;g<20&&!ev('__panels.length');g++){const n=JSON.parse(J(run(c,'__nodes[__nodes.length-1]')));if(n.choices)run(c,'__nodes[__nodes.length-1].choices[0].go()');run(c,'__nodes[__nodes.length-1].next()')}
+ check('the end of the first part keeps the save, node eend',ev('st.node')==='eend'&&ev('st.e.done')===1&&JSON.parse(ev('localStorage.getItem("nothing-to-lose-ch1")')).node==='eend');
+ const lEnd=lordsNow();reload();check('reload on the "more to come" page: the page is back, nothing is replayed',ev('__panels.length')===1&&lordsNow()===lEnd);
+ check('the save survives being read back (every field of st.e passes the type check)',(()=>{try{run(c,`SAVE.upgrade(JSON.parse(localStorage.getItem("nothing-to-lose-ch1")))`);return true}catch(x){return false}})());
+ check('starting chapter three again clears chapter four (no stale war carried into a new reign)',(()=>{run(c,'COURT.start(st.d.from)');return ev('st.e')===null})());
+ check('a save from before chapter four (st.e null) still loads',(()=>{try{const s=JSON.parse(J(ev('SAVE.fresh()')));s.e=null;return SAVE_OK(s)}catch(x){return false}})());
+ check('the game wires it in: the checkpoint, resume and the bar all know chapter four',(()=>{const g=fs.readFileSync(path.join(ROOT,'game.js'),'utf8');return/st\.e&&st\.e\.on\?'war'/.test(g)&&/WAR4S\.resume\(\)/.test(g)&&/st\.e\.lords/.test(g)})());}
+function SAVE_OK(s){c.__s=s;run(c,'SAVE.upgrade(__s)');return true}
+
 console.log(fails?'\nFAILED: '+fails:'\nall rules checks passed');process.exit(fails?1:0);

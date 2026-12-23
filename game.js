@@ -110,7 +110,7 @@ function walk(dt){const m=job&&job.type==='hold'&&holding?1:0;A._mv=(A._mv||0)+(
  if(m&&(stepT-=dt)<0){stepT=job.sfx==='step'?.62:job.sfx==='wing'?1.15:1.4;sfx(job.sfx)}
  for(const q in job.say)if(job.k>=+q&&job.said<+q){job.said=+q;say('',job.say[q]);log.push(['',job.say[q]]);if(+q>.55&&job.key==='walk')sfx('armor')}
  if(job.k>=1){holding=false;if(job.army)st.army=job.army;job.done()}}
-function hud(){const p=PATHS[st.f.path],on=st.army>0||st.renown>0||st.dread>0;$('hud').replaceChildren(...(on?[...(st.d?[['Gold',st.gold],['Lords',st.d.lords],['People',st.d.people],['Fear',COURT.fear(),COURT.fearTag()]]:[[p?p.power:'Army',Math.round(shown.army)],...(st.c?[['Gold',st.gold]]:[]),['Renown',st.renown],['Dread',st.dread]])]:[]).map(([k,v,t])=>{const s=document.createElement('span'),b=document.createElement('b');b.textContent=v;s.append(b,k);if(t){const i=document.createElement('i');i.textContent=t;s.append(i)}return s}))}
+function hud(){const p=PATHS[st.f.path],on=st.army>0||st.renown>0||st.dread>0;$('hud').replaceChildren(...(on?[...(st.e&&st.e.on&&st.e.from?[['Gold',st.gold],['Lords',st.e.lords],['People',st.e.people],['Fear',st.e.from.fear,st.e.from.fearState==='plain'?'':st.e.from.fearState]]:st.d?[['Gold',st.gold],['Lords',st.d.lords],['People',st.d.people],['Fear',COURT.fear(),COURT.fearTag()]]:[[p?p.power:'Army',Math.round(shown.army)],...(st.c?[['Gold',st.gold]]:[]),['Renown',st.renown],['Dread',st.dread]])]:[]).map(([k,v,t])=>{const s=document.createElement('span'),b=document.createElement('b');b.textContent=v;s.append(b,k);if(t){const i=document.createElement('i');i.textContent=t;s.append(i)}return s}))}
 function sumList(L){$('sum').replaceChildren(...L.filter(Boolean).map(x=>{const li=document.createElement('li');li.textContent=x;return li}));$('sum').hidden=!L.filter(Boolean).length}
 function finish(){MAPV={own:{valley:{how:'home',mood:2}},sel:null,near:[],foe:0,ppl:{valley:8}};sumList([OUTCOME.camp[st.f.camp]?.(),OUTCOME.perrin[st.f.perrin]?.(),OUTCOME.bram[st.f.bram]?.()]);markDone();
  acts([{t:'Begin chapter two',sub:'Take the rest of the island',go:()=>CAMP.start(),main:1},{t:'Change what happened in the keep',go:()=>{const c=st.f.camp,base=by(300,400,350);st.army=base+(c==='raise'?by(40,60,60):0);st.dread=c==='none'?1:2;st.renown=c==='none'?1:0;delete st.f.perrin;delete st.f.bram;hud();enter('gate2')}},{t:'Start again',sub:'Try another path',go:restart}])}
@@ -133,15 +133,15 @@ self.G={
 const SAVE_VERSION=7;
 const FILL_C=()=>({t:0,own:{},px:{},weak:{},sworn:{},grown:{},levied:{},tried:{},levy:0,heart:0,quiet:0,seen:[],law:[],lawn:0,fl:{},wars:0,war:0,marched:0,homed:0,firstWon:'',firstHow:'',firstT:0,firstInv:'',report:[],pend:null});
 const FILL_D=()=>({t:0,acts:2,lords:3,people:3,courage:1,fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},stn:{},echo:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:'',did:{},jl:{},sc:{},pfx:0,lb:0,fs:'',aft:{},more:[],works:[],asked:{},thaw:{},cap:{},pend:null,rumors:[],gb:null,gk:null,carry:null,late:0});
-// chapter four's state (st.e): the two champions and the war. Chapter four's later parts will add fields here
-const FILL_E=()=>({t:0,pend:null});
+// chapter four's state (st.e): the handover record (from), what has happened since, and the saved turn queue (pend). The rules are in war.js, the screens in ch4.js
+const FILL_E=()=>({t:0,pend:null,on:0,from:null,lords:5,people:5,op:{},taken:[],lostN:0,heirs:[],ch:{},gate:'',family:'',used:{},seen:[],note:[],done:0,hold:{taken:[],away:[]},teach:'',roadLeft:0,flightUsed:0,warned:0,rec:null});
 function fillIn(o,def,where){if(!o||typeof o!=='object'||Array.isArray(o))throw Error(where+' is not an object');
  for(const k in def){const d=def[k];if(o[k]===undefined)o[k]=d;else if(d!==null&&(Array.isArray(d)!==Array.isArray(o[k])||typeof d!==typeof o[k]||(typeof d==='object'&&o[k]===null)))throw Error(where+'.'+k+' has the wrong shape')}return o}
 function upgrade(s){fillIn(s,{...fresh(),v:0},'save');if(s.c!==null)fillIn(s.c,FILL_C(),'save.c');if(s.d!==null)fillIn(s.d,FILL_D(),'save.d');if(s.e!==null)fillIn(s.e,FILL_E(),'save.e');if(!(s.v>=SAVE_VERSION))s.v=SAVE_VERSION;return s}
 const snap=()=>({...st,art:{...st.art},v:SAVE_VERSION});
 function save(as){if(st.node==='dyn'&&!as)return;try{localStorage.setItem(KEY,JSON.stringify({...snap(),node:as||st.node}))}catch{}}
 // a scene (node 'dyn') can't be saved as it is, so a checkpoint is saved as the menu it belongs to; the saved queue (pend) says where to carry on
-const checkpoint=()=>save(st.d?'court':'cmap');
+const checkpoint=()=>save(st.e&&st.e.on?'war':st.d?'court':'cmap');
 // A save that can't be read is never deleted or replaced: its text is copied under a second key first (and a save that
 // is about to be upgraded is copied too). The copy is only added to, never removed.
 const BACKUP=KEY+'-backup';
@@ -149,9 +149,9 @@ function backup(raw){try{if(raw==null)return;for(let i=0;i<localStorage.length;i
 function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch{return null}if(raw==null)return null;
  try{const o=JSON.parse(raw),old=!(o&&o.v>=SAVE_VERSION),s=upgrade(o);if(old)backup(raw);return s}catch{backup(raw);return null}}
 // a save whose scene is gone: begin that chapter again, keeping what was decided before it
-function lost(){try{backup(localStorage.getItem(KEY))}catch{}hud();force=true;if(st.d)return COURT.start(st.d.from);if(st.c)return CAMP.start(st.c.from);restart()}
+function lost(){try{backup(localStorage.getItem(KEY))}catch{}hud();force=true;if(st.e&&st.e.on&&st.d&&st.d.carry){st.e=null;return WAR4S.start()}if(st.d)return COURT.start(st.d.from);if(st.c)return CAMP.start(st.c.from);restart()}
 function resume(s){try{resume1(s)}catch{try{lost()}catch{restart()}}}
-function resume1(s){st={...fresh(),...s};shown.army=st.army;play();if(st.d&&(st.node==='court'||st.node==='dend')){hud();force=true;COURT.resume();return}if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]||st.node==='dyn'){lost();return}lines=listFor(st.node);paginate();st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
+function resume1(s){st={...fresh(),...s};shown.army=st.army;play();if(st.e&&st.e.on&&st.e.from&&(st.node==='war'||st.node==='eend')){hud();force=true;WAR4S.resume();return}if(st.d&&(st.node==='court'||st.node==='dend')){hud();force=true;COURT.resume();return}if(st.c&&(st.node==='cmap'||st.node==='cend')){hud();force=true;CAMP.resume();return}if(!STORY[st.node]||st.node==='dyn'){lost();return}lines=listFor(st.node);paginate();st.i=Math.min(st.i,lines.length-1);if(STORY[st.node].act){for(const k of[STORY[st.node].act.key])st.art[k]=0;if(STORY[st.node].act.army)st.army=shown.army=0}hud();
  force=true;go2(st.scene,()=>{amb(st.scene);reserve();show(false)})}
 function play(){phase='play';$('title').hidden=true;$('panel').hidden=$('top').hidden=false;size()}
 

@@ -77,8 +77,8 @@ const WAR4={
  skill(e,seat){const c=e.from.council&&e.from.council[seat];return c?c.good:0},
  coast(e){return e.family==='coast'},
  // the people he loves who are at home (wives, heirs who aren't out in the field, Sethra), unless the family went to the coast
- homeLoved(e){if(WAR4.coast(e))return[];const L=[];for(const w of e.from.wives)if(!(e.hold.taken||[]).includes('w:'+w))L.push({k:'w:'+w,name:SUITORS[w]?SUITORS[w].name:w});
-  for(const h of e.heirs)if(!h.out&&!h.place&&!(e.hold.taken||[]).includes('h:'+h.id)||h.place==='home')L.push({k:'h:'+h.id,name:h.name});
+ homeLoved(e){const L=[];const cs=WAR4.coast(e);for(const w of cs?[]:e.from.wives)if(!(e.hold.taken||[]).includes('w:'+w))L.push({k:'w:'+w,name:SUITORS[w]?SUITORS[w].name:w});
+  for(const h of cs?[]:e.heirs)if(!h.out&&!(e.hold.taken||[]).includes('h:'+h.id))L.push({k:'h:'+h.id,name:h.name});
   if(e.from.sethra&&!(e.hold.taken||[]).includes('s'))L.push({k:'s',name:'Sethra'});return L},
  // ----- the places that need him -----
  places(e){const t=e.t,P=[];if(t<2)return P;if(WAR4.joined(e))return[{id:'home',kind:'home',champs:WAR4.fighting(e)}];const fs={};for(const c of WAR4.fighting(e)){if(t===5&&c.power==='dragon')continue;if(c.key==='two'&&t<3)continue;const f=c.front;if(!f)continue;(fs[f]=fs[f]||[]).push(c)}
@@ -94,10 +94,10 @@ const WAR4={
   const lv=WAR4.homeLoved(e),wives=lv.filter(x=>x.k[0]==='w').length;const nl=lv.filter(x=>x.k!=='s').length;if(nl)L.push(['The people he loves at home',nl]);
   const f=K4.HOME.fear[WAR4.fear(e)];if(f)L.push(['Fear: '+WAR4.fear(e),f]);
   if(WAR4.fighting(e).some(c=>c.power==='wizards')&&nl)L.push(['The wizards show you what you fear',nl]);
-  if(rec.sethra&&!WAR4.coast(e)&&!(e.hold.taken||[]).includes('s'))L.push(['Sethra',K4.SETHRA.need]);if(WAR4.joined(e))L.push(['They have joined, and come together',K4.JOIN]);return L},
+  if(rec.sethra&&!(e.hold.taken||[]).includes('s'))L.push(['Sethra',K4.SETHRA.need]);if(WAR4.joined(e))L.push(['They have joined, and come together',K4.JOIN]);return L},
  // ----- Hold: what he sends, and what's there already -----
  band(tab,n){for(const[m,v]of tab)if(n>=m)return v;return 0},
- heirHold(e,h,place){if(!h||h.out||(e.hold.taken||[]).includes('h:'+h.id))return 0;const v=K4.HEIR[h.bond]||0;
+ heirHold(e,h,place){if(!h||h.out||WAR4.coast(e)||(e.hold.taken||[]).includes('h:'+h.id))return 0;const v=K4.HEIR[h.bond]||0;
   if(h.kind==='wick'||h.sex==='boy')return v;                                // a son, or Wick, can hold anywhere
   if(place==='home')return v;const s=WAR4.stance(e,place);return s==='loves'||s==='accepts'?v:0}, // a daughter never takes a front in the field
  marshalHold(e,place){const c=e.from.council&&e.from.council.marshal;if(!c)return 0;if(c.id==='torva3'&&place!=='snow')return 0;return c.good},
@@ -115,8 +115,8 @@ const WAR4={
   const hn=Math.min(K4.HIRED.at,(put.hired||{})[place]||0);if(hn)L.push(['Hired men',hn]);
   if(put.power===place){const v=WAR4.powerHold(e);if(v)L.push([rec.path==='necromancer'?'The dead':'The empty armour',v])}
   if(put.teacher===place){const v=WAR4.teacherHold(e);if(v)L.push(['Your teacher',v])}
-  const w=put.wives||{};if(w.hanne===place&&rec.wives.includes('hanne')&&!e.used.hanne)L.push(["Hanne's father's soldiers",K4.WIFE.hanne]);
-  if(w.sorrel===place&&place==='home'&&rec.wives.includes('sorrel')&&!e.used.sorrel)L.push(['The dead fight for Sorrel',K4.WIFE.sorrel]);
+  const w=put.wives||{};if(w.hanne===place&&!WAR4.coast(e)&&rec.wives.includes('hanne')&&!e.used.hanne)L.push(["Hanne's father's soldiers",K4.WIFE.hanne]);
+  if(w.sorrel===place&&!WAR4.coast(e)&&place==='home'&&rec.wives.includes('sorrel')&&!e.used.sorrel)L.push(['The dead fight for Sorrel',K4.WIFE.sorrel]);
   if(home){const fr=K4.FEAR_HOME[WAR4.fear(e)];if(fr)L.push(['Fear: '+WAR4.fear(e),fr]);if(WAR4.skill(e,'voice')>=2)L.push(['The Voice of the people',1]);if(rec.sethra&&!e.used.sethra&&put.sethra)L.push(['Sethra',K4.SETHRA.hold])}
   else{const fr=K4.FEAR_FRONT[WAR4.fear(e)];if(fr)L.push(['Fear: '+WAR4.fear(e),fr])}
   return L},
@@ -202,7 +202,7 @@ const WAR4={
   return{score:WAR4.sum(L),parts:L}},
  // the plain-words list of what he brings, for the war page
  brings(e){const rec=e.from,R=[],h=e.heirs,mk=(a,b)=>R.push([a,b]);
-  for(const x of h){const he=x.sex==='girl'?'She':'He',v=K4.HEIR[x.bond];const who=x.kind==='wick'?'Wick, who may be king':x.name+(x.sex==='girl'?', your daughter':', your son');
+  for(const x of h){if(x.out||WAR4.coast(e)){mk(x.kind==='wick'?'Wick':x.name,'Kept out of the war.');continue}const he=x.sex==='girl'?'She':'He',v=K4.HEIR[x.bond];const who=x.kind==='wick'?'Wick, who may be king':x.name+(x.sex==='girl'?', your daughter':', your son');
    mk(who,`${x.bond}. `+(x.kind==='wick'||x.sex==='boy'?`${he} can hold any place: +${v}.`:`${he} can hold the city, or a land that likes you: +${v}.`)+(x.bond==='reckless'?` ${he}'ll be taken if the place isn't held.`:''))}
   if(!h.length)mk('No heir',"The lords can't agree who's in charge. Every place you aren't standing in is 1 weaker.");
   const m=rec.council&&rec.council.marshal;if(m)mk(m.name+', marshal',`Holds a place: +${m.good}.`+(m.id==='torva3'?' Only at the snow line.':''));
@@ -226,7 +226,7 @@ Object.assign(WAR4,{
  // can he stand where he says: one place, or two that touch while the road lasts (home borders the valley)
  standOK(e,stand){if(stand.length<=1)return true;if(stand.length>2)return false;return WAR4.canStand2(e,stand[0],stand[1])},
  // each wife helps once. kind: a short name of what she gave.
- wife(e,id){const rec=e.from;if(!rec.wives.includes(id)||e.used[id])return null;const r={id,gold:0,lords:0,road:0,people:0,lands:{}};
+ wife(e,id){const rec=e.from;if(!rec.wives.includes(id)||e.used[id]||WAR4.coast(e))return null;const r={id,gold:0,lords:0,road:0,people:0,lands:{}};
   if(id==='maren'){if(WAR4.betray(e).kind==='lord'||e.betrayLords){r.cancel=1}else r.lords=K4.WIFE.maren}
   else if(id==='mirelle'){r.gold=K4.WIFE.mirelleGold}else if(id==='odile'){r.odile=1;r.lands.abbey=1}else if(id==='runa'){r.road=1}else return null;
   return r},
