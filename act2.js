@@ -83,7 +83,7 @@ const LAWSAY=[()=>["Now that you're the lord here, people keep asking you what t
  ()=>["The wars have cost a lot. There are empty chairs in a lot of houses, and not enough hands to get the work done. Your council would like you to choose what to do about it."],
  ()=>["Taxes. You remember what your father used to say about those. Now the man with the drawing of the wall works for you."]];
 
-const has=(c,id)=>!!c.own[id], ownN=c=>Object.keys(c.own).length-1, hows=(c,h)=>Object.keys(c.own).filter(k=>c.own[k].how===h).length;
+const has=(c,id)=>!!c.own[id], ownN=c=>Object.keys(c.own).length-1, hows=(c,h)=>Object.keys(c.own).filter(k=>k!=='king'&&c.own[k].how===h).length;
 const nanHere=c=>c.fl.nanLives||(!c.fl.nanDied&&!c.fl.nanGone&&!c.fl.nanRisen);
 // fixed: the season an event always comes, if its condition holds. Everything else is drawn at random.
 const EVENTS=[
