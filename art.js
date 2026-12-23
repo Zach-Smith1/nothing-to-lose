@@ -82,12 +82,18 @@ function paintedCrown(x,y,s,c){
   glow(look().glow,x,top-7,19*s,14*s,.38*c);
   glow(look().glow,x-3,y+7,10*s,8*s,.25*c);
 }
+function standingCrown(height){
+  return c=>at(2,-height+6,-1,1,()=>paintedCrown(0,0,.88,c));
+}
 
 // Foot origins and effect anchors are measured on the cropped source paintings.
 const PEOPLE_PAINT={
   mother:{facing:1,rect:[-28.8,-120.5,73.5,120.9],feet:16},
   boy:{facing:1,rect:[-20.1,-111.4,53.9,111.9],feet:15},
   father:{facing:-1,rect:[-38.1,-141.4,75.4,141.9],feet:1},
+  'corin-boy':{facing:1,height:130,layer:standingCrown(130)},
+  'corin-youth':{facing:1,height:138,layer:standingCrown(138)},
+  'corin-adult':{facing:1,height:145,layer:standingCrown(145)},
   'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
     paintedCrown(-6,-116,1,c);
   }},
@@ -102,12 +108,14 @@ function paintedPerson(name,x,y,s,d,t,ph=0,effect=0,walk=0){
   if(!figure)return false;
   const img=cutoutImage(`people/${name}`);
   if(!img)return false;
+  const width=figure.height*img.width/img.height;
+  const rect=figure.rect||[-width*.5,-figure.height,width,figure.height];
   at(x,y,s*d*figure.facing,s,()=>{
-    glow(DARK,figure.feet,0,22,5,.51);
+    glow(DARK,figure.feet??0,0,22,5,.51);
     g.translate(0,-Math.abs(Math.sin(t*6+ph))*walk*2);
     // Keep the boots planted as the torso breathes and sways.
     g.transform(1,0,.006*Math.sin(t*1.35+ph),1+.007*Math.sin(t*1.8+ph),0,0);
-    g.drawImage(img,...figure.rect);
+    g.drawImage(img,...rect);
     figure.layer?.(effect,t,ph);
   });
   return true;
@@ -501,7 +509,9 @@ function livingSoldier(x,y,s,d,t,ph,{colors,walk=0,cap=false,pennant=false}){
 }
 // the hero, in his red coat
 function hero(x,y,s,o,t){
- if(o.sprite&&paintedPerson(o.sprite,x,y,s,o.d||1,t,3,o.cr,o.walk))return;
+ const standing=(!o.pose||o.pose==='stand'||o.pose==='run')&&!o.nocoat&&!o.hood&&!o.lamp&&!o.arm&&!o.bow&&!o.held;
+ const sprite=o.sprite||(standing&&(ADULT?'corin-adult':st.c?'corin-youth':'corin-boy'));
+ if(sprite&&paintedPerson(sprite,x,y,s,o.d||1,t,3,o.cr,o.walk||(o.pose==='run'?1:0)))return;
  const c=o.cr||0, age=ADULT?'king':st.c?'youth':'boy';
  const coat=[mx(ADULT?'#8e303d':'#a84243','#5e2530',c*.54),mx('#622b35','#2c1725',c*.67),mx('#db8a63',look().lit,c*(PATH==='n'?.67:.46))];
  if(o.lamp)glow(LAMP,x+44*s*(o.d||1),y-50*s,150*s,120*s,.5);
