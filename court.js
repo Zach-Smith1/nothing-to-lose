@@ -17,7 +17,7 @@ const grip=()=>fear()-D().courage;
 // op = 1 + 2 x mood, plus how the land was won, the laws, and whether it borders a land he destroyed. Power can scare a land but not make it love him: lands he invaded or that gave in stop at 6.
 const WON={home:2,sway:2,bribe:0,inv:-1,bowed:-1}, WONTEXT={home:'Joined you by choice.',sway:'Joined you by choice.',bribe:'You bought them.',inv:'You invaded them.',bowed:'Gave in to you.',dest:'Nobody lives here now.'};
 const STANCE={loves:'Loves you',accepts:'Accepts you',fears:'Fears you',hates:'Hates you'};
-const nearDest=k=>(CAMP.NEAR[k]||[]).some(j=>st.c.own[j]&&st.c.own[j].how==='dest');
+const nearDest=k=>k!=='valley'&&(CAMP.NEAR[k]||[]).some(j=>st.c.own[j]&&st.c.own[j].how==='dest');
 function opInit(){const c=st.c,op={};for(const k in c.own){const o=c.own[k];if(k==='king'||o.how==='dest')continue;const L=c.law||[];
   let v=1+2*(o.mood??1)+(WON[o.how]||0)+(L.includes('fair')?1:0)+(L.includes('widow')?(o.how==='inv'?2:1):0)-(L.includes('count')?1:0)+(L.includes('open')?1:0)-(nearDest(k)?1:0);
   if(o.how==='inv'||o.how==='bowed')v=Math.min(v,6);op[k]=cl(Math.round(v),0,10)}return op}

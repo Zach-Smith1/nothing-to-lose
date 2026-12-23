@@ -29,10 +29,12 @@ function chip(a,b){const w={gold:'gold',army:P().power.toLowerCase(),levy:'livin
  const ent=Object.keys(w).filter(k=>b[k]!=null&&Math.round(b[k]-a[k])).map(k=>{const d=Math.round(b[k]-a[k]);return{t:(d>0?'+':'\u2212')+n0(Math.abs(d))+' '+w[k]}});
  for(const k in b.lands||{}){const d=b.lands[k]-((a.lands||{})[k]??b.lands[k]);if(d&&LAND[k])ent.push({land:1,d,t:num?(d>0?'+':'\u2212')+Math.abs(d)+' '+landName(k):(k==='valley'?'Your valley':LAND[k].name)+(d>0?' likes you more':' likes you less')})}
  if(ent.length<=3)return ent.map(e=>e.t).join('   ');
- const keep=ent.slice(0,2),rest=ent.slice(2),ls=rest.filter(e=>e.land),n=rest.length;let fold;
- if(ls.length===n){const up=ls.every(e=>e.d>0),dn=ls.every(e=>e.d<0);fold=num?(up||dn?(up?'+':'\u2212')+Math.min(...ls.map(e=>Math.abs(e.d)))+' with '+n+' lands':n+' lands changed'):(up?n+' lands like you more':dn?n+' lands like you less':n+' lands changed their minds')}
- else fold=n+' more changes';
- return[...keep.map(e=>e.t),fold].join('   ')}
+ const nl=ent.filter(e=>!e.land),ls=ent.filter(e=>e.land);
+ if(!ls.length)return[...nl.slice(0,2).map(e=>e.t),nl.length-2+' more changes'].join('   ');
+ const keep=nl.slice(0,2),slots=3-keep.length;let show=ls;
+ if(ls.length>slots){const rest=ls.slice(slots-1),n=rest.length,up=rest.every(e=>e.d>0),dn=rest.every(e=>e.d<0);
+  show=[...ls.slice(0,slots-1),{t:num?(up||dn?(up?'+':'\u2212')+Math.min(...rest.map(e=>Math.abs(e.d)))+' with '+n+' lands':n+' lands changed'):(up?n+' lands like you more':dn?n+' lands like you less':n+' lands changed their minds')}]}
+ return[...keep,...show].map(e=>e.t).join('   ')}
 function apply(fx){const c=C();fx=typeof fx==='function'?fx(c):fx;if(!fx)return;if(st.d)COURT.apply(fx);for(const k of['gold','army','renown','dread'])if(fx[k])st[k]=Math.max(0,Math.round(st[k]+fx[k]));
  for(const k of['levy','heart','quiet'])if(fx[k])c[k]=Math.max(0,c[k]+fx[k]);if(fx.flag)c.fl[fx.flag]=1;if(fx.flag2)c.fl[fx.flag2]=1;
  const mo=(k,d)=>{const o=c.own[k];if(o&&o.how!=='dest')o.mood=cl(o.mood+d,0,3)};if(fx.mood)for(const k in c.own)mo(k,fx.mood);if(fx.m)for(const k in fx.m)mo(k,fx.m[k]);

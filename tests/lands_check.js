@@ -40,6 +40,7 @@ check('the law of silence makes every land at 6 or less afraid, but not one that
 check('dread 18 makes a land that accepts him afraid',S('bribe',2,{dread:18})==='fears'&&S('bribe',2,{dread:17})==='accepts');
 check('dread does not make a land that loves him afraid',S('sway',2,{dread:25})==='loves');
 {const r=ask({west:['bribe',2],high:['dest',0]});const near=run(c,"CAMP.NEAR.west.includes('high')");check('next to a destroyed land fears him',near?r.s.west==='fears':true,J(r))}
+check('the home valley never fears him just for what happened next door',(()=>{const r=ask({valley:['home',2],west:['dest',0],river:['dest',0],high:['dest',0],fen:['dest',0],abbey:['dest',0],snow:['dest',0],east:['dest',0]});return r.op.valley===7&&r.s.valley==='loves'})(),J(ask({valley:['home',2],east:['dest',0]})));
 check('the four helpers agree with stance()',run(c,`(()=>{st.c={own:{west:{how:'sway',mood:3}},law:[],fl:{}};st.dread=0;st.d={op:{west:9}};return COURT.loves('west')&&!COURT.accepts('west')&&!COURT.fears('west')&&!COURT.hates('west')})()`));
 // ---- the fixture from the design: 6 lands talked round, 1 invaded
 {const own={valley:['home',2],west:['sway',2],river:['sway',2],high:['sway',2],fen:['sway',2],abbey:['sway',2],snow:['inv',2]};const r=ask(own);const n=s=>Object.values(r.s).filter(x=>x===s).length;
@@ -77,6 +78,7 @@ check('3 changes are all listed',shown({land:{west:1,river:1,high:1}}).split('  
 {const r=shown({gold:20,land:{west:1,river:1,high:1,fen:1}});check('gold, then lands; 5 changes fold into 3: gold, one land, "+1 with 3 lands"',r.split('   ').length===3&&r.endsWith('+1 with 3 lands')&&r.startsWith('+20 gold'),r)}
 {const r=shown({land:{west:1,river:-1,high:1,fen:1,abbey:-1}});check('lands that went both ways fold into "N lands changed"',r.split('   ').length===3&&r.endsWith('3 lands changed'),r)}
 {const r=shown({gold:10,renown:1,dread:1,lords:1,people:1,fear:0});check('a plain change with no lands is cut to 3 as well (the rest fold)',r.split('   ').length===3&&r.endsWith('3 more changes'),r)}
+{const r=shown({gold:-20,lords:1,people:1,land:{river:1}});check('a land change is never folded away by the numbers: gold, lords, then the land',r==='\u221220 gold   +1 with the lords   +1 Rivermouth',r)}
 check('a land at the top can\'t go up, so it shows nothing',(()=>{world({west:['sway',3,10]});return shown({land:{west:2}})===''})());
 {let bad=0;const fxs=[{gold:5,army:5,levy:3,renown:1,dread:1,lords:1,people:1,land:{west:1,river:1,high:1}},{land:{west:1,river:-1,high:2}},{lands:1},{lands:-1,gold:-10}];
  for(const f of fxs){world(W5);const r=shown(f);if(r.split('   ').filter(Boolean).length>3)bad++}
