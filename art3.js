@@ -87,7 +87,11 @@ function dragonFace(t,eye,jaw,fire,detailed){
  const opening=cl(eye)*(blink<.12?cl(blink/.12,.04,1):1);
  at(-23,-37,1,1,()=>{
    g.rotate(-.13);
-   oval(0,0,23,11,'#46232a',-.14);
+   if(opening<.42){
+     const lid=new Path2D('M-24 -1 Q-8 -16 9 -12 Q19 -11 23 -5 Q16 4 3 6 Q-15 8 -24 -1Z');
+     dragonFill(lid,dragonGradient(-6,-13,5,8,[[0,'#a85b45'],[.43,'#8c4338'],[1,'#68313a']]));
+     dragonRim(new Path2D('M-17 -5 Q-12 -2 -7 -7 M-3 -9 Q1 -6 5 -9 M9 -8 Q13 -5 16 -7'),'rgba(212,131,89,.42)',1.1);
+   }else oval(0,0,23,11,'#46232a',-.14);
    if(opening>.025){
      glow(EMBER,-2,0,28,15,.36*opening);
      oval(-2,0,15.5,7.7*opening,'#b95f2b',-.13);
@@ -95,9 +99,10 @@ function dragonFace(t,eye,jaw,fire,detailed){
      oval(-4,0,2.6,6.2*opening,'#27161c',.13);
      if(opening>.35)disc(-7,-2.4*opening,1.35,'#ffe5b2');
    }
-   dragonRim(new Path2D('M-23 -1 Q-4 -15 18 -6'),'#45262d',4.4);
-   dragonRim(new Path2D('M-19 -5 Q-1 -17 16 -10'),'rgba(213,127,83,.57)',2.25);
-   if(opening<.18)dragonRim(new Path2D('M-18 2 Q-1 5 16 0'),'#3d232b',2.5);
+   if(opening>=.42){
+     dragonRim(new Path2D('M-23 -1 Q-4 -15 18 -6'),'#45262d',4.4);
+     dragonRim(new Path2D('M-19 -5 Q-1 -17 16 -10'),'rgba(213,127,83,.57)',2.25);
+   }else dragonRim(new Path2D('M-20 1 Q-5 5 17 -1'),'rgba(59,29,36,.73)',1.8);
  });
 }
 function dragonBreath(t,fire,x,y,d){
