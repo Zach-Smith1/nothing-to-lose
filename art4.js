@@ -196,6 +196,7 @@ SCENES.palace=(t,a)=>{const d=a.day??.7;box(-hw-5,-900,hw*2+10,2600,mx('#1a2036'
    const shade=g.createLinearGradient(0,40,0,665);
    shade.addColorStop(0,'rgba(19,25,51,.77)');shade.addColorStop(.57,'rgba(23,31,57,.72)');shade.addColorStop(1,'rgba(38,28,48,.67)');
    alpha(1-d,()=>box(-hw-5,-150,hw*2+10,940,shade));
+   if(d<.3)alpha(1-d/.3,()=>box(-hw-5,-150,hw*2+10,940,'rgba(12,16,38,.62)'));
    if(PATH==='d'){
      g.save();g.beginPath();
      for(const [a,b] of [[.206,.279],[.308,.386]]){
