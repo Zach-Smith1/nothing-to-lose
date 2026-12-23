@@ -10,7 +10,7 @@ function childNames(){const sex=st.d.next||(st.d.next=Math.random()<.5?'girl':'b
   out:[`You say it out loud. \u201c${n}.\u201d`,n==='Philippa'?"You found it in the palace account books, the year she came. Nobody had ever thought to ask her. She'd have said that it was a silly name for a cook.":"It fits. You say it a few more times, to make sure.","You don't put the baby down until the morning. Nobody can make you."]}))}
 const COURT=(()=>{
 const U=CAMP.u, D=()=>st.d, clampT=x=>cl(Math.round(x),0,10);
-const ACTS=2, LAST=9, YEAR=()=>`${D().t%2?'Autumn':'Spring'}, ten years on${D().t>1?', and '+['','one year','two years','three years','four years','five years'][Math.floor(D().t/2)]+' more':''}`;
+const ACTS=2, LAST=9, BIG_MAX=1, BIG_LAST=2, YEAR=()=>`${D().t%2?'Autumn':'Spring'}, ten years on${D().t>1?', and '+['','one year','two years','three years','four years','five years'][Math.floor(D().t/2)]+' more':''}`;
 const nanThere=()=>F3('nanLives')&&!F3('nanRest')&&!F3('nanKept')||F3('nanBack');
 const fear=()=>{const d=D();return clampT(1+d.wives.length*1.5+d.kids.length*2.5+(nanThere()?1:0)+(F3('wickHeir')?1:0)+d.fx)};
 const grip=()=>fear()-D().courage;
@@ -210,6 +210,10 @@ function lands(){const d=D(),ks=Object.keys(st.c.own).filter(k=>k!=='king'&&st.c
  G.panel("The lands",`A feast costs ${FEAST_COST} gold and one of your two things to do. It's worth +2 with that land, once a year for each.`,[],[...ks.map(k=>({t:LNAME(k),sub:STANCE[stance(k)],go:()=>land(k)})),{t:"Back",go:council,small:1}])}
 function land(k){const d=D(),w=st.c.own[k],f=feastInfo(k);G.panel(LNAME(k),`${STANCE[stance(k)]}. ${WONTEXT[w.how]||''}`.trim(),f.msg?[f.msg]:[],[{t:"Hold a feast",sub:f.sub,off:!f.ok,go:()=>feastLand(k)},{t:"Back",go:lands,small:1}])}
 // courtship
+// he can't ask before half-year 2, and only once there's love (2) and three afternoons. Before then the choice isn't offered at all
+const MIN_PROPOSE=2, MIN_AFTERNOONS=3, BABY_GAP=2;
+const afternoons=k=>Math.max(D().aft&&D().aft[k]||0,D().dates[k]||0), canAsk=k=>D().t>=MIN_PROPOSE&&(D().love[k]||0)>=2&&afternoons(k)>=MIN_AFTERNOONS;
+const wedGap=()=>{const w=Object.values(D().when);return w.length?D().t-Math.min(...w):-1};
 const avail=()=>Object.keys(SUITORS).filter(k=>{const s=SUITORS[k];return(!s.path||s.path===st.f.path)&&(!s.when||s.when())});
 const BG={maren:['gallery','gallery'],hanne:['yard','inn'],mirelle:['garden','harbor'],odile:['gallery','kitchen'],sorrel:['cellar','churchyard'],runa:['sky','cliff'],linnea:['garden','lighthouse']}, ASKBG={maren:'gallery',hanne:'yard',mirelle:'garden',odile:'kitchen',sorrel:'churchyard',runa:'sky',linnea:'lighthouse'};
 const meet=(k,next)=>{D().met.push(k);story('close',{who:k,bg:'ball',smile:k==='maren'?0:1},SUITORS[k].meet(),next)};
@@ -222,11 +226,11 @@ function ball(next){const d=D(),go=n=>{const left=avail().filter(k=>!met3(k));if
   {t:"\u201cI'd rather have the war back.\u201d",sub:"You were good at that",fx:{courage:1},set:()=>{d.want='none'},out:["Somebody laughs, and then stops, because they aren't sure that you're joking.","But you've come all the way downstairs, and the food does smell good."]}]},()=>go(3))}
 function courting(){const d=D(),L=avail().filter(k=>!has3wife(k)),known=L.filter(met3),un=L.filter(k=>!met3(k)),full=!L.length;
  if(full)return G.panel("Go courting","You've already married everybody that you wanted to.",[],[{t:"Back",go:main,small:1}]);
- G.panel("Go courting",known.length?"Who would you like to spend some time with?":"You don't know anyone well enough yet.",d.wives.length?[`You're married to ${U.listOf(d.wives.map(k=>SUITORS[k].name))}. ${d.want==='many'?'They knew what they were marrying.':"You'd need to talk about it at home."}`]:[],[...known.map(k=>({t:SUITORS[k].name,sub:(d.love[k]||0)>=2&&(d.dates[k]||0)>=2?"You could ask her to marry you":(d.dates[k]||0)?"You're getting to know each other":SUITORS[k].brings,go:()=>date(k)})),...un.map(k=>({t:`Meet ${SUITORS[k].name}`,sub:SUITORS[k].who,go:()=>{spend();meet(k,()=>hub())}})),{t:"Back",go:main,small:1}])}
+ G.panel("Go courting",known.length?"Who would you like to spend some time with?":"You don't know anyone well enough yet.",d.wives.length?[`You're married to ${U.listOf(d.wives.map(k=>SUITORS[k].name))}. ${d.want==='many'?'They knew what they were marrying.':"You'd need to talk about it at home."}`]:[],[...known.map(k=>({t:SUITORS[k].name,sub:canAsk(k)?"You could ask her to marry you":(d.dates[k]||0)?"You're getting to know each other":SUITORS[k].brings,go:()=>date(k)})),...un.map(k=>({t:`Meet ${SUITORS[k].name}`,sub:SUITORS[k].who,go:()=>{spend();meet(k,()=>hub())}})),{t:"Back",go:main,small:1}])}
 function date(k){const d=D(),s=SUITORS[k],n=d.dates[k]||0,love=d.love[k]||0;d.court=k;
- if(n<2){spend();d.dates[k]=n+1;return scene({...s.d[n],scene:'close',art:{who:k,bg:BG[k][n],smile:n}},()=>hub())}
- const again=()=>{spend();const a=U.nums();U.apply({love:{[k]:1},heart:1});story('close',{who:k,bg:BG[k][d.t%2]},[U.pick([`You spend the whole afternoon with ${s.name}. Nothing happens. You talk about soup, and the weather, and whether cats have favorites. You're home before you notice that it's got dark.`,`${s.name}'s brought sandwiches. You sit on a wall. She tells you a very long story about her aunt, and you'd like it to be longer.`,`It rains. You end up under a tree with ${s.name}, holding one umbrella between you. It's a small umbrella. Neither of you mentions that.`])],()=>hub(),U.chip(a,U.nums()))};
- if(love<2)return again();
+ if(n<2){spend();d.dates[k]=n+1;d.aft=d.aft||{};d.aft[k]=(d.aft[k]||0)+1;return scene({...s.d[n],scene:'close',art:{who:k,bg:BG[k][n],smile:n}},()=>hub())}
+ const again=()=>{spend();d.aft=d.aft||{};d.aft[k]=(d.aft[k]||0)+1;const a=U.nums();U.apply({love:{[k]:1},heart:1});story('close',{who:k,bg:BG[k][d.t%2]},[U.pick([`You spend the whole afternoon with ${s.name}. Nothing happens. You talk about soup, and the weather, and whether cats have favorites. You're home before you notice that it's got dark.`,`${s.name}'s brought sandwiches. You sit on a wall. She tells you a very long story about her aunt, and you'd like it to be longer.`,`It rains. You end up under a tree with ${s.name}, holding one umbrella between you. It's a small umbrella. Neither of you mentions that.`])],()=>hub(),U.chip(a,U.nums()))};
+ if(!canAsk(k))return again();
  G.panel(s.name,`You've been thinking about ${s.name} a good deal. You've caught yourself doing it in meetings.`,[s.brings+'.'],[{t:"Ask her to marry you",sub:"You already know what she'll say",go:()=>propose(k)},{t:"Just spend the day together",go:again},{t:"Back",go:courting,small:1}])}
 function propose(k){const d=D(),s=SUITORS[k];spend();const ask=()=>story('close',{who:k,bg:ASKBG[k]},s.ask,()=>wedding(k));
  if(!d.wives.length||d.want==='many')return ask();const w=SUITORS[d.wives[0]].name;
@@ -270,9 +274,9 @@ function tick(){const d=D(),rep=[];d.t++;d.acts=ACTS;d.did={};const g=landIncome
  if(pm.key!==d.pn){if(pm.key)rep.push(plotText(pm.key));d.pn=pm.key}
  d.report=rep;return rep}
 function pass(){const d=D(),c=st.c;tick();
- const q=[],fx=FIX3.filter(x=>x.id!=='eve'&&x.t<=d.t&&!d.seen.includes(x.id)&&!(x.id==='nochild'&&d.seen.includes('child1'))&&(!x.when||x.when()));
+ const q=[],fx=FIX3.map((x,i)=>[x,i]).filter(([x])=>x.id!=='eve'&&x.t<=d.t&&!d.seen.includes(x.id)&&!(x.id==='nochild'&&d.seen.includes('child1'))&&(!x.when||x.when())).sort((a,b)=>a[0].t-b[0].t||a[1]-b[1]).map(a=>a[0]);
  if(d.t>LAST){d.pend={q:[{k:'fix',id:'eve'},{k:'feast'},{k:'fate'},{k:'after'}],i:0};return runTurn()}
- for(const x of fx.slice(0,d.t===LAST?3:2))q.push({k:'fix',id:x.id});
+ for(const x of fx.slice(0,d.t===LAST?BIG_LAST:BIG_MAX))q.push({k:'fix',id:x.id});
  const bd=q.length<2&&boughtDue();if(bd){d.bq[bd]=d.t;q.push({k:'bought',id:bd})}
  const bs=q.length<2&&dueScene();if(bs){d.sc[bs]=d.t;q.push({k:'band',id:bs})}
  if(q.length<2)q.push({k:'draw'});
@@ -315,5 +319,5 @@ function start(from){const f=from||JSON.parse(JSON.stringify({c:{...st.c,from:nu
  st.c=JSON.parse(JSON.stringify(f.c));st.c.from=f.cf;Object.assign(st,{f:{...f.f},gold:Math.min(f.gold,160),army:f.army,renown:f.renown,dread:f.dread});const c=st.c,o=Object.values(c.own),n=h=>o.filter(x=>x.how===h).length,alive=o.filter(x=>x.how!=='dest');
  st.d={from:f,t:0,acts:ACTS,lords:clampT(3+n('sway')*.6+n('bowed')*.3-n('dest')*.7+(st.renown>=20?1:0)),people:clampT(alive.reduce((s,x)=>s+(x.mood??1),0)/Math.max(1,alive.length)*2+(c.heart>=12?1:0)+1-(st.dread>=20?1:0)),courage:Math.min(4,1+Math.floor(c.heart/8)),fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},echo:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:'',did:{},jl:{},sc:{},pfx:0,lb:0,fs:''};
  st.d.op=opInit();st.d.stn=stances();st.d.lords=cl(st.d.lords,2,7);st.d.people=cl(st.d.people,2,7);G.shown();G.hud();scene(OPEN3,()=>ball(()=>hub(["You have four empty chairs on your council. Start there."])))}
-return{K:{RATE3,GBASE,GMUL,PLOT_CAP,PLOT_BASE,PLOT_FEAR,PLOT_HATE,PLOT_HELP,PLOT_SPY,PLOT_LORDS,MAX_GIFTS,GIFT_GOLD,FEAST_COST,BOUGHT_PAY,BOUGHT_EVERY,LO,HI,RIOT_LOSS,PEOPLE_GIFT,JOBCOST,SCENECOST,SCENE_GAP},fearState,fearTag,bandText,bands,jobFx,jobInfo,useJob,walkHelps,rumor,SC4,dueScene,feastScore,lowLand,setRnd:f=>{RND=f},awayText,pass,start,sheet,tick,landIncome,plotMove,plotText,candidates,feastInfo,feastLand,boughtDue,BOUGHT,springGifts,leavers,payLine,lands,land,council,seat,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
+return{K:{RATE3,GBASE,GMUL,PLOT_CAP,PLOT_BASE,PLOT_FEAR,PLOT_HATE,PLOT_HELP,PLOT_SPY,PLOT_LORDS,MAX_GIFTS,GIFT_GOLD,FEAST_COST,BOUGHT_PAY,BOUGHT_EVERY,LO,HI,RIOT_LOSS,PEOPLE_GIFT,JOBCOST,SCENECOST,SCENE_GAP},wedGap,canAsk,afternoons,fearState,fearTag,bandText,bands,jobFx,jobInfo,useJob,walkHelps,rumor,SC4,dueScene,feastScore,lowLand,setRnd:f=>{RND=f},awayText,pass,start,sheet,tick,landIncome,plotMove,plotText,candidates,feastInfo,feastLand,boughtDue,BOUGHT,springGifts,leavers,payLine,lands,land,council,seat,opInit,stance,stances,stanceLine,bump,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length){D().op=opInit();D().stn=stances()}if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
 })();
