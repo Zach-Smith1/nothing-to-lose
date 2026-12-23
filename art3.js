@@ -5,7 +5,7 @@ const marching=()=>PATH!=='d'||!!(st.c&&st.c.levy>0);
 function host(x,y,s,d,e,t,ph=0,o={}){
  if(PATH==='n')return dead(x,y,s,d,e,t,ph,o);
  if(PATH==='s')return dead(x,y,s,d,e,t,ph,{...o,c:'#4a586c',b:'#6b7f98',l:'#b9d2e8',crest:'#7fa8cc',eye:'#d8f0ff'});
- person(x,y,s*1.12,{d,c:['#9a3a34','#5a2028','#f08a54'],style:'helm',legs:'#33222d',ph,walk:o.walk,arm:[[16,-74],[24,-80]],held(){line([[24,-4],[24,-158]],'#4a332f',3.4);poly([[20.5,-156],[24,-178],[27.5,-156]],'#dfe5ec');poly([[24,-150],[50,-144+Math.sin(t*3+ph*9)*3],[24,-134]],'#e8743c')}},t)}
+ livingSoldier(x,y,s*1.12,d,t,ph,{colors:['#953e3c','#542d38','#bc7658'],walk:o.walk,pennant:true})}
 // Both views use the same cheek, amber eye, and swept, chipped horns.
 const DRAGON={
  neck:new Path2D('M31 -37 C92 -70 154 -41 204 24 C254 90 307 192 360 269 C423 363 483 527 524 868 L170 870 C187 714 169 571 147 448 C125 323 91 236 82 146 C74 89 58 59 35 45 Z'),

@@ -85,18 +85,18 @@ SCENES.map2=(t,a)=>{atlasWater(t);
 
 // ---- rulers, visitors: how each person looks
 const LOOKS={
- hessa:{c:['#6d6a45','#40402f','#e0b56c'],hair:'#d9d2c4',style:'bun',apron:'#a8906a',arm:[[16,-70],[26,-78]],held(){line([[26,-80],[32,-104]],'#4a332f',4);box(25,-112,16,9,'#8b8f9c')}},
- nine:{c:['#2f5a63','#1d3a44','#7fb0a8'],hair:'#3a2320',style:'cap',hat:'#8c2f3f',fat:9,robe:1,belt:'#d9a24a',arm:[[17,-72],[28,-68]]},
- crane:{c:['#7d8494','#4a5060','#cfd6de'],style:'helm',beard:'#c9c4bc',belt:'#2a1a1c',fat:4,arm:[[15,-68],[22,-56]],held(){line([[22,-56],[24,-2]],'#c9ced6',4);line([[15,-52],[31,-54]],'#d9a24a',4)}},
- quill:{c:['#3f4a3a','#232d26','#8a9a62'],hair:'#c9c9b8',style:'long',robe:1,arm:[[16,-74],[24,-92]],held(){line([[24,-92],[24,-8]],'#5a4a34',4);disc(24,-100,6,'#a6f5d0');glow(JADE,24,-100,40,40,.7)}},
- lucan:{c:['#d8cfbb','#9a8f86','#fff3dc'],style:'bald',beard:'#8a7a70',robe:1,belt:'#6b4a2c',arm:[[14,-72],[20,-80]]},
- torva:{c:['#7a8894','#4a5562','#d5e2e6'],hair:'#c2703a',style:'long',fat:7,arm:[[16,-68],[26,-60]],held(){line([[26,-60],[34,-110]],'#5a4034',4);poly([[24,-108],[46,-120],[48,-112],[34,-102]],'#8b8f9c')}},
- ysmay:{c:['#5a3a6b','#38234a','#b58ac8'],hair:'#2a1a1c',style:'bun',robe:1,arm:[[14,-70],[22,-60]]},
+ hessa:{c:['#77724d','#434333','#b7a075'],figure:'hessa',skin:'#cb9b80',hair:'#d9d2c4',style:'bun',apron:'#a8906a',arm:[[16,-70],[26,-78]],held(){line([[26,-80],[32,-104]],'#4a332f',4);box(25,-112,16,9,'#8b8f9c')}},
+ nine:{c:['#3c6670','#253b4a','#97b7a6'],figure:'merchant',shawl:'#7a4e50',pin:'#c9a46c',hair:'#3a2320',style:'cap',hat:'#8c2f3f',fat:9,robe:1,belt:'#d9a24a',arm:[[17,-72],[28,-68]]},
+ crane:{c:['#6b7584','#3b4656','#abafb3'],figure:'marshal',armor:['#77838e','#b8c4c8'],skin:'#bd8d76',style:'helm',beard:'#c9c4bc',belt:'#2a1a1c',fat:4,arm:[[15,-68],[22,-56]],held(){line([[22,-56],[24,-2]],'#c9ced6',4);line([[15,-52],[31,-54]],'#d9a24a',4)}},
+ quill:{c:['#475947','#283c36','#98a57a'],figure:'lord',shawl:'#586a51',pin:'#879775',flare:4,hair:'#c9c9b8',style:'long',robe:1,arm:[[16,-74],[24,-92]],held(){line([[24,-92],[24,-8]],'#5a4a34',4);disc(24,-100,6,'#a6f5d0');glow(JADE,24,-100,40,40,.7)}},
+ lucan:{c:['#d3c8b3','#94867b','#f0dfc6'],figure:'priest',shawl:'#8c765f',pin:'#c5ac7e',style:'bald',beard:'#8a7a70',robe:1,belt:'#6b4a2c',arm:[[14,-72],[20,-80]]},
+ torva:{c:['#697e8e','#415261','#bfc9c7'],figure:'lord',shawl:'#a0998d',pin:'#a9b4b4',skin:'#bb8d75',hair:'#c2703a',style:'long',fat:7,arm:[[16,-68],[26,-60]],held(){line([[26,-60],[34,-110]],'#5a4034',4);poly([[24,-108],[46,-120],[48,-112],[34,-102]],'#8b8f9c')}},
+ ysmay:{c:['#69516b','#3c313f','#b18ba6'],figure:'lord',shawl:'#785c53',pin:'#d0a772',skin:'#c49180',flare:4,hair:'#2a1a1c',style:'bun',robe:1,arm:[[14,-70],[22,-60]]},
  king:{c:['#a87a43','#5e4139','#dbb980'],figure:'edric',skin:'#cea185',ink:'#865e57',light:'#f0c6a0',hair:'#d8cbbc',style:'edric',beard:'#b8a89b',robe:1,fat:5,arm:[[14,-66],[20,-52]]},
  nan:{c:['#84677d','#51394d','#d5a99c'],figure:'nan',skin:'#d1a195',ink:'#9d7168',light:'#edc7ad',hair:'#c9c4bd',style:'bun',apron:'#e9dcc4',fat:5,arm:[[18,-66],[30,-60]],held(){oval(33,-58,13,6,'#6b4a3a');box(20,-58,26,11,'#8a5a44');for(let i=0;i<3;i++)glow(WHITE,30+i*4,-74-i*7,10,12,.18)}},
  pell:{c:['#5c4a44','#33272b','#c9804e'],hair:'#c98a4a',style:'messy',s:.92,arm:[[12,-64],[17,-50]]},
  woman:{c:['#54604a','#2b3630','#b9bb7c'],hair:'#5a2f22',style:'long',robe:1},
- knight:{c:['#c9ced6','#7d8494','#ffffff'],style:'helm',arm:[[18,-80],[28,-92]],held(){line([[28,-92],[46,-142]],'#e8edf2',4);line([[20,-88],[37,-98]],'#d9a24a',4)}},
+ knight:{c:['#9dabb4','#616f7d','#d8d4c7'],figure:'knight',armor:['#7a8590','#bcc5c3'],style:'helm',arm:[[18,-80],[28,-92]],held(){line([[28,-92],[46,-142]],'#e8edf2',4);line([[20,-88],[37,-98]],'#d9a24a',4)}},
  scholar:{c:['#3b4a6b','#232d47','#8fa3d0'],hair:'#8a7a70',style:'short',beard:'#8a7a70',robe:1,arm:[[16,-72],[25,-78]],held(){poly([[16,-88],[40,-92],[41,-72],[17,-68]],'#e9dcc4');line([[21,-83],[36,-86]],'#6b4a2c',1.4);line([[21,-77],[36,-80]],'#6b4a2c',1.4)}},
  trader:{c:['#6d6a45','#40402f','#e0b56c'],style:'cap',hat:'#3a3128',beard:'#a89a88',arm:[[14,-68],[20,-56]]},
  envoy:{c:['#b88a3a','#6e4a24','#ffdf8a'],hair:'#3a2320',style:'cap',hat:'#8c2f3f',arm:[[18,-76],[28,-84]],held(){line([[23,-84],[41,-88]],'#f3ead2',7);disc(33,-84,3.6,'#8c2f3f')}},
@@ -112,7 +112,7 @@ const LOOKS={
  girl:{c:['#8c5a72','#573750','#e0a0b0'],hair:'#c98a4a',style:'long',s:.74,arm:[[14,-70],[22,-62]],held(){box(18,-62,16,12,'#d9b27c')}},shepherd:{c:['#8a8a6a','#565a46','#d0cc98'],style:'cap',hat:'#5a4a34',arm:[[16,-74],[24,-90]],held(){line([[24,-120],[24,-2]],'#6b4a2c',4)}},
  dead1:0,none:0};
 const VIS=['none','nan','pell','woman','knight','scholar','trader','envoy','farmer','perrin','bram','merchant','killer','child','couple','dead1','lucan','hessa','crane','torva','quill','ysmay','king','nine','vell','wiz2','wiz3','girl','shepherd'];
-const who2=(n,x,y,s,d,t)=>{const o=LOOKS[n];if(!o)return;person(x,y,s*(o.s||1),{...o,d,held:o.held},t)};
+const who2=(n,x,y,s,d,t,detail=true)=>{const o=LOOKS[n];if(!o)return;person(x,y,s*(o.s||1),{...o,d,figure:detail?o.figure:null},t)};
 // ---- the court: the throne room by day or night, with a visitor
 SCENES.court=(t,a)=>{SCENES.throne(t,{sit:1,sun:a.day??.6});const z=Math.max(1,Math.min(1.15,hw/300));g.save();g.translate(0,672*(1-z));g.scale(z,z);const n=VIS[Math.round(a.v||0)],n2=VIS[Math.round(a.v2||0)];
  if(n==='dead1')host(-104,676,1.08,1,1,t,.4);else who2(n,-104,676,1.1,1,t);
@@ -148,7 +148,7 @@ SCENES.tower=(t,a)=>{
    line([[x+1,587],[x+28,587],[x+46,586]],shadow,1.1);
  }
   hero(-50,676,1.24,{d:1,cr:1},t);const n=VIS[Math.round(a.v||0)];if(n==='dead1')host(60,674,1.1,-1,1,t,.4);else who2(n,64,676,1.16,-1,t);
- if(a.ghost){if(PATH==='n')alpha(.75,()=>{glow(JADE,120,470,170,200,.5);at(96,430,-4.2,4.2,()=>malkethFace(1,.2,true));crownAt(94,372,2.6)});else if(PATH==='d')dragonHead(150,470,1.15,t,{d:1,eye:1,jaw:.06+.05*Math.sin(t)});else alpha(.8,()=>{glow(AZURE,90,580,130,170,.7);who2('vell',84,676,1.24,-1,t)})}
+ if(a.ghost){if(PATH==='n')alpha(.75,()=>{glow(JADE,120,470,170,200,.5);at(96,430,-3.2,3.2,()=>malkethFace(1,.2,true));crownAt(94,350,2.45)});else if(PATH==='d')dragonHead(150,470,1.15,t,{d:1,eye:1,jaw:.06+.05*Math.sin(t)});else alpha(.8,()=>{glow(AZURE,90,580,130,170,.7);who2('vell',84,676,1.24,-1,t)})}
  if(a.fox){at(70,676,1.2,1.2,()=>{oval(0,-14,20,9,'#d9703a');poly([[14,-18],[34,-24],[24,-10]],'#d9703a');poly([[16,-24],[19,-34],[23,-23]],'#d9703a');poly([[28,-20],[38,-18],[27,-13]],'#fff0dc');line([[-10,-8],[-12,0]],'#5c2d1f',4);line([[10,-8],[11,0]],'#5c2d1f',4);const w=Math.sin(t*2)*6;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-34,-16,-44,-34+w);g.quadraticCurveTo(-20,-34,-14,-16);g.fillStyle='#e8864a';g.fill();disc(-42,-33+w,4,'#fff0dc');disc(25,-20,1.5,'#1d1218')})}
  ground(690,'#120f17')};
 // ---- the sickroom
@@ -273,7 +273,14 @@ SCENES.land=(t,a)=>{const k=LANDS[Math.round(a.k||0)]||'west',B=ez(a.battle||0),
  if(k==='west'||k==='king'||k==='abbey')disc(-150,190,34,'#fff6dc');SCAPE[k](t);
  if(F>.02){alpha(F*.55,()=>box(-hw-5,-900,hw*2+10,2600,'#2a0f14'));for(let i=0;i<9;i++){const x=(R(i+3)*2-1)*Math.min(hw,420);alpha(F,()=>fire(x,636,.7+R(i)*.7,t+i));for(let j=0;j<4;j++)alpha(F*.4,()=>{const q=(t*.05+j/4+R(i))%1;disc(x+q*q*90,570-q*420,12+q*46,'#1a0f14')})}}
  drift(HAZE,t,.12,620,4);
- if(B>.02){const n=Math.ceil(hw/44);for(let r=0;r<2;r++)for(let i=0;i<n;i++){const x=26+i*44+r*22+(1-B)*120,l=LOOKS[LORD[k]];if(F<.5)alpha(B*(1-F*2),()=>person(x,650+r*18,.92+r*.08,{d:-1,c:l.c,style:i%3?'helm':'cap',hat:'#5a3a34',ph:i+r,arm:[[16,-74],[24,-80]],held:()=>{line([[22,-30],[30,-150]],'#4a332f',3.4);poly([[27,-148],[31,-168],[34,-147]],'#dfe5ec')}},t))}
+ if(B>.02){const n=Math.ceil(hw/44),colors=LOOKS[LORD[k]].c;
+  if(F<.5)alpha(B*(1-F*2),()=>{
+   for(let r=0;r<2;r++)for(let i=0;i<n;i++){
+    const x=26+i*44+r*22+(1-B)*120;
+    if(x>hw+52)break;
+    livingSoldier(x,650+r*18,.92+r*.08,-1,t,i+r*.39,{colors,cap:i%3===0});
+   }
+  });
   if(armed)for(let r=0;r<3;r++)for(let i=0;i<n+1;i++)host(-150-i*46-r*16+B*46,640+r*18,.86+r*.09,1,1,t,R(i+r*20),{walk:B<.98?1:.0})}
  else if(armed)for(let i=0;i<Math.ceil(hw/60);i++)host(-190-i*58,650,.9,1,1,t,R(i));
  if(PATH==='d'&&!(a.bare&&k==='high'))dragonFly(-70+Math.sin(t*.5)*50,170+Math.sin(t*.8)*14,B>.4||F>.2?1.25:.75,t,B>.4||F>.2?1:0);

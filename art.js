@@ -127,6 +127,7 @@ const FIGURE={
  long:new Path2D('M-15 -93 Q-8 -106 -12 -115 Q-15 -127 -3 -131 Q10 -134 17 -120 L13 -117 Q9 -123 4 -120 Q-3 -114 -3 -108 Q-8 -99 -5 -92 Q-11 -88 -15 -93Z'),
  braid:new Path2D('M-10 -117 Q-13 -127 -1 -131 Q13 -135 16 -120 Q10 -122 4 -118 Q-2 -115 -3 -108 Q-5 -104 -5 -99 Q-9 -96 -8 -91 Q-12 -87 -11 -83 L-16 -79 L-17 -88 Q-19 -93 -14 -96 Q-17 -101 -12 -105Z'),
  crop:new Path2D('M-10 -114 Q-14 -122 -5 -129 Q3 -133 16 -125 L16 -119 L9 -121 L3 -117 L-2 -118 Q-5 -113 -5 -108Z'),
+ messy:new Path2D('M-11 -113 L-13 -122 L-16 -126 L-9 -125 L-5 -132 L0 -128 L7 -133 L11 -128 L17 -126 L16 -120 L11 -119 L8 -123 L2 -116 L-2 -119 L-6 -108Z'),
  windy:new Path2D('M-10 -110 Q-18 -114 -22 -109 L-19 -117 L-26 -118 Q-16 -122 -9 -129 Q0 -135 12 -128 L19 -120 L13 -118 L7 -121 Q0 -117 -2 -111 L-6 -104Z'),
  shawl:new Path2D('M-19 -92 Q-4 -101 13 -95 L20 -87 Q8 -79 -1 -71 Q-14 -84 -23 -82Z'),
  shawlEdge:new Path2D('M-19 -84 Q-8 -87 0 -73 Q9 -81 18 -87'),
@@ -138,6 +139,9 @@ const FIGURE={
  apron:new Path2D('M-6 -81 Q4 -83 12 -80 L10 -65 Q13 -54 17 -30 L-11 -30 Q-6 -52 -4 -65Z'),
  apronSeams:new Path2D('M-5 -72 Q2 -70 11 -72 M-3 -57 Q-6 -47 -7 -34 M7 -54 Q9 -47 11 -36'),
  collar:new Path2D('M-9 -99 Q-2 -94 9 -98 L13 -92 Q6 -91 2 -85 Q-7 -88 -9 -99Z'),
+ cuirass:new Path2D('M-15 -94 Q-3 -97 12 -92 L16 -77 Q12 -66 2 -63 Q-7 -67 -15 -74Z'),
+ pauldron:new Path2D('M-4 -87 Q1 -99 12 -91 L18 -82 Q10 -79 4 -77Z'),
+ gorget:new Path2D('M-11 -96 Q0 -97 9 -95 L13 -91 Q2 -87 -10 -90Z'),
 };
 function figurePaint(x0,y0,x1,y1,stops){
  const fill=g.createLinearGradient(x0,y0,x1,y1);
@@ -193,7 +197,7 @@ function paintedFace(style,skin,hair,o){
    disc(10.73,-113.94,eye?.87:.5,eye||'#f4d8b9');
  }
  if(tear)line([[11,-111],[12,-107]],'#cde5ed',1.2);
- if(figure==='nan'){
+ if(figure==='nan'||figure==='hessa'){
    line([[3,-109],[6,-108],[8,-108.8]],'#8e645e',.75);
    line([[0,-105],[2,-103],[3,-101]],'#9b6d63',.7);
    line([[9,-104.6],[12,-104],[13.9,-105.4]],'#85544f',.9);
@@ -232,13 +236,15 @@ function person(x,y,s,o,t=0){
      leg([[3,-14],[20,-18],[20,-2],[26,-1]],9.5);
    }else{
      const k=(o.walk||0)*Math.sin(t*5+ph);
-     leg([[-5,-38],[-6+k*4,-20],[-6+k*13,-2],[1+k*13,-1]],8);
-     leg([[6,-38],[7-k*4,-20],[7-k*13,-2],[14-k*13,-1]],8);
+     const boot=o.armor?10:8;
+     leg([[-5,-38],[-6+k*4,-20],[-6+k*13,-2],[1+k*13,-1]],boot);
+     leg([[6,-38],[7-k*4,-20],[7-k*13,-2],[14-k*13,-1]],boot);
    }
    g.translate(0,yOffset);
    if(pose==='run')g.rotate(.14);
    const hem=o.robe?(pose==='stand'?-2:-14):(pose==='stand'||pose==='run'?-26:-14);
    const broad=o.fat||0, width=(o.robe?25:18)+broad*.6+(o.flare||0), shoulder=-98+breath;
+   const [steel,edge]=o.armor||[];
    const torso=()=>{
      g.beginPath();g.moveTo(-7,shoulder);
      g.bezierCurveTo(-21-broad,-92,-19-broad,-66,-14-broad*.7,-52);
@@ -297,7 +303,13 @@ function person(x,y,s,o,t=0){
        figureLine(FIGURE.shawlEdge,soften(o.shawl,rim,.64),1.45);
        if(o.pin)disc(2,-78,2.25,o.pin);
      }
-     brush(-32-broad,-104,68+broad*2,108,.23);
+     if(steel){
+       figureFill(FIGURE.cuirass,figurePaint(-15,-81,17,-80,[[0,'#3e414b'],[.43,steel],[.74,edge],[1,steel]]));
+       figureFill(FIGURE.gorget,steel);
+       line([[-12,-93],[1,-91],[10,-93]],edge,1.4);
+       line([[-10,-75],[-1,-69],[10,-74]],'rgba(33,33,44,.43)',1.3);
+     }
+     if(!o.formation)brush(-32-broad,-104,68+broad*2,108,.23);
    }else{
    poly([[-28,-103],[-4,-103],[-8,-81],[-6,-61],[-10,-44],[-4,hem+6],[-width-5,hem+6]],shade);
    const opacity=g.globalAlpha;g.globalAlpha*=.7;
@@ -340,6 +352,10 @@ function person(x,y,s,o,t=0){
      g.quadraticCurveTo(hx+4,hy+1,hx-4,hy+1);
      g.quadraticCurveTo(elbow[0]-5,elbow[1]+4,-1,-88+breath);
      g.closePath();g.fillStyle=arm;g.fill();
+     if(steel){
+       figureFill(FIGURE.pauldron,figurePaint(0,-92,16,-81,[[0,steel],[.52,edge],[1,steel]]));
+       line([[1,-89],[7,-91],[12,-88]],edge,1.25);
+     }
      line([[hx-3.4,hy-4],[hx+3.6,hy-4.7]],rim,1.35);
      at(hx,hy,1,1,()=>figureFill(FIGURE.hand,figurePaint(-4,4,3,-3,[[0,o.ink||'#9d675d'],[.72,skin],[1,o.light||'#f2c09b']])));
    }else{
@@ -412,6 +428,18 @@ function person(x,y,s,o,t=0){
    if(o.eye)disc(10.5,-113,2,o.eye);else line([[9.4,-113],[11.9,-113.2]],'#30232b',1.45);
    if(o.tear)line([[12,-110],[13,-106]],'#d8f0ff',1.55);
  });
+}
+function livingSoldier(x,y,s,d,t,ph,{colors,walk=0,cap=false,pennant=false}){
+ const skin=['#c09177','#b47a62','#95634f','#d2a58a'][Math.floor(R(ph*37+17)*4)];
+ person(x,y,s,{d,c:colors,style:cap?'cap':'helm',hat:'#6d564b',figure:'soldier',formation:true,
+  armor:['#69727a','#a1a6a2'],skin,legs:'#392f33',fat:4,belt:'#4b3635',
+  ph,walk,arm:[[15,-74],[24,-81]],behind:true,held(){
+   line([[21,-6],[25,-152]],'#453733',3.6);
+   line([[22,-7],[26,-151]],'#9a745b',.95);
+   poly([[21,-150],[26,-172],[30,-150]],'#a7b1ae');
+   line([[26,-170],[26,-152]],'#e0ddd0',1.3);
+   if(pennant)poly([[25,-146],[48,-140+Math.sin(t*3+ph*9)*3],[25,-131]],soften(colors[0],colors[2],.44));
+  }},t);
 }
 // the hero, in his red coat
 function hero(x,y,s,o,t){

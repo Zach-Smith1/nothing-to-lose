@@ -1,8 +1,8 @@
 // Pictures for chapter three: the palace, feast hall, nursery, market, and close-up portraits for quiet conversations.
 Object.assign(LOOKS,{
- lucien:{c:['#4a6fa8','#2a4270','#f0d890'],hair:'#c99a4a',style:'long',belt:'#e8c04a',legs:'#efe3cc',arm:[[15,-70],[24,-64]]},
- noble:{c:['#5a3a6b','#38234a','#d9b27c'],hair:'#8a7a70',style:'short',beard:'#8a7a70',fat:7,robe:1,belt:'#d9a24a',arm:[[15,-72],[24,-78]]},
- noble2:{c:['#2f5a4a','#1d3a30','#a8c98a'],style:'bald',beard:'#5a3a2a',fat:4,robe:1,belt:'#d9a24a',arm:[[15,-70],[22,-60]]},
+ lucien:{c:['#4a6a98','#2d3f5d','#c6ad79'],figure:'prince',hair:'#c99a4a',style:'long',shawl:'#456288',pin:'#d3af6c',belt:'#a98653',legs:'#ded2b9',arm:[[15,-70],[24,-64]]},
+ noble:{c:['#65496b','#3d2c4b','#b49a7e'],figure:'lord',hair:'#8a7a70',style:'short',beard:'#8a7a70',fat:7,robe:1,belt:'#a98a58',shawl:'#726070',pin:'#bc9a6a',arm:[[15,-72],[24,-78]]},
+ noble2:{c:['#426452','#283d39','#a2ac8a'],figure:'lord',style:'bald',beard:'#5a3a2a',fat:4,robe:1,belt:'#a98a58',shawl:'#667864',pin:'#b3aa80',arm:[[15,-70],[22,-60]]},
  child16:{c:['#87866b','#4e5146','#cbb893'],figure:'wick',skin:'#c38b69',hair:'#342629',style:'boy',s:.96,arm:[[14,-66],[20,-54]]},
  ida20:{c:['#4a5fa0','#2c3a68','#9ab8f0'],hair:'#5f8fd0',style:'long',robe:1,arm:[[16,-78],[26,-92]],held(){glow(AZURE,28,-98,34,34,.8);disc(28,-98,4,'#ffffff')}},
  maren:{figure:'maren',style:'bun',robe:1,flare:-4,fat:-2,arm:[[13,-68],[20,-58]]},
@@ -14,6 +14,17 @@ Object.assign(LOOKS,{
  linnea:{figure:'linnea',style:'hood',robe:1,flare:9,shawl:'#344665',pin:'#bfccd9',arm:[[14,-72],[22,-70]]}});
 
 VIS.push('lucien','noble','noble2','child16','ida20','maren','hanne','mirelle','odile','sorrel','runa','linnea');
+Object.assign(LOOKS,{
+ hob:{...LOOKS.scholar,c:['#75634d','#4a3b37','#b99f7c'],figure:'steward',style:'cap',hat:'#827463'},
+ dorrit:{c:['#496d67','#2c4545','#99b5a1'],figure:'merchant',style:'bun',hair:'#4a352d',skin:'#ad7c61',robe:1,flare:7,shawl:'#6a5f51',pin:'#d3ac73',arm:[[16,-70],[25,-62]]},
+ dace:{...LOOKS.knight,c:['#677785','#424b57','#b9b7ac'],figure:'marshal',beard:'#58443c',belt:'#5a4642'},
+ flint:{c:['#795d73','#483648','#bfa394'],figure:'innkeeper',style:'bun',hair:'#695047',fat:7,apron:'#c1ab8c',arm:[[15,-67],[22,-57]]},
+ sparrow:{...LOOKS.killer,figure:'spy',c:['#423b4d','#292633','#81768b'],shawl:'#4d4657',flare:5,robe:1},
+ anders:{c:['#c7bca6','#8e7f73','#e6d6b8'],figure:'priest',style:'crop',hair:'#76513c',fat:-4,robe:1,shawl:'#9b795e',arm:[[15,-72],[20,-58]]},
+ pell3:{...LOOKS.pell,figure:'stablehand',c:['#7a5945','#46372f','#ba956c'],s:1,robe:1,belt:'#4d3430'},
+});
+const COUNCIL_ART={hob:'hob',dorrit:'dorrit',perrin3:'perrin',dace:'dace',crane3:'crane',torva3:'torva',flint:'flint',sparrow:'sparrow',ysmay3:'ysmay',anders:'anders',bram3:'bram',pell3:'pell3',hessa3:'hessa'};
+const COUNCIL_MARKS=[[-169,674,1.08,1],[174,673,1.06,-1],[-199,625,.94,1],[199,625,.94,-1]];
 let ADULT=0;
 const courtEvent=id=>st.node==='dyn'&&st.d?.seen?.at(-1)===id;
 {const h0=hero;hero=(x,y,s,o,t)=>h0(x,y,ADULT?s*1.07:s,o,t)}
@@ -216,8 +227,19 @@ SCENES.palace=(t,a)=>{const d=a.day??.7;box(-hw-5,-900,hw*2+10,2600,mx('#1a2036'
  }else if(a.sit??1)hero(96,634,1.24,{d:-1,cr:1,pose:'sit',arm:[[14,-64],[24,-52]]},t);
  else hero(40,676,1.14,{d:-1,cr:1},t);
  let n=VIS[Math.round(a.v||0)];const n2=VIS[Math.round(a.v2||0)];
- if(courtEvent('prince3')&&(st.d.plot<=1||!seat3('eyes')||seat3('eyes').good<2))n='lucien';if(n==='child')who2('child',-104,676,1.06,1,t);else who2(n,-104,678,1.14,1,t);if(n2!=='none')who2(n2,-172,674,1.12,1,t+2);if(n==='farmer')person(-164,674,1.04,{...LOOKS.farmer,c:['#6d7f96','#43506a','#a4b5bd'],beard:null,style:'cap',hat:'#3a3128',ph:4},t);if(n==='couple')person(-156,678,1.12,{...LOOKS.farmer,ph:4},t);
- if(a.crowd)for(let i=0;i<Math.ceil(hw/34);i++)who2(['noble','woman','farmer','noble2','couple'][i%5],-140-i*34-R(i)*12,690+R(i+3)*10,1.02,1,t+i);
+ if(courtEvent('prince3')&&(st.d.plot<=1||!seat3('eyes')||seat3('eyes').good<2))n='lucien';
+ const seats=st.node==='court'?st.d?.seats:null;
+ if(seats){
+   const members=['voice','marshal','steward','eyes'].map(k=>COUNCIL_ART[seats[k]]).filter(Boolean);
+   for(let i=members.length-1;i>=0;i--){
+     const [x,y,scale,direction]=COUNCIL_MARKS[i];
+     who2(members[i],x,y,scale,direction,t+i);
+   }
+ }else if(n2!=='none')who2(n2,-172,674,1.12,1,t+2);
+ if(n==='child')who2('child',-104,676,1.06,1,t);else who2(n,-104,678,1.14,1,t);
+ if(n==='farmer')person(-164,674,1.04,{...LOOKS.farmer,c:['#6d7f96','#43506a','#a4b5bd'],beard:null,style:'cap',hat:'#3a3128',ph:4},t);
+ if(n==='couple')person(-156,678,1.12,{...LOOKS.farmer,ph:4},t);
+ if(a.crowd)for(let i=0;i<Math.ceil(hw/34);i++)who2(['noble','woman','farmer','noble2','couple'][i%5],-140-i*34-R(i)*12,690+R(i+3)*10,1.02,1,t+i,false);
  const V=g.createLinearGradient(0,664,0,694);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,32,V);ground(692,'#120f17')};
 // ---- the feast hall. turned: the army faces him. roof: the dragon. wiz: the wizards. wed: a wedding
 SCENES.feast=(t,a)=>{const T=PATH==='n'?ez(a.turned||0):0,RF=PATH==='d'?ez(a.roof||0):0,Z=PATH==='s'?ez(a.wiz||0):0,bad=Math.max(T,RF,Z),e=a.ember||0;box(-hw-5,-900,hw*2+10,2600,'#2a1a2c');const G=g.createLinearGradient(0,0,0,640);G.addColorStop(0,mx('#3a2438',PATH==='n'?'#0c2a28':PATH==='d'?'#3a1014':'#16284a',bad));G.addColorStop(1,mx('#b8643c',PATH==='n'?'#1f5a4a':PATH==='d'?'#c0482a':'#4a7ab0',bad));box(-hw-5,-300,hw*2+10,960,G);
