@@ -4,7 +4,7 @@
 const marching=()=>PATH!=='d'||!!(st.c&&st.c.levy>0);
 function host(x,y,s,d,e,t,ph=0,o={}){
  if(PATH==='n')return dead(x,y,s,d,e,t,ph,o);
- if(PATH==='s')return dead(x,y,s,d,e,t,ph,{...o,c:'#4a586c',b:'#6b7f98',l:'#b9d2e8',crest:'#7fa8cc',eye:'#d8f0ff'});
+ if(PATH==='s')return dead(x,y,s,d,e,t,ph,{...o,sprite:'empty-armor',c:'#4a586c',b:'#6b7f98',l:'#b9d2e8',crest:'#7fa8cc',eye:'#d8f0ff'});
  livingSoldier(x,y,s*1.12,d,t,ph,{colors:['#953e3c','#542d38','#bc7658'],walk:o.walk,pennant:true})}
 // Both views use the same cheek, amber eye, and swept, chipped horns.
 const DRAGON={

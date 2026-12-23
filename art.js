@@ -85,6 +85,13 @@ function paintedCrown(x,y,s,c){
 function standingCrown(height){
   return c=>at(2,-height+6,-1,1,()=>paintedCrown(0,0,.88,c));
 }
+function visorLight(x,y,glowColor=JADE){
+  return ({eyes,color},t,ph)=>{
+    const strength=eyes*(.88+.12*Math.sin(t*2+ph*9));
+    alpha(strength,()=>oval(x,y,1.7,.72,color||'#c9ffe4',.18));
+    glow(glowColor,x,y,10,7,.72*strength);
+  };
+}
 
 // Foot origins and effect anchors are measured on the cropped source paintings.
 const PEOPLE_PAINT={
@@ -110,14 +117,17 @@ const PEOPLE_PAINT={
   wick:{facing:1,height:123},
   'child-girl':{facing:1,height:114},
   'child-boy':{facing:1,height:108},
+  hob:{facing:1,height:128},dorrit:{facing:1,height:132},dace:{facing:1,height:142},flint:{facing:1,height:132},
+  sparrow:{facing:1,height:129},anders:{facing:1,height:133},pell3:{facing:1,height:133},hessa:{facing:1,height:122},
+  nine:{facing:1,height:136},crane:{facing:1,height:142},quill:{facing:1,height:148},lucan:{facing:1,height:127},
+  torva:{facing:1,height:133},ysmay:{facing:1,height:136},lucien:{facing:1,height:142},
   'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
     paintedCrown(-6,-116,1,c);
   }},
-  'dead-guard':{facing:1,rect:[-22.2,-188.6,60.2,189.1],feet:3,layer(e,t,ph){
-    const strength=e*(.88+.12*Math.sin(t*2+ph*9));
-    alpha(strength,()=>oval(11.6,-161,1.7,.72,'#c9ffe4',.18));
-    glow(JADE,11.6,-161,10,7,.72*strength);
-  }},
+  'dead-guard':{facing:1,rect:[-22.2,-188.6,60.2,189.1],feet:3,layer:visorLight(11.6,-161)},
+  'dead-march':{facing:1,height:190,layer:visorLight(5,-156)},
+  'empty-armor':{facing:1,height:183,layer:visorLight(.7,-150,AZURE)},
+  'living-guard':{facing:1,height:172},
 };
 function paintedPerson(name,x,y,s,d,t,ph=0,effect=0,walk=0){
   const figure=PEOPLE_PAINT[name];
@@ -512,6 +522,7 @@ function person(x,y,s,o,t=0){
  });
 }
 function livingSoldier(x,y,s,d,t,ph,{colors,walk=0,cap=false,pennant=false}){
+ if(paintedPerson('living-guard',x,y,s,d,t,ph,0,walk))return;
  const skin=['#c09177','#b47a62','#95634f','#d2a58a'][Math.floor(R(ph*37+17)*4)];
  person(x,y,s,{d,c:colors,style:cap?'cap':'helm',hat:'#6d564b',figure:'soldier',formation:true,
   armor:['#69727a','#a1a6a2'],skin,legs:'#392f33',fat:4,belt:'#4b3635',
@@ -565,7 +576,8 @@ const DEAD={
  helmetEdge:new Path2D('M-12 -143 Q-12 -155 -1 -158 Q9 -160 14 -150'),
 };
 function dead(x,y,s,d,e,t,ph=0,o={}){
- if(o.sprite&&paintedPerson(o.sprite,x,y,s,d,t,ph,e,o.walk))return;
+ const sprite=o.sprite||(!o.hood&&(o.walk?'dead-march':'dead-guard'));
+ if(sprite&&paintedPerson(sprite,x,y,s,d,t,ph,{eyes:e,color:o.eye},o.walk))return;
  const w=Math.sin(t*1.1+ph*9)*1.4, stride=(o.walk||0)*Math.sin(t*4+ph*3);
  const shade=o.c||'#111c1e', metal=o.b||'#364c47', rim=o.l||'#869d87';
  const light=soften(metal,rim,.56), cloth=soften(shade,metal,.58), grip=36+w;
