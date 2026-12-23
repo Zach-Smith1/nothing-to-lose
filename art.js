@@ -71,7 +71,7 @@ function propCutout(name,x,y,w,h){
   return true;
 }
 
-function paintedCrown(x,y,s,c){
+function paintedCrown(x,y,s,c,softFace=false){
   if(c<=.02)return;
   const crown=cutoutImage(`props/crown-${PATH}`);
   const top=y-(1-ez(c))*60;
@@ -79,8 +79,13 @@ function paintedCrown(x,y,s,c){
     const width=(PATH==='s'?22:27)*s,height=width*crown.height/crown.width;
     at(x,top,1,1,()=>{g.rotate(-.09);g.drawImage(crown,-width*.5,-height,width,height);});
   }else at(x,top,-1,1,()=>crownAt(0,0,.66*s));
-  glow(look().glow,x,top-7,19*s,14*s,.38*c);
-  glow(look().glow,x-3,y+7,10*s,8*s,.25*c);
+  if(softFace){
+    glow(JADE,x,top-10*s,17*s,11*s,.39*c);
+    glow(JADE,x-7*s,y+2*s,6*s,4*s,.13*c);
+  }else{
+    glow(look().glow,x,top-7,19*s,14*s,.38*c);
+    glow(look().glow,x-3,y+7,10*s,8*s,.25*c);
+  }
 }
 function standingCrown(height){
   return c=>at(2,-height+6,-1,1,()=>paintedCrown(0,0,.88,c));
@@ -152,7 +157,7 @@ const PEOPLE_PAINT={
   'bandit-sage':{facing:1,height:138},'bandit-plum':{facing:1,height:100},
   rusk:{facing:1,height:139},'rusk-running':{facing:1,height:126},
   'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
-    paintedCrown(-6,-116,1,c);
+    paintedCrown(-6,-116,1,c,PATH==='n');
   }},
   'dead-guard':{facing:1,rect:[-22.2,-188.6,60.2,189.1],feet:3,layer:visorLight(11.6,-161)},
   'dead-march':{facing:1,height:190,layer:visorLight(5,-156)},
@@ -574,6 +579,7 @@ function hero(x,y,s,o,t){
    standing&&(ADULT?'corin-adult':st.c?'corin-youth':'corin-boy'));
  if(sprite&&paintedPerson(sprite,x,y,s,o.d||1,t,3,o.cr,o.walk||(o.pose==='run'?1:0)))return;
  const c=o.cr||0, age=ADULT?'king':st.c?'youth':'boy';
+ const softFace=PATH==='n'&&o.sprite==='king-seated';
  const coat=[mx(ADULT?'#8e303d':'#a84243','#5e2530',c*.54),mx('#622b35','#2c1725',c*.67),mx('#db8a63',look().lit,c*(PATH==='n'?.67:.46))];
  if(o.lamp)glow(LAMP,x+44*s*(o.d||1),y-50*s,150*s,120*s,.5);
  const w=Math.sin(t*1.6+1);
@@ -586,9 +592,18 @@ function hero(x,y,s,o,t){
    g.save();g.clip();brush(tail-5,-104,48-tail,100,.26);g.restore();
    figureLine(new Path2D(`M-7 -95 Q-18 -76 -22 -48 Q-25 -28 ${tail+3} ${end-1}`),coat[2],1.35);
  });
- person(x,y,s,{d:o.d,c:o.nocoat?['#8c7a5c','#5c4d42','#d9b27c']:coat,legs:'#33222d',hair:'#2c1a1c',style:o.hood?'hood':age,figure:age,pose:o.pose,arm:o.arm||(o.lamp?[[15,-71],[23,-74]]:null),walk:o.walk,bow:o.bow,robe:!o.nocoat&&!o.pose,ph:3,skin:o.skin||mx('#dfa789',PATH==='n'?'#b8c3ac':'#dfa789',c*.38),ink:mx('#9c625c',look().lit,c*.16),light:mx('#f4c19b',look().eye,c*.24),eye:c>.5?look().eye:null,
+ person(x,y,s,{d:o.d,c:o.nocoat?['#8c7a5c','#5c4d42','#d9b27c']:coat,legs:'#33222d',hair:'#2c1a1c',style:o.hood?'hood':age,figure:age,pose:o.pose,arm:o.arm||(o.lamp?[[15,-71],[23,-74]]:null),walk:o.walk,bow:o.bow,robe:!o.nocoat&&!o.pose,ph:3,skin:o.skin||mx('#dfa789',PATH==='n'?'#b8c3ac':'#dfa789',softFace?0:c*.38),ink:mx('#9c625c',look().lit,softFace?0:c*.16),light:mx('#f4c19b',look().eye,softFace?0:c*.24),eye:c>.5&&!softFace?look().eye:null,
   held:()=>{if(o.lamp){line([[12,-60],[44,-100]],'#1d1218',2.6);line([[44,-100],[44,-87]],'#1d1218',1.6);poly([[37,-84],[44,-90],[51,-84]],'#1d1218');box(38,-84,12,17,'#ffdf9a');box(36.5,-67,15,4,'#1d1218');glow(LAMP,44,-76,36,36,.9)}if(o.held)o.held()}},t);
- if(c>.02){const dy=(o.pose==='sit'?24:o.pose==='kneel'?32:0),yy=-(1-ez(c))*60;at(x,y,s*(o.d||1),s,()=>{g.translate(0,dy);crownAt(2,-122+yy,1);glow(look().glow,11,-112,18,12,c*.9);glow(look().glow,2,-130+yy,36,28,.5*c)})}}
+ if(c>.02){const dy=(o.pose==='sit'?24:o.pose==='kneel'?32:0),yy=-(1-ez(c))*60;at(x,y,s*(o.d||1),s,()=>{
+   g.translate(0,dy);crownAt(2,-122+yy,1);
+   if(softFace){
+     glow(JADE,2,-135+yy,16,9,.4*c);
+     glow(JADE,10,-120,5,4,.13*c);
+   }else{
+     glow(look().glow,11,-112,18,12,c*.9);
+     glow(look().glow,2,-130+yy,36,28,.5*c);
+   }
+ })}}
 const crownAt=(x,y,s)=>at(x,y,s,s,()=>{
  if(PATH==='d'){poly([[-12,3],[-22,-26],[-6,-8],[0,-12],[6,-8],[20,-24],[13,3]],'#2a1016');poly([[-12,3],[-22,-26],[-6,-8],[-5,3]],'#c8502e');box(-12,0,25,4,'#e8743c')}
  else if(PATH==='s'){box(-12,-1,25,4.5,'#dfeaf5');box(-12,-1,8,4.5,'#ffffff');poly([[2,-9],[7,-2],[2,5],[-3,-2]],'#7cc4ff')}
