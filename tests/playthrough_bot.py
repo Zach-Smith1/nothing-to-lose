@@ -33,16 +33,17 @@ JS="""async([path,style,seed])=>{
   let i=Math.floor(Math.random()*B.length);if(B.length>1&&style==='kind')i=0;if(B.length>1&&style==='cruel')i=B.length-1;
   if(B[0].className.includes('hold')){for(let q=0;q<14;q++){B[0].click();await sl(0)}await sl(1000);continue}
   B[i].click();if(B.length===1&&!/Continue/.test(B[0].textContent))await sl(B[0].disabled?1150:0)}
- const c=c2||st.c,d=st.d;return{w3:w-w2,t3:d&&d.title,r3:d&&d.res,wives:d&&d.wives.join('+'),kids:d&&d.kids.length,path,style,w,w1,steps,picks,t:c?.t,title:c?.title,res:c?.res,army:st.army,levy:c?.levy,gold:st.gold,ren:st.renown,dread:st.dread,heart:c?.heart,quiet:c?.quiet,ev:c?.seen,own:c&&Object.values(c.own).map(o=>o.how).join(' '),fl:c&&Object.keys(c.fl).join(' '),bad,node:st.node}}"""
+ const c=c2||st.c,d=st.d;return{w3:w-w2,t3:d&&d.title,r3:d&&d.res,wives:d&&d.wives.join('+'),kids:d&&d.kids.length,path,style,w,w1,steps,picks,t:c?.t,title:c?.title,res:c?.res,army:st.army,levy:c?.levy,gold:st.gold,ren:st.renown,dread:st.dread,heart:c?.heart,quiet:c?.quiet,ev:c?.seen,own:c&&Object.values(c.own).map(o=>o.how).join(' '),fl:c&&Object.keys(c.fl).join(' '),bad,node:st.node,dd:d&&{people:d.people,lords:d.lords,courage:d.courage,fear:d.fx,know:d.know,plot:d.plot,home:Object.values(d.home).reduce((a,b)=>a+(+b||0),0),seen:d.seen.length,talk:d.talk,walks:d.walks.length,wives:d.wives.length,kids:d.kids.length,met:d.met.length,tfl:['t_free','t_bound','t_dead'].find(k=>st.c.fl[k])||'',q:st.c.quiet,h:st.c.heart}}}"""
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-sandbox'],executable_path=os.environ.get('CHROME') or None); seen=collections.defaultdict(collections.Counter)
-    for path in ['necromancer','dragon','sorcerer']:
+    for path in os.environ.get('PB_PATHS','necromancer,dragon,sorcerer').split(','):
         for i in range(N):
             cx=b.new_context(reduced_motion='reduce',viewport={'width':390,'height':700}); pg=cx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
             pg.goto(URL,wait_until='domcontentloaded'); pg.wait_for_timeout(150)
-            o=pg.evaluate(JS,[path,['kind','war','mix','cruel'][i%4],1234+i*7919])
+            o=pg.evaluate(JS,[path,os.environ.get('PB_STYLES','kind,war,mix,cruel').split(',')[i%len(os.environ.get('PB_STYLES','kind,war,mix,cruel').split(','))],int(os.environ.get('PB_SEED','1234'))+i*7919])
             for e in o['ev'] or []: seen[path][e]+=1
             print(path[:4],o['style'],'node',o['node'],'w1',o['w1'],'w2',o['w']-o['w1']-o['w3'],'w3',o['w3'],'picks',o['picks'],'t',o['t'],o['res'],'| P',o['army'],'L',o['levy'],'g',o['gold'],'r',o['ren'],'d',o['dread'],'h',o['heart'],'q',o['quiet'],'|',o['own'],'|',o['title'],'| ev',len(o['ev'] or []),'| CH3',o['r3'],o['wives'],o['kids'],o['t3'])
+            if os.environ.get('PB_JSON'): open(os.environ['PB_JSON'],'a').write(json.dumps({k:o.get(k) for k in ('path','style','t3','r3','wives','kids','res','title','heart','quiet','dd')})+'\n')
             for x in set(o['bad']): print('   BAD',x)
             for x in errs[:2]: print('   ERR',x)
             cx.close()
