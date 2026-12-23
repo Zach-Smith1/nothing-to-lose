@@ -103,6 +103,13 @@ const PEOPLE_PAINT={
   sorrel:{facing:1,height:126},
   runa:{facing:1,height:125},
   linnea:{facing:1,height:132},
+  nan:{facing:1,height:122},
+  bram:{facing:1,height:139},
+  perrin:{facing:1,height:133},
+  edric:{facing:1,height:135},
+  wick:{facing:1,height:123},
+  'child-girl':{facing:1,height:114},
+  'child-boy':{facing:1,height:108},
   'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
     paintedCrown(-6,-116,1,c);
   }},
@@ -841,7 +848,7 @@ gate(t,a){const n=a.night||0,G=ez(a.gate||0),B=ez(a.broken||0),E=a.army||0;
  for(const y of[303,450]){box(12,y,196,6,dk);box(12,y,196,2,W[2]);}
  // the lord's window
  const cur=ez(a.curtain||0);box(76,316,68,78,dk);box(81,321,58,68,mx('#ffe3a0','#ffd27a',n));glow(LAMP,110,355,70,70,.35+.35*n);
- if(cur<.98&&n<.5||n>.5&&(a.lord||0)<.1&&B<.1){g.save();g.beginPath();g.rect(81,321,58,68);g.clip();person(108,462,.92,{...LOOKS.perrin,d:-1,arm:[[14,-72],[19,-92]]},t);g.restore()}
+ if(cur<.98&&n<.5||n>.5&&(a.lord||0)<.1&&B<.1){g.save();g.beginPath();g.rect(81,321,58,68);g.clip();person(108,462,.92,{...LOOKS.perrin,d:-1,sprite:'perrin',arm:[[14,-72],[19,-92]]},t);g.restore()}
  const cw=29*cur+4;box(81,321,cw,68,'#8c2f3f');box(139-cw,321,cw,68,'#8c2f3f');for(let i=0;i<3;i++){box(83+i*cw/3,321,1.6,68,'#5c1d2b');box(139-cw+i*cw/3+2,321,1.6,68,'#5c1d2b')}box(70,392,80,7,W[2]);
  seal(110,424,1,mx('#8c2f3f','#4a1d28',n),W[2]);
  // arch and portcullis
@@ -1155,7 +1162,7 @@ throne(t,a){const s=ez(a.sit||0),b=ez(a.bram||0),kn=ez(a.bkneel||0),su=ez(a.sun|
  if(su)glow(WHITE,70,560,190,170,.45*su);
  // Bram
  if(bd>.5)dead(-104,674,1.02,1,1,t,.3,{c:'#1c2a35',b:'#3b4a5c',l:'#a3b7bd',noshield:1,hood:0,crest:'#5f7588'});
- else alpha(b*3,()=>person(-hw-40+(hw+40-108)*b,674,1.14,{d:b<.5&&(a._bout||0)?-1:1,c:['#5f7588','#33424f',mx('#a3b7bd','#ffd9a0',su)],style:b>.94?'youth':'helm',figure:'bram',hair:'#736050',beard:'#7a6a5c',walk:b>.02&&b<.98?1:0,pose:kn>.5?'kneel':undefined,bow:kn*.4,belt:'#2a1a1c',arm:kn>.5?[[15,-68],[22,-54]]:null},t));
+ else alpha(b*3,()=>person(-hw-40+(hw+40-108)*b,674,1.14,{d:b<.5&&(a._bout||0)?-1:1,c:['#5f7588','#33424f',mx('#a3b7bd','#ffd9a0',su)],style:b>.94?'youth':'helm',sprite:kn>.5?null:'bram',figure:'bram',hair:'#736050',beard:'#7a6a5c',walk:b>.02&&b<.98?1:0,pose:kn>.5?'kneel':undefined,bow:kn*.4,belt:'#2a1a1c',arm:kn>.5?[[15,-68],[22,-54]]:null},t));
  if((a.keys||0)>.4&&bd<.5)at(-58,676,1,1,()=>{g.beginPath();g.arc(0,-5,8,0,TAU);g.strokeStyle='#e9d6a0';g.lineWidth=2.4;g.stroke();for(const[r,l]of[[.2,24],[.7,21],[-.3,22]]){line([[7,-3],[7+Math.cos(r)*l,-3+Math.sin(r)*l*.4]],'#e9d6a0',3)}glow(WHITE,8,-4,34,20,.4)});
  embers(t,-100,400,640,300,.35+.3*su,WHITE);ground(690,'#120f17');const V=g.createLinearGradient(0,664,0,694);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,664,hw*2+10,32,V);
 },

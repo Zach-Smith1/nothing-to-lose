@@ -92,7 +92,7 @@ const LOOKS={
  lucan:{c:['#d3c8b3','#94867b','#f0dfc6'],figure:'priest',shawl:'#8c765f',pin:'#c5ac7e',style:'bald',beard:'#8a7a70',robe:1,belt:'#6b4a2c',arm:[[14,-72],[20,-80]]},
  torva:{c:['#697e8e','#415261','#bfc9c7'],figure:'lord',shawl:'#a0998d',pin:'#a9b4b4',skin:'#bb8d75',hair:'#c2703a',style:'long',fat:7,arm:[[16,-68],[26,-60]],held(){line([[26,-60],[34,-110]],'#5a4034',4);poly([[24,-108],[46,-120],[48,-112],[34,-102]],'#8b8f9c')}},
  ysmay:{c:['#69516b','#3c313f','#b18ba6'],figure:'lord',shawl:'#785c53',pin:'#d0a772',skin:'#c49180',flare:4,hair:'#2a1a1c',style:'bun',robe:1,arm:[[14,-70],[22,-60]]},
- king:{c:['#a87a43','#5e4139','#dbb980'],figure:'edric',skin:'#cea185',ink:'#865e57',light:'#f0c6a0',hair:'#d8cbbc',style:'edric',beard:'#b8a89b',robe:1,fat:5,arm:[[14,-66],[20,-52]]},
+ king:{sprite:'edric',c:['#a87a43','#5e4139','#dbb980'],figure:'edric',skin:'#cea185',ink:'#865e57',light:'#f0c6a0',hair:'#d8cbbc',style:'edric',beard:'#b8a89b',robe:1,fat:5,arm:[[14,-66],[20,-52]]},
  nan:{c:['#84677d','#51394d','#d5a99c'],figure:'nan',skin:'#d1a195',ink:'#9d7168',light:'#edc7ad',hair:'#c9c4bd',style:'bun',apron:'#e9dcc4',fat:5,arm:[[18,-66],[30,-60]],held(){oval(33,-58,13,6,'#6b4a3a');box(20,-58,26,11,'#8a5a44');for(let i=0;i<3;i++)glow(WHITE,30+i*4,-74-i*7,10,12,.18)}},
  pell:{c:['#5c4a44','#33272b','#c9804e'],hair:'#c98a4a',style:'messy',s:.92,arm:[[12,-64],[17,-50]]},
  woman:{c:['#54604a','#2b3630','#b9bb7c'],hair:'#5a2f22',style:'long',robe:1},
@@ -105,11 +105,11 @@ const LOOKS={
  bram:{c:['#657e88','#384854','#b6c2bf'],figure:'bram',style:'helm',beard:'#7a6a5c',belt:'#2a1a1c'},
  merchant:{c:['#8c5a34','#5a3527','#f0a860'],hair:'#2a1a1c',style:'cap',hat:'#3f6b5a',fat:8,arm:[[17,-74],[29,-82]],held(){for(let i=0;i<3;i++){line([[24+i*6,-84],[24+i*6,-66]],'#d9a24a',1.4);disc(24+i*6,-63,4,'#8ff0c4')}}},
  killer:{c:['#2a2630','#15121a','#6a5f78'],style:'hood',arm:[[16,-68],[24,-60]],held(){poly([[24,-62],[46,-68],[26,-57]],'#dfe5ec')}},
- child:{c:['#a86a4a','#6b4037','#dc9a66'],figure:'child',hair:'#6b4a2c',style:'boy',s:.66},
+ child:{sprite:'child-boy',c:['#a86a4a','#6b4037','#dc9a66'],figure:'child',hair:'#6b4a2c',style:'boy',s:.66},
  couple:{c:['#e4ddd0','#a39a94','#ffffff'],hair:'#5a2f22',style:'long',robe:1,arm:[[14,-70],[22,-66]],held(){for(let i=0;i<5;i++)disc(20+i*3,-70-(i%2)*4,3,['#e8623c','#ffd98a','#c08a94'][i%3])}},
  vell:{sprite:'vell',c:['#becbd1','#65758b','#ede3ce'],figure:'vell',skin:'#d4aa91',hair:'#e2ddd0',style:'vell',beard:'#d1cec4',robe:1,belt:'#4a7ab0',arm:[[14,-70],[22,-62]]},
  wiz2:{c:['#425a83','#2c385e','#9dafc7'],figure:'wizard',hair:'#2a1a1c',style:'bun',robe:1,belt:'#d9c27a'},wiz3:{c:['#4e7166','#2a4745','#96b1a2'],figure:'wizard',style:'bald',beard:'#c98a4a',robe:1,fat:6},
- girl:{c:['#8c5a72','#573750','#e0a0b0'],hair:'#c98a4a',style:'long',s:.74,arm:[[14,-70],[22,-62]],held(){box(18,-62,16,12,'#d9b27c')}},shepherd:{c:['#8a8a6a','#565a46','#d0cc98'],style:'cap',hat:'#5a4a34',arm:[[16,-74],[24,-90]],held(){line([[24,-120],[24,-2]],'#6b4a2c',4)}},
+ girl:{sprite:'child-girl',c:['#8c5a72','#573750','#e0a0b0'],hair:'#c98a4a',style:'long',s:.74,arm:[[14,-70],[22,-62]],held(){box(18,-62,16,12,'#d9b27c')}},shepherd:{c:['#8a8a6a','#565a46','#d0cc98'],style:'cap',hat:'#5a4a34',arm:[[16,-74],[24,-90]],held(){line([[24,-120],[24,-2]],'#6b4a2c',4)}},
  dead1:0,none:0};
 const VIS=['none','nan','pell','woman','knight','scholar','trader','envoy','farmer','perrin','bram','merchant','killer','child','couple','dead1','lucan','hessa','crane','torva','quill','ysmay','king','nine','vell','wiz2','wiz3','girl','shepherd'];
 const who2=(n,x,y,s,d,t,detail=true)=>{const o=LOOKS[n];if(!o)return;person(x,y,s*(o.s||1),{...o,d,sprite:detail?(o.sprite||(PEOPLE_PAINT[n]&&n)):null,figure:detail?o.figure:null},t)};

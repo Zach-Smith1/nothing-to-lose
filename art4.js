@@ -3,7 +3,7 @@ Object.assign(LOOKS,{
  lucien:{c:['#4a6a98','#2d3f5d','#c6ad79'],figure:'prince',hair:'#c99a4a',style:'long',shawl:'#456288',pin:'#d3af6c',belt:'#a98653',legs:'#ded2b9',arm:[[15,-70],[24,-64]]},
  noble:{c:['#65496b','#3d2c4b','#b49a7e'],figure:'lord',hair:'#8a7a70',style:'short',beard:'#8a7a70',fat:7,robe:1,belt:'#a98a58',shawl:'#726070',pin:'#bc9a6a',arm:[[15,-72],[24,-78]]},
  noble2:{c:['#426452','#283d39','#a2ac8a'],figure:'lord',style:'bald',beard:'#5a3a2a',fat:4,robe:1,belt:'#a98a58',shawl:'#667864',pin:'#b3aa80',arm:[[15,-70],[22,-60]]},
- child16:{c:['#87866b','#4e5146','#cbb893'],figure:'wick',skin:'#c38b69',hair:'#342629',style:'boy',s:.96,arm:[[14,-66],[20,-54]]},
+ child16:{sprite:'wick',c:['#87866b','#4e5146','#cbb893'],figure:'wick',skin:'#c38b69',hair:'#342629',style:'boy',s:.96,arm:[[14,-66],[20,-54]]},
  ida20:{c:['#4a5fa0','#2c3a68','#9ab8f0'],hair:'#5f8fd0',style:'long',robe:1,arm:[[16,-78],[26,-92]],held(){glow(AZURE,28,-98,34,34,.8);disc(28,-98,4,'#ffffff')}},
  maren:{figure:'maren',style:'bun',robe:1,flare:-4,fat:-2,arm:[[13,-68],[20,-58]]},
  hanne:{figure:'hanne',style:'crop',fat:5,robe:1,flare:-3,belt:'#60362d',arm:[[16,-70],[25,-62]]},
@@ -351,7 +351,7 @@ SCENES.nursery=(t,a)=>{const d=a.day||0,b=a.big||0;box(-hw-5,-900,hw*2+10,2600,m
      line([[-1,1],[5,6],[16,5]],'#99a59a',1.6);line([[-23,-3],[-20,-3]],'#654036',.9);oval(-22,-7,8,4,'#4e332b',-.2);
    });
    if(st.d?.seen?.includes('hatch'))dragonHatchling(140,656,.25,t*.3);
- }else person(58,672,.6,{c:['#c04440','#7a2830','#ff9a6a'],hair:'#5a3324',style:'boy',figure:'child',d:-1,arm:[[18,-78],[28,-92]]},t);hero(-46,672,1.2,{d:1,cr:1,pose:'kneel',arm:[[20,-68],[36,-64]]},t);if(PATH==='n')at(136,668,1,1,()=>{at(0,0,1,.78,()=>dead(0,0,.9,-1,1,t,.3,{noshield:1}));
+ }else person(58,672,.6,{sprite:st.d?.kids?.[0]?.sex==='girl'?'child-girl':'child-boy',c:['#c04440','#7a2830','#ff9a6a'],hair:'#5a3324',style:'boy',figure:'child',d:-1,arm:[[18,-78],[28,-92]]},t);hero(-46,672,1.2,{d:1,cr:1,pose:'kneel',arm:[[20,-68],[36,-64]]},t);if(PATH==='n')at(136,668,1,1,()=>{at(0,0,1,.78,()=>dead(0,0,.9,-1,1,t,.3,{noshield:1}));
  poly([[-25,-100],[-13,-125],[4,-100]],'#e5ba7d');
  oval(-28,-43,13,5,'#d2a77d');line([[-46,-54],[-25,-40]],'#a98a67',2)});if(PATH==='s')for(let i=0;i<50;i++){const q=(t*(.1+R(i)*.1)+R(i+5))%1;disc((R(i+9)*2-1)*260,60+q*600,1.8+R(i)*2.4,'#fff')}
   for(const[x,c]of[[110,'#4a7ab0'],[130,'#d9a24a'],[121,'#5a8a5a']])box(x-60,c==='#5a8a5a'?640:656,17,17,c)}
