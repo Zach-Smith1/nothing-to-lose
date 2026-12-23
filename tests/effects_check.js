@@ -39,15 +39,15 @@ const tick=()=>ev('COURT.tick()');
  check('stance and "paid less" lines: never more than two land lines in a half-year report',worst<=2,worst)}
 // ================= plot =================
 const pm=sp=>{island(sp);return ev('COURT.plotMove()')};
-check('3 lands that love him: -0.5 a half-year',pm(mk('accepts',{west:'loves',river:'loves',high:'loves'})).net===-.5);
+check('3 lands that love him: -0.05 a half-year',pm(mk('accepts',{west:'loves',river:'loves',high:'loves'})).net===-.05);
 check('2 lands that love him: no help',pm(mk('accepts',{west:'loves',river:'loves'})).net===0);
-check('each land that fears him adds +0.25',pm(mk('accepts',{west:'fears',river:'fears'})).net===.5);
-check('each land that hates him adds +0.5',pm(mk('accepts',{west:'hates',river:'hates'})).net===1);
-check('what lands add is capped at +1.5 (all eight hate him)',pm(mk('hates')).net===1.5&&pm(mk('fears')).net===1.5);
-check('a cruel island with three loving lands: +1.5 - 0.5 = +1',pm(mk('hates',{west:'loves',river:'loves',high:'loves'})).net===1.0,J(pm(mk('hates',{west:'loves',river:'loves',high:'loves'}))));
+check('each land that fears him adds +0.1',pm(mk('accepts',{west:'fears',river:'fears'})).net===.2);
+check('each land that hates him adds +0.25',pm(mk('accepts',{west:'hates',river:'hates'})).net===.5);
+{const h=pm(mk('hates')).net,f=pm(mk('fears')).net;check('what lands add is capped at +1 (all eight hate him); all seven fearing lands (the valley cannot) add 0.7',h===1&&Math.abs(f-.7)<1e-9,h+' '+f)}
+check('a cruel island with three loving lands: +1 - 0.05 = +0.95',pm(mk('hates',{west:'loves',river:'loves',high:'loves'})).net===.95,J(pm(mk('hates',{west:'loves',river:'loves',high:'loves'}))));
 check('an island that only accepts him moves nothing',pm(mk('accepts')).net===0&&pm(mk('accepts')).key==='');
-{island(mk('hates'),{plot:1});tick();const p1=ev('st.d.plot');check('plot moves by baseline +1 plus lands: 1 + 1 + 1.5 = 3.5',p1===3.5,p1)}
-{island(mk('loves'),{plot:5});tick();check('plot with loving lands: 5 + 1 - 0.5 = 5.5',ev('st.d.plot')===5.5,ev('st.d.plot'))}
+{island(mk('hates'),{plot:1});tick();const p1=ev('st.d.plot');check('plot moves by baseline +0.3 plus lands: 1 + 0.3 + 1 = 2.3',p1===2.3,p1)}
+{island(mk('loves'),{plot:5});tick();check('plot with loving lands: 5 + 0.3 - 0.05 = 5.25',ev('st.d.plot')===5.25,ev('st.d.plot'))}
 {island(mk('loves'));const r=tick();check('the player is told in words when lands are helping against the plot',r.includes('Lands that love you are passing on what they hear. It\'s harder to plot against you.'),J(r));const r2=tick();check('...once, not every half-year',!r2.some(x=>/plot/i.test(x)),J(r2))}
 {island(mk('hates'));const r=tick();check('...and when lands hide the prince\'s friends',r.some(x=>/hiding your enemies/.test(x)),J(r));island(mk('fears'));const r2=tick();check('...and when frightened lands keep quiet',r2.some(x=>/Frightened lands are keeping/.test(x)),J(r2))}
 {island(mk('hates'));ev('COURT.tick()');const rows=run(c,"(()=>{let out;const g=G.sheet;G.sheet=(t,gr)=>{out=gr};try{COURT.sheet()}catch(e){}G.sheet=g;return out})()");const L=rows&&rows.find(g=>g[0]==='The lands');check('Your court tells him too, under "The lands"',!!L&&L[1].some(r=>/hiding your enemies/.test(r[1])),J(L&&L[1].slice(-1)))}
@@ -58,7 +58,7 @@ const EVES={};for(const[nm,eyes,job]of[['no spymaster',null,0],['Mistress Flint 
 if(report){console.log('plot at the eve, after 10 half-years (and after 7, when the prince comes), out of 10:');for(const nm in EVES)console.log('  '+nm+': '+Object.keys(EVES[nm]).map(k=>k+' '+EVES[nm][k].eve+' (at 7: '+EVES[nm][k].t7+')').join(', '))}
 check('plot at the eve: a loving island is lower than a mixed one, which is lower than or equal to a hated one (no spymaster)',EVES['no spymaster'].loving.eve<EVES['no spymaster'].mixed.eve&&EVES['no spymaster'].mixed.eve<=EVES['no spymaster'].hated.eve,J(EVES['no spymaster']));
 check('...and with a fair spymaster and "Look for plots" every half-year, loving < mixed < hated at half-year 7',(()=>{const e=EVES['Mistress Flint, and "Look for plots" each half-year'];return e.loving.t7<e.mixed.t7&&e.mixed.t7<e.hated.t7})(),J(EVES['Mistress Flint, and "Look for plots" each half-year']));
-check('a cruel game is harder, not lost early: the worst island (all hate) is no higher than 3.5 after half-year 1, with the baseline',(()=>{island(mk('hates'));tick();return ev('st.d.plot')<=3.5})());
+check('a cruel game is harder, not lost early: the worst island (all hate) is no higher than 2.5 after half-year 1',(()=>{island(mk('hates'));tick();return ev('st.d.plot')<=2.5})());
 // ================= gifts =================
 {island(mk('loves'),{gold:0});ev('st.d.t=1');const g0=ev('st.gold');const r=tick();const gifts=r.filter(x=>/sent/.test(x));check('seven or eight lands love him: at most two gifts in a spring',gifts.length===2,J(r))}
 {island(mk('loves'));const seen={};for(let i=0;i<8;i++){const r=ev('(()=>{st.d.t=st.d.t%2?st.d.t:st.d.t+1;return COURT.tick()})()');for(const x of r.filter(x=>/ sent /.test(x)))seen[x.split(' sent ')[0]]=(seen[x.split(' sent ')[0]]||0)+1}
@@ -90,13 +90,13 @@ check('every seat is still fillable when the Spymaster seat needs the assassin o
 {island(mk('accepts',{high:'hates',west:'hates'}));ev("st.d.seats.marshal='crane3';st.d.seats.voice='hessa3'");const r=tick();check('two leave at once: one line each, the chairs are empty',r.filter(x=>/gone home/.test(x)).length===2&&ev("Object.keys(st.d.seats).length")===0,J(r))}
 // ================= feast a land =================
 const feast=(sp,k,o)=>{island(sp,o);return ev(`COURT.feastInfo('${k}')`)};
-{const f=feast(mk('accepts'),'west');check('feast: allowed with 25 gold and a free action',f.ok&&f.room>=2,J(f))}
-{island(mk('accepts'),{gold:100});ev("st.d.acts=2");const r=ev(`(()=>{const a=st.gold,o=st.d.op.west;COURT.feastLand('west');return{gold:st.gold-a,op:st.d.op.west-o,acts:st.d.acts,ft:st.d.ft.west}})()`);check('a feast costs 25 gold, one action, and gives +2',r.gold===-25&&r.op===2&&r.acts===1,J(r))}
+{const f=feast(mk('accepts'),'west');check('feast: allowed with 60 gold and a free action',f.ok&&f.room>=2,J(f))}
+{island(mk('accepts'),{gold:100});ev("st.d.acts=2");const r=ev(`(()=>{const a=st.gold,o=st.d.op.west;COURT.feastLand('west');return{gold:st.gold-a,op:st.d.op.west-o,acts:st.d.acts,ft:st.d.ft.west}})()`);check('a feast costs 60 gold, one action, and gives +2',r.gold===-60&&r.op===2&&r.acts===1,J(r))}
 {island(mk('accepts'),{gold:200});ev("st.d.acts=2;st.d.t=3");ev("COURT.feastLand('west')");const a=ev("COURT.feastInfo('west')");check('once a year: a second feast in the same half-year is refused',!a.ok&&/this year/.test(a.sub),J(a));
  ev("st.d.t=4");check('...and in the next half-year',!ev("COURT.feastInfo('west')").ok);ev("st.d.t=5");check('...and allowed again a year later',ev("COURT.feastInfo('west')").ok);
  ev("st.d.acts=2;COURT.feastLand('west')");check('...though only that land: another land can be feasted now',ev("COURT.feastInfo('river')").ok)}
 {island(mk('accepts'),{gold:100});ev("st.d.acts=2;st.d.t=3;COURT.feastLand('west')");const g=ev("st.gold");ev("COURT.feastLand('west')");check('a refused feast takes nothing (no gold, no action)',ev("st.gold")===g&&ev("st.d.acts")===1)}
-{const f=feast(mk('accepts'),'west',{gold:10});check('feast: not with less than 25 gold, and it says so',!f.ok&&/25 gold/.test(f.sub),J(f))}
+{const f=feast(mk('accepts'),'west',{gold:10});check('feast: not with less than 60 gold, and it says so',!f.ok&&/60 gold/.test(f.sub),J(f))}
 {island(mk('accepts'));ev("st.d.acts=0");const f=ev("COURT.feastInfo('west')");check('feast: not without an action left',!f.ok&&/run out of time/.test(f.sub),J(f))}
 {island(mk('fears'));ev('st.d.op.west=6');const f=ev("COURT.feastInfo('west')");check('an invaded land at 6: the cap is explained before he spends, and the button is off',!f.ok&&/won't think better of you than this/.test(f.msg),J(f));
  ev("st.d.op.west=5");const g=ev("COURT.feastInfo('west')");check('an invaded land at 5: "only +1", and it really is +1',g.ok&&g.room===1&&/Only \+1/.test(g.sub)&&/only help a little/.test(g.msg),J(g));
@@ -111,10 +111,10 @@ check('the lands screen offers a land only if it still exists (no destroyed land
  ev("st.d.bq.west=4;st.d.bq.river=4");check('...and once more two years later (half-year 8)',ev("st.d.t=7;COURT.boughtDue()")===null&&ev("st.d.t=8;COURT.boughtDue()")==='west');
  check('a land that was talked round or invaded never asks',(()=>{island(mk('accepts'));return ev("st.d.t=8;COURT.boughtDue()")===null})());
  const sc=ev("(()=>{const s=COURT.BOUGHT('river');return{ch:s.ch().map(x=>({t:x.t,sub:x.sub,fx:x.fx,why:x.why}))}})()");
- check('the ask is one short choice: pay 30 gold, or -2 with that land',sc.ch.length===2&&sc.ch[0].fx.gold===-30&&sc.ch[1].fx.land.river===-2,J(sc));
+ check('the ask is one short choice: pay 60 gold, or -2 with that land',sc.ch.length===2&&sc.ch[0].fx.gold===-60&&sc.ch[1].fx.land.river===-2,J(sc));
  const r=ev("(()=>{st.gold=100;const a=st.gold,o=st.d.op.river;CAMP.u.apply(COURT.BOUGHT('river').ch()[0].fx);const p={g:st.gold-a,o:st.d.op.river-o};const o2=st.d.op.river;CAMP.u.apply(COURT.BOUGHT('river').ch()[1].fx);return{p,drop:st.d.op.river-o2}})()");
- check('paying costs 30 gold and nothing else; the cold answer costs 2 with the land and no gold',r.p.g===-30&&r.p.o===0&&r.drop===-2,J(r));
- check('the pay option is off when he has under 30 gold',ev("(()=>{st.gold=20;const x=COURT.BOUGHT('river').ch()[0];return x.need()})()")===false);
+ check('paying costs 60 gold and nothing else; the cold answer costs 2 with the land and no gold',r.p.g===-60&&r.p.o===0&&r.drop===-2,J(r));
+ check('the pay option is off when he has under 60 gold',ev("(()=>{st.gold=20;const x=COURT.BOUGHT('river').ch()[0];return x.need()})()")===false);
  // it arrives as a queued scene, through the real pass()
  island(mk('accepts'));ev("st.c.own.west.how='bribe';st.d.t=3;st.d.seen=FIX3.map(x=>x.id)");let q=null;ev("(()=>{const rt=COURT.__rt;})()");
  const pend=ev("(()=>{G.hud=()=>{};const og=G.play;G.play=()=>{};COURT.__x=1;try{COURT.pass()}finally{G.play=og};return st.d.pend&&st.d.pend.q})()");
@@ -123,8 +123,8 @@ check('the lands screen offers a land only if it still exists (no destroyed land
 const old=v=>`{node:'court',started:1,v:${v},f:{path:'dragon'},c:{t:12,own:{valley:{how:'home',mood:2},west:{how:'sway',mood:3},river:{how:'bribe',mood:2},high:{how:'inv',mood:1}},law:['fair'],fl:{}},d:{t:3,lords:4,people:4,seats:{marshal:'dace'},wives:[],kids:[],met:[],seen:[],walks:[]${v>=3?",op:{valley:8,west:10,river:5,high:3},stn:{},echo:[]":''}},art:{}}`;
 for(const v of[2,3]){c.__o=old(v);const r=run(c,`(()=>{st=Object.assign(SAVE.fresh(),SAVE.upgrade(eval('('+__o+')')));st.dread=0;let err=null,rep=null;try{COURT.resume();rep=COURT.tick()}catch(e){err=String(e)}
   return{err,v:st.v,gold:st.gold,rep,fill:['skill','gt','gn','ft','bq'].every(k=>st.d[k]&&typeof st.d[k]==='object'&&!Array.isArray(st.d[k])),pn:st.d.pn,op:Object.keys(st.d.op).length,due:COURT.boughtDue()}})()`);
- check('an old version '+v+' save loads, moves to version 4, and a half-year can pass ('+(r.rep||[]).length+' lines)',r.err===null&&r.v===4&&r.fill&&r.op===4&&r.rep&&/gold came in/.test(r.rep[0]),J(r));
+ check('an old version '+v+' save loads, moves to version 5, and a half-year can pass ('+(r.rep||[]).length+' lines)',r.err===null&&r.v===5&&r.fill&&r.op===4&&r.rep&&/gold came in/.test(r.rep[0]),J(r));
  check('...and its gold, stance lines and plot use the new rules (no op yet in version 2: worked out on resume)',r.err===null&&r.op===4,J(r))}
-{run(c,"var SAVE2=SAVE");check('SAVE_VERSION is 4 and FILL_D has the new fields',run(c,'SAVE.SAVE_VERSION')===4&&run(c,"(()=>{const d=SAVE.FILL_D();return['skill','gt','gn','ft','bq'].every(k=>JSON.stringify(d[k])==='{}')&&d.pn===''})()"))}
+{run(c,"var SAVE2=SAVE");check('SAVE_VERSION is 5 and FILL_D has the new fields',run(c,'SAVE.SAVE_VERSION')===5&&run(c,"(()=>{const d=SAVE.FILL_D();return['skill','gt','gn','ft','bq'].every(k=>JSON.stringify(d[k])==='{}')&&d.pn===''})()"))}
 if(fails){console.log(fails+' effects check(s) FAILED');process.exit(1)}
 if(!quiet)console.log('all effects checks passed');
