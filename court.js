@@ -13,6 +13,17 @@ const ACTS=2, LAST=9, YEAR=()=>`${D().t%2?'Autumn':'Spring'}, ten years on${D().
 const nanThere=()=>F3('nanLives')&&!F3('nanRest')&&!F3('nanKept')||F3('nanBack');
 const fear=()=>{const d=D();return clampT(1+d.wives.length*1.5+d.kids.length*2.5+(nanThere()?1:0)+(F3('wickHeir')?1:0)+d.fx)};
 const grip=()=>fear()-D().courage;
+// ---------- what each land thinks of him (0 to 10). Worked out once, when chapter three starts ----------
+// op = 1 + 2 x mood, plus how the land was won, the laws, and whether it borders a land he destroyed. Power can scare a land but not make it love him: lands he invaded or that gave in stop at 6.
+const WON={home:2,sway:2,bribe:0,inv:-1,bowed:-1}, WONTEXT={home:'Joined you by choice.',sway:'Joined you by choice.',bribe:'You bought them.',inv:'You invaded them.',bowed:'Gave in to you.',dest:'Nobody lives here now.'};
+const STANCE={loves:'Loves you',accepts:'Accepts you',fears:'Fears you',hates:'Hates you'};
+const nearDest=k=>(CAMP.NEAR[k]||[]).some(j=>st.c.own[j]&&st.c.own[j].how==='dest');
+function opInit(){const c=st.c,op={};for(const k in c.own){const o=c.own[k];if(k==='king'||o.how==='dest')continue;const L=c.law||[];
+  let v=1+2*(o.mood??1)+(WON[o.how]||0)+(L.includes('fair')?1:0)+(L.includes('widow')?(o.how==='inv'?2:1):0)-(L.includes('count')?1:0)+(L.includes('open')?1:0)-(nearDest(k)?1:0);
+  if(o.how==='inv'||o.how==='bowed')v=Math.min(v,6);op[k]=cl(Math.round(v),0,10)}return op}
+function stance(k){const d=st.d,o=d&&d.op&&d.op[k],w=st.c.own[k];if(o==null||!w||w.how==='dest')return null;if(o>=7)return'loves';if(o<=2)return'hates';
+  return w.how==='inv'||w.how==='bowed'||nearDest(k)||st.c.law.includes('hush')||st.dread>=18?'fears':'accepts'}
+const loves=k=>stance(k)==='loves',accepts=k=>stance(k)==='accepts',fears=k=>stance(k)==='fears',hates=k=>stance(k)==='hates';
 // ---------- how choices change things. campaign.js calls these
 function apply(fx){const d=D();for(const k of['lords','people'])if(fx[k])d[k]=clampT(d[k]+fx[k]);if(fx.courage)d.courage=cl(+(d.courage+(fx.courage>0?fx.courage*.36:fx.courage)).toFixed(2),0,10);if(fx.scare)d.fx=cl(d.fx+fx.scare,-8,6);if(fx.plot)d.plot=cl(d.plot+fx.plot,0,10);if(fx.know)d.know+=fx.know;if(fx.love)for(const k in fx.love)d.love[k]=(d.love[k]||0)+fx.love[k]}
 const nums=()=>({lords:D().lords,people:D().people,fear:fear()});
@@ -130,7 +141,7 @@ function ending(){const d=D(),e=END3.find(x=>x[0]()),name=val(e[1]);d.pend=null;
 // ---------- beginning ----------
 function start(from){const f=from||JSON.parse(JSON.stringify({c:{...st.c,from:null},cf:st.c.from,f:st.f,gold:st.gold,army:st.army,renown:st.renown,dread:st.dread}));
  st.c=JSON.parse(JSON.stringify(f.c));st.c.from=f.cf;Object.assign(st,{f:{...f.f},gold:Math.min(f.gold,160),army:f.army,renown:f.renown,dread:f.dread});const c=st.c,o=Object.values(c.own),n=h=>o.filter(x=>x.how===h).length,alive=o.filter(x=>x.how!=='dest');
- st.d={from:f,t:0,acts:ACTS,lords:clampT(3+n('sway')*.6+n('bowed')*.3-n('dest')*.7+(st.renown>=20?1:0)),people:clampT(alive.reduce((s,x)=>s+(x.mood??1),0)/Math.max(1,alive.length)*2+(c.heart>=12?1:0)+1-(st.dread>=20?1:0)),courage:Math.min(4,1+Math.floor(c.heart/8)),fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,report:[]};
- st.d.lords=cl(st.d.lords,2,7);st.d.people=cl(st.d.people,2,7);G.shown();G.hud();scene(OPEN3,()=>ball(()=>hub(["You have four empty chairs on your council. Start there."])))}
-return{start,resume(){if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
+ st.d={from:f,t:0,acts:ACTS,lords:clampT(3+n('sway')*.6+n('bowed')*.3-n('dest')*.7+(st.renown>=20?1:0)),people:clampT(alive.reduce((s,x)=>s+(x.mood??1),0)/Math.max(1,alive.length)*2+(c.heart>=12?1:0)+1-(st.dread>=20?1:0)),courage:Math.min(4,1+Math.floor(c.heart/8)),fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},echo:[],report:[]};
+ st.d.op=opInit();st.d.lords=cl(st.d.lords,2,7);st.d.people=cl(st.d.people,2,7);G.shown();G.hud();scene(OPEN3,()=>ball(()=>hub(["You have four empty chairs on your council. Start there."])))}
+return{start,opInit,stance,loves,accepts,fears,hates,resume(){if(!Object.keys(D().op||{}).length)D().op=opInit();if(st.node==='dend')ending();else if(D().pend)runTurn();else hub()},apply,nums,fill,fear,hub,main}
 })();
