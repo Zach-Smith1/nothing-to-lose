@@ -393,7 +393,7 @@ function carry(){const d=D(),c=st.c,path=st.f.path,own=c.own||{},op=d.op&&Object
  const used=['names','charter','riot','gates'].filter(x=>(d.echo||[]).some(e=>e.id===x)||d.seen.includes('echo_'+x));
  return{v:1,path,name:st.name||'Corin',title:d.title||'The king who kept going',gold:Math.max(0,Math.round(st.gold)),lords:d.lords,people:d.people,fear:fear(),fearState:fearState(),courage:d.courage,know:d.know,plot:d.plot,heart:c.heart||0,quiet:c.quiet||0,
   lands,dest,heirs,wives:d.wives.slice(),nan:!!nanThere(),bram:!!(st.f.bram==='serves'||F3('bramOut'))&&!F3('bramGone'),sethra:path==='dragon'&&(d.seen.includes('hatch')||F3('egg')||F3('egg2')),
-  council,works:(d.works||[]).slice(),teacher:tk,teach:TEACH[path][tk],feast:d.res||'hard',hurt:d.hurt||null,prince,wick,gateBoy:{k:gb.k,how:gb.how,played:d.gb?1:0},gatesPow:d.gk||null,powerUsed:used,flags:fl,dragonAlive:true,late:d.late?1:0}}
+  council,works:(d.works||[]).slice(),teacher:tk,teach:TEACH[path][tk],feast:d.res||'hard',hurt:d.hurt||null,prince,wick,gateBoy:{k:gb.k,how:gb.how,played:d.gb?1:0},gatesPow:d.gk||null,powerUsed:used,flags:fl,dragonAlive:true,late:d.late?1:0,army:Math.round(st.army||0),law:(c.law||[]).slice()}}
 
 // ---------- beginning ----------
 function start(from){const f=from||JSON.parse(JSON.stringify({c:{...st.c,from:null},cf:st.c.from,f:st.f,gold:st.gold,army:st.army,renown:st.renown,dread:st.dread}));
