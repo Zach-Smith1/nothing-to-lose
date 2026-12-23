@@ -35,7 +35,7 @@ supper2:{scene:'home',lines:[
   {t:"The wizards and their door",set:{legend:'isles'},go:'legend',art:{legend:1,kind:2}}]},
 legend:{scene:'home',lines:[
   ()=>({king:['F',"Six hundred years ago there was a king called Malketh, who could raise the dead. He took eleven kingdoms with them. Nobody could kill him, so in the end they walled him up under the old temple."],
-    dragon:['F',"There used to be hundreds of dragons. The old kings hunted them until there was only one left, and she went up above the snow line, where no army could follow her."],
+    dragon:['F',"There used to be hundreds of dragons. No army could ever beat one. So the old kings paid the wizards to make a chain that puts out a dragon's fire, and they waited until winter, when dragons sleep. They did it one cave at a time, until there was only one left. She went up above the snow line, where nobody could follow her."],
     isles:['F',"Out past the coast there are islands where the wizards live, and on the biggest one there's a door. If you can walk through it, they have to teach you everything they know."]})[st.f.legend],
   ()=>({king:['F',"They say he's still awake down there. They say he'd give his whole army to the right person. People go down to ask him for it, and they don't come back up."],
     dragon:['F',"They say she'd carry someone, if she thought they were worth it. Men have gone up there with spears, and with gold, and on their knees. So far she's burned all of them."],
