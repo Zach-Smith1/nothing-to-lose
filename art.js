@@ -106,6 +106,8 @@ const FIGURE={
  hood:new Path2D('M-13 -95 C-30 -117 -13 -136 1 -132 Q15 -132 17 -120 Q9 -125 3 -120 Q-5 -110 0 -102 L13 -96 Q0 -90 -13 -95Z'),
  folds:new Path2D('M-12 -89 Q-13 -77 -8 -65 M9 -76 Q6 -62 9 -50 M-8 -61 Q-14 -46 -12 -35 M0 -54 Q3 -43 1 -29 M13 -55 Q15 -42 14 -33'),
  lowFolds:new Path2D('M-14 -47 Q-18 -25 -22 -6 M-7 -35 Q-7 -15 -3 -4 M6 -38 Q4 -21 8 -7 M14 -44 Q14 -25 18 -9'),
+ lapFold:new Path2D('M-13 -46 Q-2 -40 11 -48 Q18 -53 26 -49 M-12 -39 Q0 -33 13 -41 M19 -43 Q18 -36 22 -32'),
+ lapLight:new Path2D('M1 -50 Q12 -55 22 -54 Q27 -53 29 -50'),
  lapel:new Path2D('M-7 -98 Q-1 -95 9 -98 L15 -87 Q8 -88 2 -81 L-2 -67 L-5 -85 L-11 -91Z'),
  hand:new Path2D('M-5 -3 Q-1 -5 3 -3 Q6 -2 4 0 L3 1 Q5 3 2 4 L-3 3 Q-6 2 -5 -3Z'),
  trim:new Path2D('M-5 -94 Q-5 -87 1 -82 Q-4 -63 -1 -49'),
@@ -150,9 +152,12 @@ function paintedFace(style,skin,hair,o){
    figureLine(FIGURE.hairLight,figure==='nan'?'rgba(255,233,205,.78)':'rgba(240,178,128,.28)',1.2);
    if(style==='bun')line([[-15,-122],[-13,-120],[-13,-116]],'rgba(255,219,172,.42)',1.05);
  }
- if(style!=='helm')line([[6.4,-115.9],[9.4,-116.8],[12.4,-116]],figure==='nan'?'#957d70':hair,1.35);
- line([[8.15,-113.5],[12.2,-113.5]],eye||'#352329',1.55);
- if(eye)disc(10.7,-113.7,1.15,eye);
+ if(style!=='helm')line([[6.8,-117.1],[9.2,-118],[12,-117.5]],soften(hair,skin,.42),1.15);
+ if(tear)line([[8,-113.9],[10.4,-112.8],[12.8,-113.8]],soften(hair,ink,.34),1.35);
+ else{
+   oval(10.25,-113.75,2.65,2.05,'#32262b',-.12);
+   disc(10.95,-114.4,eye?1.25:1.05,eye||'#f6dac0');
+ }
  if(tear)line([[11,-111],[12,-107]],'#cde5ed',1.2);
  if(figure==='nan'){
    line([[3,-109],[6,-108],[8,-108.8]],'#8e645e',.75);
@@ -166,6 +171,7 @@ function person(x,y,s,o,t=0){
  const breath=.8*Math.sin(t*1.8+ph), stride=Math.sin(t*9+ph);
  const yOffset=pose==='sit'?24:pose==='kneel'?32:pose==='run'?-Math.abs(stride)*5:0;
  const detail=Math.abs(s)*S>.49, painted=o.figure&&Math.abs(s)*S>.36;
+ const foldedLap=painted&&pose==='sit';
  at(x,y,s*(o.d||1),s,()=>{
    if(painted&&pose!=='sit')oval(pose==='run'?stride*7:2,1,21,4.1,'rgba(31,22,28,.37)');
    const leg=(path,width)=>{
@@ -180,7 +186,10 @@ function person(x,y,s,o,t=0){
      leg([[-1,-38],[8+stride*10,-22],[stride*22,-2]],8.5);
      leg([[1,-38],[6-stride*10,-22],[-stride*22,-2]],8.5);
    }else if(pose==='sit'){
-     leg([[0,-16],[27,-20],[27,-2],[33,-1]],9.5);
+     if(foldedLap){
+       leg([[7,-13],[17,-22],[15,-4],[21,-3]],7.8);
+       leg([[8,-14],[26,-23],[25,-3],[33,-2]],9.5);
+     }else leg([[0,-16],[27,-20],[27,-2],[33,-1]],9.5);
    }else if(pose==='kneel'){
      leg([[-2,-12],[-6,-3],[-26,-2]],9.5);
      leg([[3,-14],[20,-18],[20,-2],[26,-1]],9.5);
@@ -196,9 +205,18 @@ function person(x,y,s,o,t=0){
    const torso=()=>{
      g.beginPath();g.moveTo(-7,shoulder);
      g.bezierCurveTo(-21-broad,-92,-19-broad,-66,-14-broad*.7,-52);
-     g.quadraticCurveTo(-16-broad*.6,-36,-width-2,hem-2);
-     g.quadraticCurveTo(-5,hem-5,width-1,hem);
-     g.bezierCurveTo(17+broad,-53,22+broad,-85,9,shoulder+1);
+     if(foldedLap){
+       g.quadraticCurveTo(-21,-36,-12,-31);
+       g.quadraticCurveTo(4,-28,16,-34);
+       g.quadraticCurveTo(24,-28,32,-35);
+       g.quadraticCurveTo(36,-45,30,-51);
+       g.quadraticCurveTo(24,-59,14,-56);
+       g.bezierCurveTo(11,-66,22+broad,-85,9,shoulder+1);
+     }else{
+       g.quadraticCurveTo(-16-broad*.6,-36,-width-2,hem-2);
+       g.quadraticCurveTo(-5,hem-5,width-1,hem);
+       g.bezierCurveTo(17+broad,-53,22+broad,-85,9,shoulder+1);
+     }
      g.closePath();
    };
    torso();
@@ -207,7 +225,7 @@ function person(x,y,s,o,t=0){
    g.save();g.clip();
    if(painted){
      figureLine(FIGURE.folds,'rgba(25,16,24,.31)',2);
-     if(o.robe)figureLine(FIGURE.lowFolds,'rgba(22,15,24,.36)',2.4);
+     if(o.robe&&!foldedLap)figureLine(FIGURE.lowFolds,'rgba(22,15,24,.36)',2.4);
      figureLine(FIGURE.trim,'rgba(241,190,138,.36)',1.5);
      if(o.figure==='youth'||o.figure==='king'){
        figureFill(FIGURE.lapel,shade);figureLine(FIGURE.trim,rim,1.35);
@@ -245,6 +263,10 @@ function person(x,y,s,o,t=0){
      poly([[-6,-80],[12,-80],[11,-64],[17,hem+3],[-10,hem+3],[-4,-60]],o.apron);
      poly([[-6,-80],[-2,-80],[-2,-61],[-5,hem+3],[-10,hem+3]],'rgba(51,42,56,.23)');
      line([[-12,-67],[11,-65]],shade,1.4);
+   }
+   if(foldedLap){
+     figureLine(FIGURE.lapFold,'rgba(33,24,31,.48)',2);
+     figureLine(FIGURE.lapLight,soften(cloth,rim,.45),1.8);
    }
    g.restore();
    if(o.held&&o.behind)o.held();
@@ -354,18 +376,78 @@ const crownAt=(x,y,s)=>at(x,y,s,s,()=>{
  if(PATH==='d'){poly([[-12,3],[-22,-26],[-6,-8],[0,-12],[6,-8],[20,-24],[13,3]],'#2a1016');poly([[-12,3],[-22,-26],[-6,-8],[-5,3]],'#c8502e');box(-12,0,25,4,'#e8743c')}
  else if(PATH==='s'){box(-12,-1,25,4.5,'#dfeaf5');box(-12,-1,8,4.5,'#ffffff');poly([[2,-9],[7,-2],[2,5],[-3,-2]],'#7cc4ff')}
  else{poly([[-12,3],[-17,-19],[-8,-10],[-3,-29],[3,-11],[11,-23],[13,3]],'#d9f7e4');poly([[-12,3],[-17,-19],[-8,-10],[-6,3]],'#76c3a0');box(-12,0,25,4,'#a6e2c4')}});
-// the dead guard
-function dead(x,y,s,d,e,t,ph=0,o={}){const w=Math.sin(t*1.1+ph*9)*1.4,A=o.c||'#0c1716',B=o.b||'#16302c',L=o.l||'#5c957c',st=(o.walk||0)*Math.sin(t*4+ph*3);
- at(x,y,s*d,s,()=>{line([[25+w,0],[29+w,-178]],A,3.4);poly([[24.4+w,-176],[29.4+w,-202],[34+w,-176]],L);
-  poly([[-15+st*8,0],[-11,-52],[-3,-52],[-5+st*8,0]],A);poly([[5-st*8,0],[4,-52],[12,-52],[14-st*8,0]],A);
-  poly([[-19,-46],[-22,-104],[-10,-114],[12,-114],[23,-104],[18,-46],[10,-38],[4,-48],[-4,-37],[-10,-48]],A);
-  for(let i=0;i<4;i++)line([[-1,-100+i*11],[8,-99+i*11],[13,-94+i*11]],B,1.8);
-  if(!o.noshield){disc(-14,-78,25,B);g.beginPath();g.arc(-14,-78,25,2.2,4.8);g.strokeStyle=L;g.lineWidth=2.6;g.stroke();disc(-14,-78,7,A)}
-  g.translate(w*.6,0);
-  if(o.hood){g.beginPath();g.moveTo(-13,-108);g.bezierCurveTo(-20,-146,16,-150,16,-122);g.lineTo(12,-108);g.closePath();g.fillStyle=A;g.fill()}
-  else{g.beginPath();g.moveTo(-20,-138);g.bezierCurveTo(-26,-176,16,-184,22,-150);g.lineTo(16,-146);g.bezierCurveTo(8,-166,-10,-162,-14,-138);g.closePath();g.fillStyle=o.crest||L;g.fill();
-   g.beginPath();g.moveTo(-13,-114);g.lineTo(-14,-140);g.bezierCurveTo(-12,-162,14,-162,15,-138);g.lineTo(13,-114);g.lineTo(4,-110);g.lineTo(2,-126);g.lineTo(0,-110);g.closePath();g.fillStyle=A;g.fill()}
-  if(e>0){const a=e*(.8+.2*Math.sin(t*3+ph*20)),yy=o.hood?-126:-136;alpha(a,()=>{box(-5,yy,6,3.4,o.eye||'#c9ffe4');box(5,yy,6,3.4,o.eye||'#c9ffe4')});glow(o.eye?WHITE:JADE,2,yy+2,20,14,a*.8)}})}
+// The dead guard: corroded plates over cloth, with the eyes visible in the visor.
+const DEAD={
+ mantle:new Path2D('M-11 -118 Q-25 -115 -28 -99 Q-24 -76 -27 -56 L-31 -34 L-20 -39 L-17 -33 L-9 -53 Q10 -65 17 -104 Q8 -117 -11 -118Z'),
+ coat:new Path2D('M-14 -109 Q1 -120 20 -107 Q23 -94 17 -68 L22 -40 L12 -34 L6 -43 L1 -36 L-6 -42 L-17 -38 Q-15 -57 -19 -74 Q-24 -99 -14 -109Z'),
+ breast:new Path2D('M-17 -106 Q0 -114 19 -105 L16 -83 Q12 -73 5 -70 Q-11 -75 -17 -85Z'),
+ shoulder:new Path2D('M9 -102 Q13 -114 24 -107 L30 -95 Q24 -90 14 -91Z'),
+ arm:new Path2D('M17 -94 L25 -97 Q28 -89 28 -80 L36 -94 L41 -91 Q39 -76 31 -68 Q27 -65 22 -70Z'),
+ helm:new Path2D('M-14 -137 Q-17 -157 -2 -161 Q13 -165 19 -146 L18 -126 L13 -112 L4 -107 L-4 -112 L-10 -120Z'),
+ crest:new Path2D('M-18 -138 Q-27 -166 -8 -175 Q9 -183 21 -154 L16 -150 Q7 -168 -4 -162 Q-13 -154 -13 -137Z'),
+ visor:new Path2D('M-10 -140 Q3 -144 17 -141 L17 -132 L7 -128 L-7 -130Z'),
+ hood:new Path2D('M-15 -107 Q-23 -125 -10 -139 Q-1 -149 10 -142 Q22 -136 18 -112 L13 -106 L7 -113 L-6 -105Z'),
+ cowl:new Path2D('M-9 -125 Q-4 -137 8 -135 Q17 -130 14 -115 L8 -111 L0 -113Z'),
+ shield:new Path2D('M-33 -94 Q-15 -105 1 -92 L0 -69 Q-8 -58 -16 -54 Q-29 -62 -34 -73Z'),
+ rolledEdge:new Path2D('M-30 -93 Q-23 -97 -17 -97 M-31 -89 L-31 -74 Q-26 -64 -17 -59'),
+ helmetEdge:new Path2D('M-12 -143 Q-12 -155 -1 -158 Q9 -160 14 -150'),
+};
+function dead(x,y,s,d,e,t,ph=0,o={}){
+ const w=Math.sin(t*1.1+ph*9)*1.4, stride=(o.walk||0)*Math.sin(t*4+ph*3);
+ const shade=o.c||'#111c1e', metal=o.b||'#364c47', rim=o.l||'#869d87';
+ const light=soften(metal,rim,.56), cloth=soften(shade,metal,.58), grip=36+w;
+ at(x,y,s*d,s,()=>{
+   oval(0,0,22,4,'rgba(11,14,19,.44)');
+   line([[grip-1,0],[grip+2,-178]],'#272125',4.4);
+   line([[grip,0],[grip+3,-177]],soften(shade,rim,.45),1.35);
+   poly([[grip-3,-176],[grip+2,-201],[grip+7,-176]],light);
+   poly([[grip+2,-197],[grip+1,-176],[grip-3,-176]],rim);
+   for(const [hip,knee,ankle,depth] of [[-9,-12,-13+stride*12,.66],[8,12,11-stride*12,1]]){
+     const bend=knee+(ankle-hip)*.22;
+     poly([[hip-7,-54],[hip+6,-53],[bend+6,-27],[ankle+5,-7],[ankle+11,-4],[ankle+11,0],[ankle-7,0],[bend-6,-25]],shade);
+     poly([[hip-4,-52],[hip+6,-49],[bend+6,-27],[ankle+4,-8],[ankle-3,-10],[bend-5,-27]],depth<1?cloth:metal);
+     line([[bend+4,-28],[ankle+1,-11],[ankle+6,-6]],depth<1?metal:light,1.7);
+     line([[ankle-5,-3],[ankle+9,-3]],cloth,2);
+   }
+   figureFill(DEAD.mantle,figurePaint(-28,-104,8,-61,[[0,metal],[.7,shade],[1,shade]]));
+   figureFill(DEAD.coat,figurePaint(-18,-82,20,-75,[[0,shade],[.47,cloth],[1,metal]]));
+   line([[-15,-63],[-12,-48],[-13,-42]],shade,2);
+   line([[7,-64],[11,-51],[12,-42]],cloth,2.4);
+   figureFill(DEAD.breast,figurePaint(-18,-97,19,-91,[[0,shade],[.43,metal],[.78,light],[1,metal]]));
+   line([[-7,-102],[7,-104],[15,-101]],light,1.6);
+   line([[-17,-72],[-2,-65],[16,-69]],shade,3);
+   figureFill(DEAD.arm,figurePaint(20,-92,33,-72,[[0,light],[.6,metal],[1,cloth]]));
+   figureFill(DEAD.shoulder,figurePaint(13,-103,27,-94,[[0,metal],[.55,light],[1,cloth]]));
+   line([[17,-105],[23,-105],[27,-98]],light,1.4);
+   oval(grip+1,-91,4.4,5.6,light,.37);
+   if(!o.noshield){
+     figureFill(DEAD.shield,figurePaint(-34,-83,2,-74,[[0,metal],[.32,light],[.72,metal],[1,shade]]));
+     figureLine(DEAD.rolledEdge,light,1.7);
+     disc(-17,-78,7,cloth);oval(-18,-80,3.3,2.4,light,-.3);
+   }
+   if(Math.abs(s)*S>.49){
+     g.save();g.clip(DEAD.coat);brush(-24,-112,49,77,.18);g.restore();
+     line([[-1,-93],[4,-97]],shade,1.1);
+   }
+   g.translate(w*.6,0);
+   if(o.hood){
+     figureFill(DEAD.hood,figurePaint(-13,-119,14,-132,[[0,shade],[.57,cloth],[1,light]]));
+     figureFill(DEAD.cowl,shade);
+     line([[-13,-121],[-10,-132],[-2,-139],[5,-139]],light,1.3);
+   }else{
+     figureFill(DEAD.crest,figurePaint(-17,-150,12,-173,[[0,shade],[.48,o.crest||metal],[1,light]]));
+     figureFill(DEAD.helm,figurePaint(-15,-137,18,-131,[[0,cloth],[.44,metal],[.79,light],[1,metal]]));
+     figureFill(DEAD.visor,shade);figureLine(DEAD.helmetEdge,light,1.55);
+     line([[-5,-128],[5,-126],[14,-130]],light,1.2);
+     line([[4,-124],[4,-116],[9,-114]],cloth,2);
+   }
+   if(e>0){
+     const a=e*(.8+.2*Math.sin(t*3+ph*20)),yy=o.hood?-126:-136,eye=o.eye||'#c9ffe4';
+     alpha(a,()=>{oval(-3,yy,2.5,1.75,eye);oval(8,yy-.4,2.5,1.75,eye)});
+     glow(o.eye?WHITE:JADE,2,yy+1,20,14,a*.76);
+   }
+ });
+}
 const skull=(x,y,s,c,k,e=0,d=1)=>at(x,y,s*d,s,()=>{disc(0,-7,9,c);box(-4,-3,11,8,c);disc(4.6,-7,2.8,k);disc(-2,-7,2.6,k);line([[-1,2],[-1,5]],k,1.2);line([[2.5,2],[2.5,5]],k,1.2);if(e)glow(JADE,3,-7,12,10,e)});
 function tent(x,y,w,h,c,l){poly([[x-w,y],[x,y-h],[x+w,y]],c);poly([[x-w,y],[x,y-h],[x-w*.35,y]],l);poly([[x-w*.02,y],[x,y-h*.72],[x+w*.3,y]],'#160d14')}
 function tree(x,y,h,c,i){line([[x,y],[x+(R(i)-.5)*20,y-h]],c,9+R(i)*8);for(let k=0;k<5;k++){const q=.35+k*.13,s=k%2?1:-1;line([[x+(R(i)-.5)*20*q,y-h*q],[x+s*(26+R(i+k)*36),y-h*(q+.14)],[x+s*(40+R(i+k)*46),y-h*(q+.24)]],c,4.5-k*.5)}}
