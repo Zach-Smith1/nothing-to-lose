@@ -234,9 +234,11 @@ const FEAST3={
 const d3=()=>st.d;
 
 // ================= how it ends =================
+// evenings the player chose to spend with the family at home (wives, child, Bram). The full table has to be earned with these.
+const homeTime=()=>Object.values(st.d.home||{}).reduce((s,n)=>s+(+n||0),0);
 const END3=[
  [()=>st.c.quiet>=13&&st.c.quiet>=st.c.heart+(F3('t_free')?8:3),"The locked house",()=>"Nothing can hurt you now. You've seen to that. You go around every night, checking the doors, and there's nobody behind any of them."],
- [()=>F3('t_free')&&st.c.heart>=20&&st.d.kids.length,"The full table",()=>"You're frightened all the time. You wouldn't swap it for anything. There's never enough room at the table, and somebody's always got their elbow in the butter."],
+ [()=>F3('t_free')&&st.c.heart>=20&&st.d.kids.length&&homeTime()>=2,"The full table",()=>"You're frightened all the time. You wouldn't swap it for anything. There's never enough room at the table, and somebody's always got their elbow in the butter."],
  [()=>F3('t_free'),"The king who was afraid",()=>"You said it out loud, in front of a thousand people. It turned out that they were, too. It's a different sort of kingdom, after that."],
  [()=>st.d.people>=8,"The people's king",()=>"They don't bow anymore, in the street. They wave. One of them shouts at you about the drains."],
  [()=>F3('t_dead')&&st.c.quiet>=9,"The king who needs no one",()=>by("You've got no teacher, and no master, and an army that doesn't talk. It's what you'd asked for, when you were fifteen.","You've got a dragon on a chain. It's what the old kings had always wanted. You've put her where you can see her from the bed.","There's nobody left who knows what you can do. There's nobody left to tell.")],
