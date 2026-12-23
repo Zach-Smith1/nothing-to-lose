@@ -56,7 +56,20 @@ const PORTRAIT_NECK={
  linnea:new Path2D('M-88 161 Q-28 181 0 199 Q25 169 75 151'),
 };
 function curve(p,c){g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=6)g.bezierCurveTo(p[i],p[i+1],p[i+2],p[i+3],p[i+4],p[i+5]);g.closePath();g.fillStyle=c;g.fill()}
-function bust(name,x,y,s,d,t,o={}){const f=FACES[name],[c,dk,lt]=f.dress,H=f.hair,L=soften(H,f.hl||'#ead8bf',f.hl?.74:.22),br=Math.sin(t*1.3+x)*2,sk=f.skin,sh=mx(sk,'#5c2438',.32),bl=((t*.31+x*.013)%1)<.035?1:0;
+function paintedBust(name,x,y,s,d,t){
+ const sprite=name==='hero'?'corin-adult':name;
+ if(name!=='hero'&&!SUITOR_PAINT.includes(name))return false;
+ const img=cutoutImage(`portraits/${sprite}`);
+ if(!img)return false;
+ const height=369,width=height*img.width/img.height;
+ at(x,y+Math.sin(t*1.3+x)*2,s*d,s,()=>{
+   g.drawImage(img,-width*.50,-153,width,height);
+   if(name==='hero')paintedCrown(5,-138,2.65,1);
+ });
+ return true;
+}
+const SUITOR_PAINT=['maren','hanne','mirelle','odile','sorrel','runa','linnea'];
+function bust(name,x,y,s,d,t,o={}){if(paintedBust(name,x,y,s,d,t))return;const f=FACES[name],[c,dk,lt]=f.dress,H=f.hair,L=soften(H,f.hl||'#ead8bf',f.hl?.74:.22),br=Math.sin(t*1.3+x)*2,sk=f.skin,sh=mx(sk,'#5c2438',.32),bl=((t*.31+x*.013)%1)<.035?1:0;
  at(x,y+br,s*d,s,()=>{
   const skinPaint=g.createLinearGradient(-57,34,83,-20);
   skinPaint.addColorStop(0,mx(sk,'#623644',.53));skinPaint.addColorStop(.4,sk);skinPaint.addColorStop(.76,mx(sk,'#ffe3b9',.31));skinPaint.addColorStop(1,sk);

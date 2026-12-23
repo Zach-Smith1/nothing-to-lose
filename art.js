@@ -96,6 +96,13 @@ const PEOPLE_PAINT={
   'corin-adult':{facing:1,height:145,layer:standingCrown(145)},
   vell:{facing:-1,height:143},
   'vell-seated':{facing:-1,height:117},
+  maren:{facing:1,height:131},
+  hanne:{facing:1,height:130},
+  mirelle:{facing:1,height:133},
+  odile:{facing:1,height:128},
+  sorrel:{facing:1,height:126},
+  runa:{facing:1,height:125},
+  linnea:{facing:1,height:132},
   'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
     paintedCrown(-6,-116,1,c);
   }},

@@ -112,7 +112,7 @@ const LOOKS={
  girl:{c:['#8c5a72','#573750','#e0a0b0'],hair:'#c98a4a',style:'long',s:.74,arm:[[14,-70],[22,-62]],held(){box(18,-62,16,12,'#d9b27c')}},shepherd:{c:['#8a8a6a','#565a46','#d0cc98'],style:'cap',hat:'#5a4a34',arm:[[16,-74],[24,-90]],held(){line([[24,-120],[24,-2]],'#6b4a2c',4)}},
  dead1:0,none:0};
 const VIS=['none','nan','pell','woman','knight','scholar','trader','envoy','farmer','perrin','bram','merchant','killer','child','couple','dead1','lucan','hessa','crane','torva','quill','ysmay','king','nine','vell','wiz2','wiz3','girl','shepherd'];
-const who2=(n,x,y,s,d,t,detail=true)=>{const o=LOOKS[n];if(!o)return;person(x,y,s*(o.s||1),{...o,d,figure:detail?o.figure:null},t)};
+const who2=(n,x,y,s,d,t,detail=true)=>{const o=LOOKS[n];if(!o)return;person(x,y,s*(o.s||1),{...o,d,sprite:detail?(o.sprite||(PEOPLE_PAINT[n]&&n)):null,figure:detail?o.figure:null},t)};
 // ---- the court: the throne room by day or night, with a visitor
 SCENES.court=(t,a)=>{SCENES.throne(t,{sit:1,sun:a.day??.6});const z=Math.max(1,Math.min(1.15,hw/300));g.save();g.translate(0,672*(1-z));g.scale(z,z);const n=VIS[Math.round(a.v||0)],n2=VIS[Math.round(a.v2||0)];
  if(n==='dead1')host(-104,676,1.08,1,1,t,.4);else who2(n,-104,676,1.1,1,t);
