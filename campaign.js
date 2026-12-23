@@ -13,8 +13,11 @@ const foes=()=>Object.keys(LAND).filter(k=>k!=='king'&&!C().own[k]);
 const listOf=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function foeArmy(){const c=C();let n=1400+c.t*130+foes().reduce((s,k)=>s+defNow(k)*.5,0)+st.dread*45;if(c.fl.falseLetter)n*=.78;if(c.fl.spy)n*=.86;if(c.fl.lull)n*=.9;if(c.fl.kingsick)n*=.85;return r10(n)}
 const MOODW=["They hate you","They put up with you","They accept you","They love you"], RATE=[.2,.5,.8,1.1];
-function income(){const c=C();let g=0;for(const k in c.own){const o=c.own[k];if(o.how==='dest')continue;let x=LAND[k].gold*RATE[o.mood];if(c.law.includes('fair'))x*=.75;if(c.law.includes('count'))x*=1.25;g+=x}
- if(c.law.includes('open'))g-=4;if(c.law.includes('hands'))g+=12;if(c.law.includes('widow'))g-=6;if(c.fl.dockdead&&c.own.river&&c.own.river.how!=='dest')g+=10;if(P().upkeep)g-=P().upkeep.gold+(c.law.includes('rest')?5:0);return Math.round(g)}
+// what the laws do to every land's tax, and the few flat sums on top (chapter three reuses both: see court.js landIncome)
+const lawMul=()=>{const c=C();return(c.law.includes('fair')?.75:1)*(c.law.includes('count')?1.25:1)};
+const flat=()=>{const c=C();let g=0;if(c.law.includes('open'))g-=4;if(c.law.includes('hands'))g+=12;if(c.law.includes('widow'))g-=6;if(c.fl.dockdead&&c.own.river&&c.own.river.how!=='dest')g+=10;if(P().upkeep)g-=P().upkeep.gold+(c.law.includes('rest')?5:0);return g};
+function income(){const c=C();let g=0;for(const k in c.own){const o=c.own[k];if(o.how==='dest')continue;g+=LAND[k].gold*RATE[o.mood]*lawMul()}
+ return Math.round(g+flat())}
 
 // ---------- text helpers ----------
 const line=x=>{x=typeof x==='function'?x():x;if(!x)return null;if(Array.isArray(x))return x;const m=/^([A-Z]{1,2}): ([\s\S]*)$/.exec(x);return m?[m[1]==='VO'?P().voice:m[1],m[2]]:['',x]};
@@ -164,5 +167,5 @@ function start(from){const f=from||{army:st.army,renown:st.renown,dread:st.dread
   by("VO: You could sit here in your chair, and wait for them to come. That's what your Lord Perrin would have done.","VO: You could stay here, and wait for them to come to us. I wouldn't recommend it. I've tried it.","VO: You could simply stay where you are, and be a nice quiet lord. I'd so much rather that you did."),
   "You think about the gate closing. You think about how many other gates there are on this island, and who's standing outside them.","H: No. I'm going to go and see them. All of them."]},
  ()=>G.panelOnly(()=>goMap([P().rule])))}
-return{NEAR,income,foeArmy,total,warRes,u:{scene,lines,line,apply,nums,chip,pick,n0,r10,listOf},start,goMap,card,main,ending,get selected(){return selected},tap(x,y){if(st.node!=='cmap')return;const k=landAt(x,y);if(k)card(k)},resume(){if(st.node==='cend')ending();else if(C().pend)runTurn();else goMap()}}
+return{NEAR,income,lawMul,flat,foeArmy,total,warRes,u:{scene,lines,line,apply,nums,chip,pick,n0,r10,listOf},start,goMap,card,main,ending,get selected(){return selected},tap(x,y){if(st.node!=='cmap')return;const k=landAt(x,y);if(k)card(k)},resume(){if(st.node==='cend')ending();else if(C().pend)runTurn();else goMap()}}
 })();

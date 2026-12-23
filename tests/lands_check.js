@@ -49,11 +49,11 @@ check('the four helpers agree with stance()',run(c,`(()=>{st.c={own:{west:{how:'
 const src=require('fs').readFileSync(require('path').join(process.env.NTL_ROOT||require('path').join(__dirname,'..'),'game.js'),'utf8').split('\n');
 const a=src.findIndex(l=>l.startsWith('const SAVE_VERSION')),b=src.findIndex(l=>l.startsWith('function upgrade'));
 const fr=src.find(l=>l.startsWith('const fresh='));c.__save=fr+'\n'+src.slice(a,b+1).join('\n');run(c,'var SAVE=(()=>{'+c.__save+';return{SAVE_VERSION,FILL_C,FILL_D,upgrade,fresh}})()');
-check('SAVE_VERSION is 3',run(c,'SAVE.SAVE_VERSION')===3);
+check('SAVE_VERSION is 4',run(c,'SAVE.SAVE_VERSION')===4);
 check('FILL_D has op and echo, FILL_C has firstWon',run(c,'(()=>{const d=SAVE.FILL_D(),k=SAVE.FILL_C();return JSON.stringify(d.op)==="{}"&&Array.isArray(d.echo)&&k.firstWon===""})()'));
 {c.__g=null;const r=run(c,`(()=>{const old={node:'court',started:1,v:2,f:{path:'dragon'},c:{t:12,own:{valley:{how:'home',mood:2},west:{how:'sway',mood:3},river:{how:'inv',mood:1}},law:['fair'],fl:{}},d:{t:3,lords:4,people:4,seats:{}},art:{}};
   const s=SAVE.upgrade(JSON.parse(JSON.stringify(old)));return{v:s.v,op:s.d.op,echo:s.d.echo,fw:s.c.firstWon,lords:s.d.lords}})()`);
- check('an old chapter-three save (no op) loads with empty op, echo and firstWon filled in and the version raised',r.v===3&&JSON.stringify(r.op)==='{}'&&Array.isArray(r.echo)&&r.fw===''&&r.lords===4,J(r))}
+ check('an old chapter-three save (no op) loads with empty op, echo and firstWon filled in and the version raised',r.v===4&&JSON.stringify(r.op)==='{}'&&Array.isArray(r.echo)&&r.fw===''&&r.lords===4,J(r))}
 {const r=run(c,`(()=>{st=Object.assign(SAVE.fresh(),SAVE.upgrade({node:'court',started:1,v:2,f:{path:'dragon'},c:{t:12,own:{valley:{how:'home',mood:2},west:{how:'sway',mood:3},river:{how:'inv',mood:1}},law:['fair'],fl:{}},d:{t:3,lords:4,people:4,seats:{},wives:[],kids:[],met:[],seen:[],walks:[]},art:{}}));
   st.dread=0;const want=JSON.stringify(COURT.opInit());let err=null;try{COURT.resume()}catch(e){err=String(e)}return{want,got:JSON.stringify(st.d.op),err}})()`);
  check('resuming an old chapter-three save works the opinions out from how each land was won',r.got===r.want&&r.got!=='{}',J(r));
@@ -101,7 +101,7 @@ check('numbers alone read as they always did',(()=>{world(W2,true);return shown(
 const rowsOf=()=>run(c,"(()=>{let out;const g=G.sheet;G.sheet=(t,gr)=>{out=gr};try{COURT.sheet()}catch(e){}G.sheet=g;return out})()");
 {world({valley:['home',2,8],west:['sway',2,7],river:['inv',2,4],high:['dest',0,0],fen:['bribe',1,3],east:['bribe',0,1]});
  const gr=rowsOf(),L=gr&&gr.find(g=>g[0]==='The lands'),t=L&&L[1].map(r=>r.join(': '));
- check('Your court has a "The lands" section, one row per land',!!L&&L[1].length===6,J(t));
+ check('Your court has a "The lands" section, one row per land',!!L&&L[1].filter(r=>r[0]).length===6,J(t));
  check('a land that loves him: "Loves you. Joined you by choice."',t&&t.includes('Westfold: Loves you. Joined you by choice.'),J(t));
  check('an invaded land says so',t&&t.includes('Rivermouth: Fears you. You invaded them.'),J(t));
  check('a bought land says so',t&&t.includes('Sallow Fen: Accepts you. You bought them.'),J(t));

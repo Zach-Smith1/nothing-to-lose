@@ -130,9 +130,9 @@ self.G={
 // ---------- saving ----------
 // A save carries a version (v). Saves from before versions existed have none and are upgraded when read:
 // anything missing is filled in, anything already there is left alone. The key stays the same for old saves.
-const SAVE_VERSION=3;
+const SAVE_VERSION=4;
 const FILL_C=()=>({t:0,own:{},px:{},weak:{},sworn:{},grown:{},levied:{},tried:{},levy:0,heart:0,quiet:0,seen:[],law:[],lawn:0,fl:{},wars:0,war:0,marched:0,homed:0,firstWon:'',report:[],pend:null});
-const FILL_D=()=>({t:0,acts:2,lords:3,people:3,courage:1,fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},stn:{},echo:[],report:[],pend:null});
+const FILL_D=()=>({t:0,acts:2,lords:3,people:3,courage:1,fx:0,know:0,plot:1,seats:{},love:{},dates:{},when:{},home:{},met:[],wives:[],kids:[],seen:[],walks:[],talk:0,op:{},stn:{},echo:[],report:[],skill:{},gt:{},gn:{},ft:{},bq:{},pn:'',pend:null});
 function fillIn(o,def,where){if(!o||typeof o!=='object'||Array.isArray(o))throw Error(where+' is not an object');
  for(const k in def){const d=def[k];if(o[k]===undefined)o[k]=d;else if(d!==null&&(Array.isArray(d)!==Array.isArray(o[k])||typeof d!==typeof o[k]||(typeof d==='object'&&o[k]===null)))throw Error(where+'.'+k+' has the wrong shape')}return o}
 function upgrade(s){fillIn(s,{...fresh(),v:0},'save');if(s.c!==null)fillIn(s.c,FILL_C(),'save.c');if(s.d!==null)fillIn(s.d,FILL_D(),'save.d');if(!(s.v>=SAVE_VERSION))s.v=SAVE_VERSION;return s}
