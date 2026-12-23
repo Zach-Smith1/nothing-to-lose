@@ -55,6 +55,43 @@ const backdrop=(name,x,y,w,h)=>{
   g.drawImage(img,x,y,w,h);
   return true;
 };
+// Foot origins and effect anchors are measured on the cropped source paintings.
+const PEOPLE_PAINT={
+  mother:{facing:1,rect:[-28.8,-120.5,73.5,120.9],feet:16},
+  boy:{facing:1,rect:[-20.1,-111.4,53.9,111.9],feet:15},
+  father:{facing:-1,rect:[-38.1,-141.4,75.4,141.9],feet:1},
+  'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
+    if(c<=.02)return;
+    const y=-122-(1-ez(c))*60;
+    at(-5,y,-1,1,()=>crownAt(0,0,.66));
+    glow(look().glow,-7,y-6,19,14,.38*c);
+    glow(look().glow,-10,-114,10,8,.25*c);
+  }},
+  'dead-guard':{facing:1,rect:[-22.2,-188.6,60.2,189.1],feet:3,layer(e,t,ph){
+    const strength=e*(.88+.12*Math.sin(t*2+ph*9));
+    alpha(strength,()=>oval(11.6,-161,1.7,.72,'#c9ffe4',.18));
+    glow(JADE,11.6,-161,10,7,.72*strength);
+  }},
+};
+const peopleImages=new Map();
+function paintedPerson(name,x,y,s,d,t,ph=0,effect=0,walk=0){
+  const figure=PEOPLE_PAINT[name];
+  if(!figure||typeof Image==='undefined')return false;
+  let img=peopleImages.get(name);
+  if(!img){
+    img=new Image();peopleImages.set(name,img);img.src=`assets/people/${name}.webp`;
+  }
+  if(!img.complete||!img.naturalWidth)return false;
+  at(x,y,s*d*figure.facing,s,()=>{
+    glow(DARK,figure.feet,0,22,5,.51);
+    g.translate(0,-Math.abs(Math.sin(t*6+ph))*walk*2);
+    // Keep the boots planted as the torso breathes and sways.
+    g.transform(1,0,.006*Math.sin(t*1.35+ph),1+.007*Math.sin(t*1.8+ph),0,0);
+    g.drawImage(img,...figure.rect);
+    figure.layer?.(effect,t,ph);
+  });
+  return true;
+}
 let brushTile;
 const brush = (x,y,w,h,opacity=.25) => {
   if(!brushTile){
@@ -207,6 +244,7 @@ function paintedFace(style,skin,hair,o){
  }else line([[10,-104.9],[13.4,-105.3]],ink,.85);
 }
 function person(x,y,s,o,t=0){
+ if(o.sprite&&paintedPerson(o.sprite,x,y,s,o.d||1,t,o.ph,0,o.walk))return;
  const [cloth,shade,rim]=o.c, ph=o.ph||0, pose=o.pose||'stand', foot=o.legs||shade;
  const skin=o.skin||'#e9a987', hair=o.hair||'#3b2420', style=o.style||'short';
  const breath=.8*Math.sin(t*1.8+ph), stride=Math.sin(t*9+ph);
@@ -443,6 +481,7 @@ function livingSoldier(x,y,s,d,t,ph,{colors,walk=0,cap=false,pennant=false}){
 }
 // the hero, in his red coat
 function hero(x,y,s,o,t){
+ if(o.sprite&&paintedPerson(o.sprite,x,y,s,o.d||1,t,3,o.cr,o.walk))return;
  const c=o.cr||0, age=ADULT?'king':st.c?'youth':'boy';
  const coat=[mx(ADULT?'#8e303d':'#a84243','#5e2530',c*.54),mx('#622b35','#2c1725',c*.67),mx('#db8a63',look().lit,c*(PATH==='n'?.67:.46))];
  if(o.lamp)glow(LAMP,x+44*s*(o.d||1),y-50*s,150*s,120*s,.5);
@@ -480,6 +519,7 @@ const DEAD={
  helmetEdge:new Path2D('M-12 -143 Q-12 -155 -1 -158 Q9 -160 14 -150'),
 };
 function dead(x,y,s,d,e,t,ph=0,o={}){
+ if(o.sprite&&paintedPerson(o.sprite,x,y,s,d,t,ph,e,o.walk))return;
  const w=Math.sin(t*1.1+ph*9)*1.4, stride=(o.walk||0)*Math.sin(t*4+ph*3);
  const shade=o.c||'#111c1e', metal=o.b||'#364c47', rim=o.l||'#869d87';
  const light=soften(metal,rim,.56), cloth=soften(shade,metal,.58), grip=36+w;
@@ -670,13 +710,24 @@ home(t,a){const fl=.94+.06*Math.sin(t*8)*Math.sin(t*5.3),L=ez(a.legend||0);
  }
  // mother with the coat, father, boy
  box(-190,596,58,6,'#2a161c');line([[-184,600],[-186,650]],'#2a161c',6);line([[-138,600],[-136,650]],'#2a161c',6);
+ box(-91,608,56,6,'#4e3229');line([[-85,613],[-87,652]],'#3d2723',5);line([[-41,613],[-40,651]],'#412921',5);
  const u=ez(a.coat||0);
- person(-160,652,1.12,{d:1,c:['#59747a','#344956','#bfba99'],figure:'mother',skin:'#d8a286',legs:'#2f434c',hair:'#5a2f22',style:'bun',pose:'sit',apron:'#d9c3a3',arm:[[16,-64-u*8],[30,-58-u*34]],held:()=>{at(30,-58-u*34,1,1,()=>{const w=Math.sin(t*1.7)*2;g.beginPath();g.moveTo(-14,-6);g.lineTo(20,-8);g.lineTo(26+w,30+u*32);g.quadraticCurveTo(6,24+u*34,-16+w,32+u*28);g.closePath();g.fillStyle='#a13338';g.fill();poly([[8,-8],[20,-8],[26+w,30+u*32],[14+w,28+u*32]],'#ea7a50');line([[2,-2],[4,18+u*20]],'#5c1d2b',2)})}},t);
- hero(-62,650,1,{d:1,nocoat:1,pose:'sit',arm:[[14,-62],[27,-54]]},t);
- person(70,652,1.16,{d:-1,c:['#876747','#52382f','#d5a06a'],figure:'father',skin:'#ce9577',legs:'#3a2a28',hair:'#3a2320',beard:'#3a2320',ph:2,belt:'#2a1a1c',arm:[[20,-74+Math.sin(t*1.9)*3],[33,-88+Math.sin(t*1.9)*7]]},t);
+ person(-160,652,1.12,{d:1,c:['#59747a','#344956','#bfba99'],sprite:'mother',figure:'mother',skin:'#d8a286',legs:'#2f434c',hair:'#5a2f22',style:'bun',pose:'sit',apron:'#d9c3a3',arm:[[16,-64-u*8],[30,-58-u*34]],held:()=>{at(30,-58-u*34,1,1,()=>{const w=Math.sin(t*1.7)*2;g.beginPath();g.moveTo(-14,-6);g.lineTo(20,-8);g.lineTo(26+w,30+u*32);g.quadraticCurveTo(6,24+u*34,-16+w,32+u*28);g.closePath();g.fillStyle='#a13338';g.fill();poly([[8,-8],[20,-8],[26+w,30+u*32],[14+w,28+u*32]],'#ea7a50');line([[2,-2],[4,18+u*20]],'#5c1d2b',2)})}},t);
+ hero(-62,650,1,{d:1,sprite:'boy',nocoat:1,pose:'sit',arm:[[14,-62],[27,-54]]},t);
+ person(70,652,1.16,{d:-1,c:['#876747','#52382f','#d5a06a'],sprite:'father',figure:'father',skin:'#ce9577',legs:'#3a2a28',hair:'#3a2320',beard:'#3a2320',ph:2,belt:'#2a1a1c',arm:[[20,-74+Math.sin(t*1.9)*3],[33,-88+Math.sin(t*1.9)*7]]},t);
  // table
- box(-46,592,110,9,'#7a4a34');box(-46,592,110,2.6,'#e09a5c');box(-38,601,8,56,'#4b2c26');box(48,601,8,56,'#4b2c26');
- oval(-16,588,15,5,'#d9b27c');oval(-16,586,11,3,'#8c4a34');oval(28,585,16,8,'#c98a4a');line([[20,582],[24,588]],'#8a5530',1.6);line([[30,580],[34,587]],'#8a5530',1.6);box(4,572,9,19,'#8fa3a0');
+ const oak=figurePaint(-38,591,61,599,[[0,'#53332a'],[.57,'#7e5338'],[1,'#9e6945']]);
+ poly([[-48,592],[-39,586],[60,586],[66,591],[64,599],[-47,601]],oak);
+ line([[-46,593],[-8,592],[63,592]],'#aa7750',1.1);
+ for(const x of[-38,48]){
+   poly([[x,600],[x+8,600],[x+6,656],[x,655]],'#4b3229');
+   line([[x+6,606],[x+4,651]],'#724a34',1.25);
+ }
+ brush(-47,588,110,10,.43);
+ oval(-16,587,15,4.3,'#a48260');oval(-16,586,10,2.1,'#674331');
+ oval(28,585,14,7,figurePaint(18,587,39,578,[[0,'#815538'],[.65,'#b08253'],[1,'#c49160']]));
+ line([[23,580],[25,584]],'#795439',1.1);line([[31,580],[34,583]],'#795439',1.1);
+ poly([[3,573],[13,573],[12,588],[6,589]],'#697874');oval(8,573,5,.85,'#a49e8e');
  embers(t,hearth,60,600,230,.7);
 },
 gate(t,a){const n=a.night||0,G=ez(a.gate||0),B=ez(a.broken||0),E=a.army||0;

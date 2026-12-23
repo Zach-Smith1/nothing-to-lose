@@ -204,8 +204,10 @@ SCENES.palace=(t,a)=>{const d=a.day??.7;box(-hw-5,-900,hw*2+10,2600,mx('#1a2036'
  line([[8,640],[-87,705]],'#bc8260',1.9);line([[164,640],[89,705]],'#b27655',1.9);
  oval(97,656,113,20,'rgba(45,29,37,.31)');
  if(marching())for(let i=0;i<Math.ceil(hw/110)+1;i++){
-   host(-255-i*110,642,.94,1,1,t,R(i));
-   if(270+i*110<hw+40)host(270+i*110,642,.94,-1,1,t,R(i+20));
+   const left=i===0&&PATH==='n'?-185:-255-i*110,right=(PATH==='n'?350:270)+i*110;
+   const guard=PATH==='n'?{sprite:'dead-guard',noshield:1}:undefined;
+   if(left>-hw-50)host(left,642,.94,1,1,t,R(i),guard);
+   if(right<hw+50)host(right,642,.94,-1,1,t,R(i+20),guard);
  }
  const gold=g.createLinearGradient(36,0,155,0);
  gold.addColorStop(0,mx('#795a45','#efd091',d));gold.addColorStop(.3,mx('#655047','#b47849',d));
@@ -224,7 +226,7 @@ SCENES.palace=(t,a)=>{const d=a.day??.7;box(-hw-5,-900,hw*2+10,2600,mx('#1a2036'
    at(92,619,-.7,.7,()=>crownAt(2,-98,1.15));
    hero(-38,673,1.16,{d:1,cr:0},t);
    line([[151,667],[176,569]],'#816950',3.9);poly([[140,669],[151,654],[160,670]],'#b1a087');
- }else if(a.sit??1)hero(96,634,1.24,{d:-1,cr:1,pose:'sit',arm:[[14,-64],[24,-52]]},t);
+ }else if(a.sit??1)hero(96,634,1.24,{d:-1,cr:1,sprite:ADULT?'king-seated':null,pose:'sit',arm:[[14,-64],[24,-52]]},t);
  else hero(40,676,1.14,{d:-1,cr:1},t);
  let n=VIS[Math.round(a.v||0)];const n2=VIS[Math.round(a.v2||0)];
  if(courtEvent('prince3')&&(st.d.plot<=1||!seat3('eyes')||seat3('eyes').good<2))n='lucien';
