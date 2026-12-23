@@ -44,8 +44,9 @@ function payLine(skip){const lm=CAMP.lawMul(),L=[];let lost=0;for(const k in D()
 // the plot: lands that love him warn him (3 or more), lands that fear or hate him hide things. What lands add is capped
 function plotMove(){const s=stances(),n=x=>Object.values(s).filter(v=>v===x).length,add=Math.min(PLOT_CAP,.25*n('fears')+.5*n('hates')),help=n('loves')>=3?.5:0;
   return{add,help,net:+(add-help).toFixed(2),key:(help?'L':'')+(add?(n('hates')?'H':'F'):'')}}
-const PLOTTEXT={L:"Lands that love you are passing on what they hear. The plot loses ground.",H:"Lands that hate you are hiding the prince's friends. The plot is growing.",F:"Frightened lands are keeping what they hear to themselves. The plot is growing."};
-const plotText=key=>key?[...key].map(c=>PLOTTEXT[c]).join(' '):'';
+const PLOTTEXT={L:"Lands that love you are passing on what they hear. It's harder to plot against you.",H:"Lands that hate you are hiding your enemies. It's easier to plot against you.",F:"Frightened lands are keeping what they hear to themselves. It's easier to plot against you."};
+// some lands help and others don't: say both, without claiming the plot is easier and harder at once
+const plotText=key=>key==='LH'?"Lands that love you are passing on what they hear, but lands that hate you are hiding your enemies.":key==='LF'?"Lands that love you are passing on what they hear, but frightened lands are keeping quiet.":PLOTTEXT[key]||'';
 // each spring, lands that love him send something: at most two a spring, whichever lands have waited longest
 const GIFTS=['gold','people','skill'];
 const councillor=k=>PEOPLE3.find(p=>p.land===k&&(!p.when||p.when()));
@@ -70,7 +71,7 @@ function feastInfo(k){const d=D(),w=st.c.own[k],o=d.op[k],capped=w.how==='inv'||
   if(room<=0)return{ok:false,sub:capped?"They won't warm to you yet":"They couldn't like you more",msg:capped?`${LNAME(k)} won't think better of you than this, not yet. A feast won't change that.`:`${LNAME(k)} couldn't think more of you.`};
   if(st.gold<FEAST_COST)return{ok:false,sub:`You need ${FEAST_COST} gold`,msg:''};
   if(d.acts<1)return{ok:false,sub:"You've run out of time this half year",msg:''};
-  return{ok:true,room,sub:room<2?`${FEAST_COST} gold. Only +1: they won't go further yet`:`${FEAST_COST} gold and one of your two things to do`,msg:room<2?(capped?`${LNAME(k)} won't think better of you than 6, not yet. A feast only gets you one more.`:`${LNAME(k)} already thinks very well of you. A feast only gets you one more.`):''}}
+  return{ok:true,room,sub:room<2?`${FEAST_COST} gold. Only +1: they won't go further yet`:`${FEAST_COST} gold and one of your two things to do`,msg:room<2?(capped?`${LNAME(k)} is still wary of you. A feast will only help a little.`:`${LNAME(k)} already thinks very well of you. A feast only gets you one more.`):''}}
 const FEASTS=[k=>`The tables go out in the square in ${lc(k)}. There's roast pork, and a band that only knows one song. Everybody sings along anyway.`,k=>`You spend the evening in ${lc(k)} eating whatever you're handed. By midnight, somebody's put a hat on you. Nobody asks you to take it off.`,k=>`Half of ${lc(k)} turns up. The other half turns up to see why the first half's so cheerful. There's more food than anybody can eat, and nobody leaves early.`];
 function feastLand(k){const d=D(),f=feastInfo(k);if(!f.ok)return land(k);spend();d.ft[k]=d.t;const a=U.nums();U.apply({gold:-FEAST_COST,land:{[k]:2}});
   story('feast',{v:'none',wed:0},[U.pick(FEASTS)(k)],()=>hub(),U.chip(a,U.nums()))}
@@ -109,7 +110,7 @@ function main(){const d=D();st.node='court';d.at='main';const left=d.acts,sum=[.
 const spend=()=>{D().acts--;D().report=[]};
 const landRows=()=>Object.keys(st.c.own).filter(k=>k!=='king').map(k=>{const w=st.c.own[k];return[LNAME(k),w.how==='dest'?WONTEXT.dest:`${STANCE[stance(k)]||'Puts up with you'}. ${WONTEXT[w.how]||''}`.trim()]});
 function sheet(){const d=D(),c=st.c,row=[['Gold',U.n0(st.gold)],['The lords',mood(d.lords)],['The people',mood(d.people)],['Your fear',fear()<=2?"Hardly there":fear()<=5?"It's always there now":"It never lets go of you"],['Your courage',d.courage<=2?"You haven't needed much of it lately":d.courage<=5?"You're learning":"You're frightened, and you do it anyway"]];
- G.sheet("Your court",[["How it works",[["","The more you love, the more you're afraid of losing. If your fear gets bigger than your courage, your power starts to slip."],["","You can get rid of fear by getting rid of what you're afraid to lose. Or you can face it, and grow braver. Something's coming, and you'll need to be one or the other."]]],["Where things stand",row],["The lands",[...landRows(),...(plotMove().key?[["",plotText(plotMove().key)]]:[])]],
+ G.sheet("Your court",[["How it works",[["","The more you love, the more you're afraid of losing. If your fear gets bigger than your courage, your power starts to slip."],["","You can get rid of fear by getting rid of what you're afraid to lose. Or you can face it, and grow braver. Something's coming, and you'll need to be one or the other."]]],["Where things stand",row],["The lands",[...landRows(),...(d.t>0&&plotMove().key?[["",plotText(plotMove().key)]]:[])]],
   ["Your council",Object.keys(SEATS).map(k=>[SEATS[k].t,seat3(k)?seat3(k).name:'Nobody'])],["Your family",[...d.wives.map(k=>[SUITORS[k].name,'Your wife']),...d.kids.map(k=>[k.name,k.sex==='girl'?'Your daughter':'Your son']),...(F3('wickHeir')?[['Wick','Your heir']]:[]),...(nanThere()?[['Nan','In the kitchen']]:[])].concat(!d.wives.length&&!d.kids.length&&!nanThere()&&!F3('wickHeir')?[['Nobody yet','']]:[])]])}
 
 // ---------- things to do ----------
