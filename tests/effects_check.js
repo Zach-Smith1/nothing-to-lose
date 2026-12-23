@@ -46,8 +46,8 @@ check('each land that hates him adds +0.25',pm(mk('accepts',{west:'hates',river:
 {const h=pm(mk('hates')).net,f=pm(mk('fears')).net;check('what lands add is capped at +1 (all eight hate him); all seven fearing lands (the valley cannot) add 0.7',h===1&&Math.abs(f-.7)<1e-9,h+' '+f)}
 check('a cruel island with three loving lands: +1 - 0.05 = +0.95',pm(mk('hates',{west:'loves',river:'loves',high:'loves'})).net===.95,J(pm(mk('hates',{west:'loves',river:'loves',high:'loves'}))));
 check('an island that only accepts him moves nothing',pm(mk('accepts')).net===0&&pm(mk('accepts')).key==='');
-{island(mk('hates'),{plot:1});tick();const p1=ev('st.d.plot');check('plot moves by baseline +0.3 plus lands: 1 + 0.3 + 1 = 2.3',p1===2.3,p1)}
-{island(mk('loves'),{plot:5});tick();check('plot with loving lands: 5 + 0.3 - 0.05 = 5.25',ev('st.d.plot')===5.25,ev('st.d.plot'))}
+{island(mk('hates'),{plot:1});tick();const p1=ev('st.d.plot');check('plot moves by baseline +0.28 plus lands: 1 + 0.28 + 1 = 2.28',p1===2.28,p1)}
+{island(mk('loves'),{plot:5});tick();check('plot with loving lands: 5 + 0.28 - 0.05 = 5.23',ev('st.d.plot')===5.23,ev('st.d.plot'))}
 {island(mk('loves'));const r=tick();check('the player is told in words when lands are helping against the plot',r.includes('Lands that love you are passing on what they hear. It\'s harder to plot against you.'),J(r));const r2=tick();check('...once, not every half-year',!r2.some(x=>/plot/i.test(x)),J(r2))}
 {island(mk('hates'));const r=tick();check('...and when lands hide the prince\'s friends',r.some(x=>/hiding your enemies/.test(x)),J(r));island(mk('fears'));const r2=tick();check('...and when frightened lands keep quiet',r2.some(x=>/Frightened lands are keeping/.test(x)),J(r2))}
 {island(mk('hates'));ev('COURT.tick()');const rows=run(c,"(()=>{let out;const g=G.sheet;G.sheet=(t,gr)=>{out=gr};try{COURT.sheet()}catch(e){}G.sheet=g;return out})()");const L=rows&&rows.find(g=>g[0]==='The lands');check('Your court tells him too, under "The lands"',!!L&&L[1].some(r=>/hiding your enemies/.test(r[1])),J(L&&L[1].slice(-1)))}

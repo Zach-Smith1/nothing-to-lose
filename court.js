@@ -35,7 +35,7 @@ const loves=k=>stance(k)==='loves',accepts=k=>stance(k)==='accepts',fears=k=>sta
 const RATE3={hates:.3,accepts:.8,fears:1,loves:.9}, GBASE=3, GMUL=.45;
 const GIFT_GOLD=15, MAX_GIFTS=2, FEAST_COST=60, BOUGHT_PAY=60, BOUGHT_EVERY=4;
 // the plot creeps up a little each half-year. Frightened lands hide things, hating lands hide more, loving lands (three or more) help. Lords at 2 or less add a whole point
-const PLOT_BASE=.3, PLOT_FEAR=.1, PLOT_HATE=.25, PLOT_CAP=1, PLOT_HELP=.05, PLOT_SPY=.08, PLOT_LORDS=1;
+const PLOT_BASE=.28, PLOT_FEAR=.1, PLOT_HATE=.25, PLOT_CAP=1, PLOT_HELP=.05, PLOT_SPY=.08, PLOT_LORDS=1;
 // lords and people each have a bottom band (0 to 2) and a top band (8 to 10)
 const LO=2, HI=8, RIOT_LOSS=20, PEOPLE_GIFT=10, SCENE_GAP=2;
 // council jobs cost something: gold, or goodwill with the other side

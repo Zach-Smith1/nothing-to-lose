@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 H = Path(__file__).resolve().parent
 MAX_BROWSERS = 2
-node = [('war balance (node)', ['node', str(H / 'balance_check.js'), '--quiet']), ('endings rules (node)', ['node', str(H / 'rules_check.js'), '--quiet']), ('lands remember (node)', ['node', str(H / 'lands_check.js'), '--quiet']), ('stance effects (node)', ['node', str(H / 'effects_check.js'), '--quiet'])]
+node = [('war balance (node)', ['node', str(H / 'balance_check.js'), '--quiet']), ('endings rules (node)', ['node', str(H / 'rules_check.js'), '--quiet']), ('lands remember (node)', ['node', str(H / 'lands_check.js'), '--quiet']), ('stance effects (node)', ['node', str(H / 'effects_check.js'), '--quiet']), ('lords, people and fear (node)', ['node', str(H / 'pull_check.js'), '--quiet'])]
 jobs = [('old saves', [sys.executable, str(H / 'test_old_saves.py')]), ('phone layout', [sys.executable, str(H / 'test_phone.py')])]
 for p in ('necromancer', 'dragon', 'sorcerer'):
     for part in ('c2season', 'c2war', 'c3half', 'c3court', 'c3feast'): jobs.append((p + ' ' + part, [sys.executable, str(H / 'test_reload.py'), p, part]))
