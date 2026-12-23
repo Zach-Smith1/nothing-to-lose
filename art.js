@@ -94,6 +94,8 @@ const PEOPLE_PAINT={
   'corin-boy':{facing:1,height:130,layer:standingCrown(130)},
   'corin-youth':{facing:1,height:138,layer:standingCrown(138)},
   'corin-adult':{facing:1,height:145,layer:standingCrown(145)},
+  vell:{facing:-1,height:143},
+  'vell-seated':{facing:-1,height:117},
   'king-seated':{facing:-1,rect:[-53.1,-124.4,78.4,124.9],feet:-34,layer(c){
     paintedCrown(-6,-116,1,c);
   }},
@@ -626,6 +628,29 @@ function malkethFace(eyes,flare,spectral=false){
    glow(JADE,x,-6.7,13+flare*16,10+flare*12,eyes*.68);
  }
 }
+function paintedMalketh(eyes,crown,flare){
+ const image=cutoutImage('people/malketh');
+ if(!image)return false;
+ const width=111,height=width*image.height/image.width;
+ g.rotate(crown*.035);
+ g.drawImage(image,-width*.5,4-height,width,height);
+ if(eyes>.02){
+   alpha(eyes,()=>oval(-6,14-height,2,.93,'#e5ffea'));
+   glow(JADE,-6,14-height,14+flare*12,9+flare*12,eyes*.72);
+ }
+ if(crown<.5)paintedCrown(0,8-height,1,1);
+ return true;
+}
+function malkethGhost(x,y){
+ const image=cutoutImage('portraits/malketh-ghost');
+ if(!image){at(x,y,-3.2,3.2,()=>malkethFace(1,.2,true));crownAt(x-2,y-80,2.45);return;}
+ g.save();
+ g.filter='sepia(30%) hue-rotate(78deg) brightness(1.15)';
+ g.drawImage(image,x-51,y-81,102,91);
+ g.restore();
+ paintedCrown(x-8,y-66,2.4,1);
+ glow(JADE,x-18,y-45,26,24,.6);
+}
 const skull=(x,y,s,c,k,e=0,d=1)=>at(x,y,s*d,s,()=>{disc(0,-7,9,c);box(-4,-3,11,8,c);disc(4.6,-7,2.8,k);disc(-2,-7,2.6,k);line([[-1,2],[-1,5]],k,1.2);line([[2.5,2],[2.5,5]],k,1.2);if(e)glow(JADE,3,-7,12,10,e)});
 function tent(x,y,w,h,c,l){poly([[x-w,y],[x,y-h],[x+w,y]],c);poly([[x-w,y],[x,y-h],[x-w*.35,y]],l);poly([[x-w*.02,y],[x,y-h*.72],[x+w*.3,y]],'#160d14')}
 function tree(x,y,h,c,i){line([[x,y],[x+(R(i)-.5)*20,y-h]],c,9+R(i)*8);for(let k=0;k<5;k++){const q=.35+k*.13,s=k%2?1:-1;line([[x+(R(i)-.5)*20*q,y-h*q],[x+s*(26+R(i+k)*36),y-h*(q+.14)],[x+s*(40+R(i+k)*46),y-h*(q+.24)]],c,4.5-k*.5)}}
@@ -993,6 +1018,7 @@ lich(t,a){const e=ez(a.eyes||0),c=ez(a.crown||0),f=ez(a.flare||0),le=ez(a.lean||
  // the king
  if(crypt)oval(79,565,77,10,'rgba(9,15,18,.48)');
  at(76,crypt?548:584,crypt?1.49:1.72,crypt?1.49:1.72,()=>{const sl=c,b=Math.sin(t*.9)*.8*(1-c);g.translate(-le*10,sl*18);
+  if(paintedMalketh(e,c,f))return;
   const cloth=figurePaint(-45,-68,46,-64,[[0,'#354b46'],[.38,'#283d3c'],[.68,'#52685a'],[1,'#304845']]);
   figureFill(MALKETH.cloak,cloth);
   g.save();g.clip(MALKETH.cloak);brush(-48,-108,96,115,.52);g.restore();

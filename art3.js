@@ -363,7 +363,7 @@ SCENES.isle=(t,a)=>{const o=ez(a.ajar||0);box(-hw-5,-900,hw*2+10,2600,'#b4c2e3')
    for(const [x,y] of [[-57,-47],[-57,-107],[-57,-167],[57,-47],[57,-107],[57,-167]])line([[x-4,y],[x+5,y-2]],'#5d6b80',1.5);
    poly([[-74,1],[66,1],[77,8],[-82,8]],'#7e7f8f');
  });
- box(150,626,40,6,'#8a6a4a');line([[156,630],[154,660]],'#8a6a4a',5);line([[184,630],[186,660]],'#8a6a4a',5);person(168,662,1.12,{...LOOKS.vell,d:-1,pose:'sit',arm:[[16,-72],[24,-82]],held(){oval(26,-86,5,6.5,'#fff6e8');box(20,-80,12,5,'#c9d4e0')}},t);
+ box(150,626,40,6,'#8a6a4a');line([[156,630],[154,660]],'#8a6a4a',5);line([[184,630],[186,660]],'#8a6a4a',5);person(168,662,1.12,{...LOOKS.vell,d:-1,pose:'sit',sprite:'vell-seated',arm:[[16,-72],[24,-82]],held(){oval(26,-86,5,6.5,'#fff6e8');box(20,-80,12,5,'#c9d4e0')}},t);
  hero(-120,672,1.12,{d:1,hood:0},t);ground(690,'#120f17');const V=g.createLinearGradient(0,660,0,694);V.addColorStop(0,'rgba(18,15,23,0)');V.addColorStop(1,'#120f17');box(-hw-5,660,hw*2+10,36,V)};
 SCENES.trial=(t,a)=>{const q=a.through||0,z=q>.22&&q<.85;SCENES.gate(t*(q>0?.35:1),{gate:.05+.6*cl(q*1.6),crowd:1,run:q>0?.15:1,smoke:1,family:1,shield:q>.2?1:0,nohero:1,curtain:0,night:0,school:1});glow(WHITE,110,560,120,170,.5+.5*q);
  alpha(.16,()=>box(-hw-5,-900,hw*2+10,1590,'#a9d4ff'));for(const s of[-1,1])glow(AZURE,s*hw,300,hw*.6,520,.55);hero(-218+q*320,678,1.08,{d:1,walk:a._mv||0},t);if(q>.93)alpha((q-.93)*14,()=>box(-hw-5,-900,hw*2+10,1590,'#ffffff'));grass('#6b7a5a',t,686);ground(686,'#120f17')};
